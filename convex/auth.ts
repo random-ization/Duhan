@@ -60,14 +60,18 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
     async redirect({ redirectTo }) {
       // Get allowed origins from environment variable
       const envOrigins = process.env.AUTH_ALLOWED_ORIGINS;
-      const allowedOrigins = envOrigins 
-        ? envOrigins.split(',').map(origin => origin.trim())
-        : [
-            'https://koreanstudy.me',
-            'https://www.koreanstudy.me',
-            'http://localhost:5173',
-            'http://localhost:3000',
-          ];
+      const allowedOrigins = [
+        ...(envOrigins
+          ? envOrigins.split(',').map(origin => origin.trim())
+          : [
+              'https://koreanstudy.me',
+              'https://www.koreanstudy.me',
+              'http://localhost:5173',
+              'http://localhost:3000',
+            ]),
+        // Vercel default domain stays reachable even when the custom domain lapses.
+        'https://duhan.vercel.app',
+      ];
 
       try {
         const url = new URL(redirectTo);
@@ -79,7 +83,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
       }
 
       // Fallback to SITE_URL (backend)
-      return process.env.SITE_URL!;
+      return process.env.SITE_URL || 'https://duhan.vercel.app';
     },
     async createOrUpdateUser(ctx, args) {
       const email =

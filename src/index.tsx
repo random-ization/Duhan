@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './App';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import { AppProvider } from './contexts/AppContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import './utils/i18next-config'; // Initialize i18n
@@ -72,10 +73,15 @@ root.render(
   <React.StrictMode>
     <ThemeProvider defaultTheme="system" storageKey="duhan-theme">
       <BrowserRouter>
-        <AppProvider>
-          <App />
-          <DeferredAnalytics />
-        </AppProvider>
+        {/* Catches errors thrown by the provider stack (e.g. a Convex query
+            failing while the backend is paused), which sits outside App's own
+            boundary and would otherwise unmount the whole page (white screen). */}
+        <ErrorBoundary moduleName="DuHan">
+          <AppProvider>
+            <App />
+            <DeferredAnalytics />
+          </AppProvider>
+        </ErrorBoundary>
       </BrowserRouter>
     </ThemeProvider>
   </React.StrictMode>

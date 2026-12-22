@@ -5,6 +5,7 @@ const DEFAULT_CHECKOUT_ORIGIN = 'http://localhost:3000';
 export const ALLOWED_CHECKOUT_ORIGINS = new Set<string>([
   'https://koreanstudy.me',
   'https://www.koreanstudy.me',
+  'https://duhan.vercel.app',
   'http://localhost:3000',
   'http://localhost:5173',
 ]);
