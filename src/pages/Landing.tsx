@@ -294,7 +294,6 @@ const NavBar: React.FC<{
     { href: '#features', label: t('landing.v2.nav.features', { defaultValue: '功能' }) },
     { href: '#loop', label: t('landing.v2.nav.loop', { defaultValue: '每日路径' }) },
     { href: '#modules', label: t('landing.v2.nav.modules', { defaultValue: '学习模块' }) },
-    { href: '#community', label: t('landing.v2.nav.community', { defaultValue: '社区' }) },
     { href: '#pricing', label: t('landing.v2.nav.pricing', { defaultValue: '会员' }) },
     { href: '#faq', label: t('landing.v2.nav.faq', { defaultValue: '常见问题' }) },
   ];
@@ -1291,73 +1290,6 @@ const ModuleCard: React.FC<{
 };
 
 // ───────────────────────────────────────────────────────────────────────
-// COMMUNITY STATS
-// ───────────────────────────────────────────────────────────────────────
-
-const CommunityStats: React.FC<{ t: (k: string, opts?: Record<string, unknown>) => string }> = ({
-  t,
-}) => {
-  const decorations = useLandingDecorations();
-  const stats = [
-    {
-      n: '48,200+',
-      l: t('landing.v2.community.s1.l', { defaultValue: '学习伙伴' }),
-      s: t('landing.v2.community.s1.s', { defaultValue: '共同进阶' }),
-    },
-    {
-      n: '3,200+',
-      l: t('landing.v2.community.s2.l', { defaultValue: '公开词汇本' }),
-      s: t('landing.v2.community.s2.s', { defaultValue: '资源共享' }),
-    },
-    {
-      n: '8,400+',
-      l: t('landing.v2.community.s3.l', { defaultValue: '学习心得' }),
-      s: t('landing.v2.community.s3.s', { defaultValue: '经验沉淀' }),
-    },
-    {
-      n: '87%',
-      l: t('landing.v2.community.s4.l', { defaultValue: '坚持天数' }),
-      s: t('landing.v2.community.s4.s', { defaultValue: '续写里程' }),
-    },
-  ];
-  return (
-    <section id="community" className="py-24">
-      <Container>
-        <SectionHead
-          eyebrowKo={decorations.communitySection[0]}
-          eyebrow="COMMUNITY"
-          titleKo={decorations.communitySection[1]}
-          title={t('landing.v2.community.title', { defaultValue: '不一个人学，更走得远' })}
-          sub={t('landing.v2.community.sub', {
-            defaultValue:
-              '共享词汇卡片、交流备考心得、见证彼此成长 · K-Soft 社区让韩语学习不再孤单',
-          })}
-        />
-        <div className="grid grid-cols-2 rounded-[24px] bg-k-bg2 p-2 md:grid-cols-4">
-          {stats.map((s, i) => (
-            <div
-              key={s.l}
-              className="px-7 py-8 text-center"
-              style={{
-                borderRight: i < stats.length - 1 ? '1px dashed rgba(31,27,23,0.12)' : 'none',
-              }}
-            >
-              <div className="font-k-serif text-[48px] font-semibold leading-none tracking-[-1.5px] text-k-crimson">
-                {s.n}
-              </div>
-              <div className="mt-2.5 text-[12px] font-extrabold uppercase tracking-[1.6px] text-[#3A342E]">
-                {s.l}
-              </div>
-              <div className="mt-1 text-[11px] text-k-sub">{s.s}</div>
-            </div>
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
-};
-
-// ───────────────────────────────────────────────────────────────────────
 // PRICING
 // ───────────────────────────────────────────────────────────────────────
 
@@ -2237,7 +2169,6 @@ export default function Landing() {
       <FeaturesMosaic t={t} />
       <DailyLoop t={t} />
       <Modules t={t} />
-      <CommunityStats t={t} />
       <Pricing t={t} prices={prices} onSelect={handleSelectPlan} />
       <Testimonials t={t} />
       <FaqList t={t} items={faqItems} />

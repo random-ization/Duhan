@@ -106,39 +106,6 @@ const resolveByRoot: Record<string, (segments: string[]) => Partial<RouteUiConfi
       mobilePageMode: isImmersiveWorkspace ? 'immersive' : 'workspace',
     };
   },
-  community: segments => {
-    const sub = segments[1];
-    const isAdd = sub === 'add';
-    const isQA = sub === 'qa';
-    const isQADetail = isQA && segments.length >= 3 && segments[2] !== 'ask';
-    const isQAAsk = isQA && segments[2] === 'ask';
-    const isUserProfile = sub === 'u' && segments.length >= 3;
-    return {
-      hasFooter: false,
-      hasHeader: false,
-      usePatternBackground: false,
-      useDesktopContainerPadding: false,
-      useDesktopMaxWidth: false,
-      hasBottomNav: !isAdd && !isQAAsk && !isQADetail && !isUserProfile,
-      headerType: isAdd || isQADetail || isQAAsk || isUserProfile ? 'detail' : 'section',
-      headerAction: 'none',
-      headerTitle: isQA ? 'qa.title' : isUserProfile ? 'qa.communityProfile' : 'community.title',
-      headerTitleDefault: isQA ? 'Q&A' : isUserProfile ? 'Community Profile' : 'Community',
-      mobilePageMode: isAdd || isQAAsk || isQADetail || isUserProfile ? 'workspace' : 'hub',
-    };
-  },
-  leaderboard: () => ({
-    hasFooter: false,
-    hasHeader: false,
-    usePatternBackground: false,
-    useDesktopContainerPadding: false,
-    useDesktopMaxWidth: false,
-    headerType: 'section',
-    headerAction: 'none',
-    headerTitle: 'leaderboard.title',
-    headerTitleDefault: 'Leaderboard',
-    mobilePageMode: 'hub',
-  }),
   media: () => ({
     hasFooter: false,
     hasHeader: false,
@@ -296,29 +263,6 @@ const resolveByRoot: Record<string, (segments: string[]) => Partial<RouteUiConfi
       mobilePageMode: 'hub',
     };
   },
-  videos: () => ({
-    hasFooter: false,
-    hasHeader: false,
-    usePatternBackground: false,
-    useDesktopContainerPadding: false,
-    useDesktopMaxWidth: false,
-    headerType: 'section',
-    headerAction: 'filter',
-    headerTitle: 'nav.videos',
-    headerTitleDefault: 'Videos',
-    mobilePageMode: 'hub',
-  }),
-  video: () => ({
-    hasDesktopSidebar: false,
-    hasBottomNav: false,
-    hasHeader: false,
-    hasFooter: false,
-    usePatternBackground: false,
-    useDesktopContainerPadding: false,
-    useDesktopMaxWidth: false,
-    allowHiddenChrome: true,
-    mobilePageMode: 'immersive',
-  }),
   notebook: () => ({
     hasFooter: false,
     hasHeader: false,
@@ -341,19 +285,6 @@ const resolveByRoot: Record<string, (segments: string[]) => Partial<RouteUiConfi
     headerAction: 'none',
     headerTitle: 'nav.profile',
     headerTitleDefault: 'Profile',
-    mobilePageMode: 'account',
-  }),
-  achievements: () => ({
-    hasFooter: false,
-    hasHeader: false,
-    hasBottomNav: true,
-    usePatternBackground: false,
-    useDesktopContainerPadding: false,
-    useDesktopMaxWidth: false,
-    headerType: 'detail',
-    headerAction: 'none',
-    headerTitle: 'achievements.mobile.title',
-    headerTitleDefault: 'Achievements & Badges',
     mobilePageMode: 'account',
   }),
   dictionary: () => ({

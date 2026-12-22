@@ -60,9 +60,9 @@ export function GlobalCommandPalette({ openRequestKey = 0 }: Readonly<GlobalComm
       {
         id: 'media',
         label: t('nav.media', { defaultValue: 'Media' }),
-        description: t('mediaHub.subtitle', { defaultValue: 'Videos, podcasts and reading' }),
+        description: t('mediaHub.subtitle', { defaultValue: 'Podcasts and reading' }),
         path: '/media',
-        keywords: ['video', 'podcast', 'reading'],
+        keywords: ['podcast', 'reading'],
       },
       {
         id: 'reading',
@@ -70,13 +70,6 @@ export function GlobalCommandPalette({ openRequestKey = 0 }: Readonly<GlobalComm
         description: t('readingDiscovery.subtitle', { defaultValue: 'Discover curated articles' }),
         path: '/reading',
         keywords: ['article', 'news'],
-      },
-      {
-        id: 'videos',
-        label: t('dashboard.video.title', { defaultValue: 'Videos' }),
-        description: t('dashboard.video.subtitle', { defaultValue: 'Immersive video learning' }),
-        path: '/videos',
-        keywords: ['video', 'subtitle'],
       },
       {
         id: 'podcasts',

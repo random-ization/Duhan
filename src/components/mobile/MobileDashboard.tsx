@@ -3,19 +3,14 @@ import { useLocation } from 'react-router-dom';
 import { useMutation, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { Bell, BookOpen, ShieldAlert, UserRoundPlus, Users } from 'lucide-react';
-import type { Id } from '../../../convex/_generated/dataModel';
 import type { DailyTaskItemDto } from '../../../convex/dailyTask/shared';
-import type { FriendSearchItemDto } from '../../../convex/friends';
 import type { PartnershipDto } from '../../../convex/partnerships';
 import type { LearnerStatsDto } from '../../../convex/learningStats';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLocalizedNavigate } from '../../hooks/useLocalizedNavigate';
 import {
-  COMMUNITY,
   DAILY_CHALLENGES,
   DAILY_TASK,
-  FRIENDS,
-  LEADERBOARD,
   NEWS,
   NoArgs,
   NOTIFICATIONS,
@@ -23,7 +18,6 @@ import {
   qRef,
   RECOMMENDATIONS,
   ABILITY_PROFILER,
-  COMMUNITY_INSIGHTS,
   type AbilityDimensions,
   type LiveAbilityScores,
   type NextBestAction,
@@ -34,23 +28,17 @@ import { appendReturnToPath } from '../../utils/navigation';
 import { notify } from '../../utils/notify';
 import { buildPodcastPlayerPath } from '../../utils/podcastRoutes';
 import { buildTodayTaskPath } from '../../utils/todayFlow';
-import type { ExamAttempt, Institute } from '../../types';
+import type { Institute } from '../../types';
 import { formatNotificationTime } from '../../utils/notificationFormat';
 import { Chip, HanjaSeal, KT, SectionHead, StreakRow } from './ksoft/ksoft';
 import {
-  CommunityLikeOverride,
   EMPTY_LEARNER_STATS,
   PodcastHistoryItem,
   TOPIK_GRAMMAR_COURSE_ID,
   formatChallengeActionLabel,
   formatChallengeProgressLabel,
   formatChallengeRewardLabel,
-  formatCommunityAction,
-  formatCommunityTime,
-  getCommunityTone,
-  getConvexErrorCode,
   getDashboardCopy,
-  getTargetAlreadyPairedMessage,
   type LearningEntryTarget,
 } from './MobileDashboard.helpers';
 
@@ -247,17 +235,9 @@ export const MobileDashboard: React.FC<{
   const latestUnreadCreatedAtRef = useRef<number | null>(null);
 
   const userStats = useQuery(qRef<NoArgs, LearnerStatsDto>('userStats:getStats'));
-  const examAttempts = useQuery(
-    qRef<{ limit?: number }, ExamAttempt[]>('user:getExamAttempts'),
-    user ? { limit: 6 } : 'skip'
-  );
   const podcastHistory = useQuery(
     qRef<NoArgs, PodcastHistoryItem[]>('podcasts:getHistory'),
     user ? {} : 'skip'
-  );
-  const communityActivities = useQuery(
-    COMMUNITY.getRecentFriendActivity,
-    user ? { limit: 3 } : 'skip'
   );
   const dailyChallenge = useQuery(DAILY_CHALLENGES.getTodayChallenge, { language });
   // Freeze localHour for the lifetime of the component so re-renders
@@ -270,38 +250,19 @@ export const MobileDashboard: React.FC<{
     NOTIFICATIONS.listRecent,
     user && notificationPanelOpen ? { limit: 20 } : 'skip'
   );
-  const myRank = useQuery(LEADERBOARD.getMyRank, user ? {} : 'skip');
   const abilityScores = useQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
-  const communityStanding = useQuery(COMMUNITY_INSIGHTS.getMyStanding, user ? {} : 'skip');
   const activePartnership = useQuery(PARTNERSHIPS.getActivePartnership, user ? {} : 'skip');
   const pendingPartnerships = useQuery(PARTNERSHIPS.listPending, user ? {} : 'skip');
-  const [friendSearchInput, setFriendSearchInput] = React.useState('');
-  const [friendSearchQuery, setFriendSearchQuery] = React.useState('');
-  const friendSearchResults = useQuery(
-    FRIENDS.searchUsers,
-    user && friendSearchQuery.length >= 2 ? { query: friendSearchQuery, limit: 6 } : 'skip'
-  );
-  const likeCommunityActivity = useMutation(COMMUNITY.likeActivity);
-  const unlikeCommunityActivity = useMutation(COMMUNITY.unlikeActivity);
   const claimDailyChallenge = useMutation(DAILY_CHALLENGES.claimReward);
   const markNotificationRead = useMutation(NOTIFICATIONS.markRead);
   const markAllNotificationsRead = useMutation(NOTIFICATIONS.markAllRead);
   const dismissNotification = useMutation(NOTIFICATIONS.dismiss);
-  const sendRequestByCodeMutation = useMutation(FRIENDS.sendRequestByCode);
-  const invitePartnerMutation = useMutation(PARTNERSHIPS.invitePartner);
   const acceptPartnershipMutation = useMutation(PARTNERSHIPS.acceptPartnership);
   const declinePartnershipMutation = useMutation(PARTNERSHIPS.declinePartnership);
   const [isClaimingDailyChallenge, setIsClaimingDailyChallenge] = React.useState(false);
-  const [likeOverrides, setLikeOverrides] = React.useState<
-    Record<string, CommunityLikeOverride | undefined>
-  >({});
-  const [likePending, setLikePending] = React.useState<Record<string, boolean>>({});
-  const [invitePending, setInvitePending] = React.useState<Record<string, boolean>>({});
-  const [invitedUsers, setInvitedUsers] = React.useState<Record<string, boolean>>({});
   const [partnershipActionPending, setPartnershipActionPending] = React.useState<
     Record<string, boolean>
   >({});
-  const [friendSearchBusy, setFriendSearchBusy] = React.useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!user?.id) return;
@@ -329,15 +290,6 @@ export const MobileDashboard: React.FC<{
     latestUnreadCreatedAtRef.current = newestUnread.createdAt;
     notify.info(newestUnread.title);
   }, [recentNotifications]);
-
-  useEffect(() => {
-    const timeoutId = globalThis.setTimeout(() => {
-      setFriendSearchQuery(friendSearchInput.trim());
-    }, 250);
-    return () => {
-      globalThis.clearTimeout(timeoutId);
-    };
-  }, [friendSearchInput]);
 
   const stats = userStats ?? EMPTY_LEARNER_STATS;
   const dueReviews = Math.max(
@@ -413,38 +365,6 @@ export const MobileDashboard: React.FC<{
     return `${monthCn}月 ${toCnDay(d.getDate())}日`;
   }, []);
 
-  const recentScoreCount = examAttempts?.length ?? 0;
-  const achievements = [
-    {
-      e: '⚡',
-      l: copy.reviewKind,
-      s: `${stats.todayActivities?.wordsLearned || 0}`,
-      visible: true,
-    },
-    { e: '📚', l: copy.grammarKind, s: `+${stats.todayGrammarStudied || 0}`, visible: true },
-    { e: '🎯', l: 'TOPIK', s: `${recentScoreCount}`, visible: recentScoreCount > 0 },
-  ].filter(a => a.visible);
-
-  const friendFeed = useMemo(() => {
-    if (!communityActivities) return [];
-    return communityActivities.map(item => {
-      const key = String(item.activityId);
-      const override = likeOverrides[key];
-      const resolvedLiked = override?.liked ?? item.likedByMe;
-      const resolvedLikeCount = override?.likeCount ?? item.likeCount;
-      const tone = getCommunityTone(item.module, language);
-      return {
-        ...item,
-        key,
-        resolvedLiked,
-        resolvedLikeCount: Math.max(0, resolvedLikeCount),
-        ...tone,
-        action: formatCommunityAction(item, language),
-        time: formatCommunityTime(item.eventAt, language),
-      };
-    });
-  }, [communityActivities, language, likeOverrides]);
-
   const challengeProgressRatio = dailyChallenge
     ? Math.min(1, dailyChallenge.currentCount / Math.max(1, dailyChallenge.targetCount))
     : 0;
@@ -482,42 +402,6 @@ export const MobileDashboard: React.FC<{
       return;
     }
     goTyping();
-  };
-
-  const handleToggleLike = async (activityId: string) => {
-    const key = String(activityId);
-    if (likePending[key]) return;
-
-    const source = communityActivities?.find(item => String(item.activityId) === key);
-    if (!source) return;
-    const override = likeOverrides[key];
-    const currentLiked = override?.liked ?? source.likedByMe;
-    const currentCount = override?.likeCount ?? source.likeCount;
-    const nextLiked = !currentLiked;
-    const nextCount = Math.max(0, currentCount + (nextLiked ? 1 : -1));
-
-    setLikePending(prev => ({ ...prev, [key]: true }));
-    setLikeOverrides(prev => ({
-      ...prev,
-      [key]: { liked: nextLiked, likeCount: nextCount },
-    }));
-
-    try {
-      const result = nextLiked
-        ? await likeCommunityActivity({ activityId, kind: 'event' })
-        : await unlikeCommunityActivity({ activityId, kind: 'event' });
-      setLikeOverrides(prev => ({
-        ...prev,
-        [key]: { liked: result.liked, likeCount: result.likeCount },
-      }));
-    } catch {
-      setLikeOverrides(prev => ({
-        ...prev,
-        [key]: { liked: currentLiked, likeCount: currentCount },
-      }));
-    } finally {
-      setLikePending(prev => ({ ...prev, [key]: false }));
-    }
   };
 
   const renderNotificationTypeIcon = (notification: NotificationDto) => {
@@ -560,22 +444,6 @@ export const MobileDashboard: React.FC<{
     }
   };
 
-  const handleInvitePartner = async (targetUserId: Id<'users'>) => {
-    const key = String(targetUserId);
-    if (invitePending[key] || invitedUsers[key]) return;
-    setInvitePending(prev => ({ ...prev, [key]: true }));
-    try {
-      await invitePartnerMutation({ targetUserId });
-      setInvitedUsers(prev => ({ ...prev, [key]: true }));
-    } catch (error) {
-      if (getConvexErrorCode(error) === 'TARGET_ALREADY_PAIRED') {
-        notify.error(getTargetAlreadyPairedMessage(language));
-      }
-    } finally {
-      setInvitePending(prev => ({ ...prev, [key]: false }));
-    }
-  };
-
   const handleAcceptPartnership = async (partnershipId: PartnershipDto['id']) => {
     const key = String(partnershipId);
     if (partnershipActionPending[key]) return;
@@ -599,124 +467,6 @@ export const MobileDashboard: React.FC<{
       // Same as above — stale state; rely on reactive invalidation.
     } finally {
       setPartnershipActionPending(prev => ({ ...prev, [key]: false }));
-    }
-  };
-
-  const friendLinkButtonCopy = {
-    addFriend: language.startsWith('zh')
-      ? '添加好友'
-      : language.startsWith('vi')
-        ? 'Thêm bạn'
-        : language.startsWith('mn')
-          ? 'Найз нэмэх'
-          : 'Add friend',
-    failed: language.startsWith('zh')
-      ? '操作失败，请稍后再试'
-      : language.startsWith('vi')
-        ? 'Thao tác thất bại, hãy thử lại'
-        : language.startsWith('mn')
-          ? 'Амжилтгүй боллоо, дахин оролдоно уу'
-          : 'Action failed. Please try again.',
-    codeLabel: language.startsWith('zh')
-      ? '好友码'
-      : language.startsWith('vi')
-        ? 'Mã bạn bè'
-        : language.startsWith('mn')
-          ? 'Найзын код'
-          : 'Friend code',
-    searchPlaceholder: language.startsWith('zh')
-      ? '输入昵称或好友码'
-      : language.startsWith('vi')
-        ? 'Nhập tên hoặc mã bạn bè'
-        : language.startsWith('mn')
-          ? 'Нэр эсвэл найзын код оруулна уу'
-          : 'Search by nickname or friend code',
-    searchHint: language.startsWith('zh')
-      ? '输入 2 个以上字符开始搜索'
-      : language.startsWith('vi')
-        ? 'Nhập ít nhất 2 ký tự để tìm kiếm'
-        : language.startsWith('mn')
-          ? 'Хайхын тулд 2+ тэмдэгт оруулна уу'
-          : 'Type at least 2 characters to search',
-    searchEmpty: language.startsWith('zh')
-      ? '未找到匹配用户'
-      : language.startsWith('vi')
-        ? 'Không tìm thấy người dùng phù hợp'
-        : language.startsWith('mn')
-          ? 'Тохирох хэрэглэгч олдсонгүй'
-          : 'No matching users found',
-    searchAdd: language.startsWith('zh')
-      ? '加好友'
-      : language.startsWith('vi')
-        ? 'Kết bạn'
-        : language.startsWith('mn')
-          ? 'Найз болгох'
-          : 'Add',
-    searchSent: language.startsWith('zh')
-      ? '已发送'
-      : language.startsWith('vi')
-        ? 'Đã gửi'
-        : language.startsWith('mn')
-          ? 'Илгээгдсэн'
-          : 'Sent',
-    searchAlready: language.startsWith('zh')
-      ? '已是好友'
-      : language.startsWith('vi')
-        ? 'Đã là bạn'
-        : language.startsWith('mn')
-          ? 'Аль хэдийн найз'
-          : 'Friends',
-    requestSentToast: language.startsWith('zh')
-      ? '好友请求已发送'
-      : language.startsWith('vi')
-        ? 'Đã gửi lời mời kết bạn'
-        : language.startsWith('mn')
-          ? 'Найзын хүсэлт илгээгдлээ'
-          : 'Friend request sent',
-  };
-
-  const handleAddFriendFromSearch = async (item: FriendSearchItemDto) => {
-    const key = String(item.userId);
-    if (friendSearchBusy[key]) return;
-    setFriendSearchBusy(prev => ({ ...prev, [key]: true }));
-    try {
-      const result = await sendRequestByCodeMutation({ code: item.friendCode });
-      if (result.status === 'sent') {
-        notify.success(friendLinkButtonCopy.requestSentToast);
-        return;
-      }
-      if (result.status === 'already_friends') {
-        notify.info(friendLinkButtonCopy.searchAlready);
-        return;
-      }
-      notify.info(friendLinkButtonCopy.searchSent);
-    } catch (error) {
-      const code = getConvexErrorCode(error);
-      if (code === 'SELF_ADD_NOT_ALLOWED') {
-        notify.error(
-          language.startsWith('zh')
-            ? '不能添加自己为好友'
-            : language.startsWith('vi')
-              ? 'Bạn không thể tự thêm chính mình'
-              : language.startsWith('mn')
-                ? 'Өөрийгөө найзаар нэмэх боломжгүй'
-                : 'You cannot add yourself'
-        );
-      } else if (code === 'INVALID_CODE' || code === 'TARGET_NOT_FOUND') {
-        notify.error(
-          language.startsWith('zh')
-            ? '好友码无效'
-            : language.startsWith('vi')
-              ? 'Mã bạn bè không hợp lệ'
-              : language.startsWith('mn')
-                ? 'Найзын код буруу байна'
-                : 'Invalid friend code'
-        );
-      } else {
-        notify.error(friendLinkButtonCopy.failed);
-      }
-    } finally {
-      setFriendSearchBusy(prev => ({ ...prev, [key]: false }));
     }
   };
 
@@ -1686,39 +1436,6 @@ export const MobileDashboard: React.FC<{
         </button>
       </div>
 
-      {achievements.length > 0 && (
-        <div style={{ padding: '20px 18px 0' }}>
-          <SectionHead kanji="成" title={copy.achievementsTitle} />
-          <div
-            className="hide-scroll"
-            style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}
-          >
-            {achievements.map((a, i) => (
-              <div
-                key={i}
-                style={{
-                  flex: '0 0 auto',
-                  background: KT.card,
-                  padding: '10px 14px',
-                  borderRadius: 16,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  boxShadow: KT.shSm,
-                  minWidth: 120,
-                }}
-              >
-                <div style={{ fontSize: 20 }}>{a.e}</div>
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: KT.ink }}>{a.s}</div>
-                  <div style={{ fontSize: 10, color: KT.sub, fontWeight: 600 }}>{a.l}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Ability Profile (P2-C) */}
       {abilityScores && (
         <div style={{ padding: '20px 18px 0' }}>
@@ -1876,247 +1593,6 @@ export const MobileDashboard: React.FC<{
                   {Math.round(abilityScores.overallScore)}
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Community Standing (P2-D) */}
-      {communityStanding &&
-        communityStanding.totalWords > 0 &&
-        communityStanding.communityAvgWords > 0 && (
-          <div style={{ padding: '20px 18px 0' }}>
-            <SectionHead
-              kanji="群"
-              title={
-                language === 'zh'
-                  ? '社区对比'
-                  : language === 'vi'
-                    ? 'Cộng đồng'
-                    : language === 'mn'
-                      ? 'Нийгэм'
-                      : 'Community'
-              }
-            />
-            <div
-              style={{
-                background: KT.card,
-                borderRadius: 20,
-                border: `1px solid ${KT.line}`,
-                padding: '16px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 16,
-              }}
-            >
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <div>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: KT.sub }}>
-                      {language === 'zh' ? '你的词汇' : 'Your words'}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 18,
-                        fontWeight: 900,
-                        color: KT.ink,
-                        fontFamily: 'var(--font-k-serif)',
-                      }}
-                    >
-                      {communityStanding.totalWords}
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: KT.sub }}>
-                      {language === 'zh' ? '社区平均' : 'Avg'}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 18,
-                        fontWeight: 900,
-                        color: KT.sub,
-                        fontFamily: 'var(--font-k-serif)',
-                      }}
-                    >
-                      {communityStanding.communityAvgWords}
-                    </div>
-                  </div>
-                </div>
-                <div style={{ height: 6, borderRadius: 3, background: KT.bg2, overflow: 'hidden' }}>
-                  <div
-                    style={{
-                      height: '100%',
-                      width: `${Math.min(100, Math.round((communityStanding.totalWords / Math.max(communityStanding.communityAvgWords * 2, 1)) * 100))}%`,
-                      borderRadius: 3,
-                      background: KT.crimson,
-                      transition: 'width 0.6s ease',
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-      {myRank && myRank.myEntry && myRank.neighbours.length > 0 && (
-        <div style={{ padding: '20px 18px 0' }}>
-          <SectionHead
-            kanji="榜"
-            title={
-              language === 'zh'
-                ? '本週排名'
-                : language === 'vi'
-                  ? 'Xếp hạng tuần'
-                  : language === 'mn'
-                    ? 'Долоо хоногийн байр'
-                    : 'Weekly rank'
-            }
-          />
-          <div
-            style={{
-              background: KT.card,
-              borderRadius: 20,
-              border: `1px solid ${KT.line}`,
-              boxShadow: KT.shSm,
-              overflow: 'hidden',
-            }}
-          >
-            <div
-              style={{
-                padding: '14px 16px 10px',
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontSize: 10,
-                    fontWeight: 800,
-                    color: KT.sub,
-                    letterSpacing: 1.5,
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {language === 'zh'
-                    ? '你目前第'
-                    : language === 'vi'
-                      ? 'Hiện tại bạn đứng thứ'
-                      : language === 'mn'
-                        ? 'Одоо та'
-                        : 'You are ranked'}
-                </div>
-                <div
-                  style={{
-                    fontFamily: KT.serif,
-                    fontSize: 32,
-                    fontWeight: 800,
-                    color: KT.crimson,
-                    letterSpacing: -1,
-                  }}
-                >
-                  #{myRank.myEntry.rank}
-                </div>
-              </div>
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: KT.sub,
-                  textAlign: 'right',
-                }}
-              >
-                {myRank.myEntry.currentWeekXp}
-                {language === 'zh'
-                  ? ' XP · 本週'
-                  : language === 'vi'
-                    ? ' XP · tuần này'
-                    : language === 'mn'
-                      ? ' XP · энэ 7 хоног'
-                      : ' XP this week'}
-                <div style={{ color: KT.sub, marginTop: 2 }}>
-                  {language === 'zh'
-                    ? `共 ${myRank.totalRanked} 位學員`
-                    : language === 'vi'
-                      ? `Trong số ${myRank.totalRanked}`
-                      : language === 'mn'
-                        ? `${myRank.totalRanked} хэрэглэгчээс`
-                        : `of ${myRank.totalRanked} learners`}
-                </div>
-              </div>
-            </div>
-            <div style={{ borderTop: `1px solid ${KT.line}` }}>
-              {myRank.neighbours.map((entry, idx) => (
-                <div
-                  key={String(entry.userId)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '10px 16px',
-                    background: entry.isMe ? `${KT.pink}40` : 'transparent',
-                    borderTop: idx === 0 ? 'none' : `1px solid ${KT.line}`,
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: KT.serif,
-                      fontSize: 14,
-                      fontWeight: 800,
-                      color: entry.isMe ? KT.crimson : KT.sub,
-                      minWidth: 36,
-                    }}
-                  >
-                    #{entry.rank}
-                  </div>
-                  {entry.avatarUrl ? (
-                    <img
-                      src={entry.avatarUrl}
-                      alt={entry.name || ''}
-                      style={{
-                        width: 26,
-                        height: 26,
-                        borderRadius: 10,
-                        objectFit: 'cover',
-                        border: `1px solid ${KT.line}`,
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: 26,
-                        height: 26,
-                        borderRadius: 10,
-                        background: `${KT.crimson}22`,
-                        display: 'grid',
-                        placeItems: 'center',
-                        fontSize: 11,
-                        fontWeight: 800,
-                        color: KT.crimson,
-                      }}
-                    >
-                      {(entry.name || '?').slice(0, 1).toUpperCase()}
-                    </div>
-                  )}
-                  <div
-                    style={{
-                      flex: 1,
-                      fontSize: 13,
-                      fontWeight: entry.isMe ? 800 : 600,
-                      color: KT.ink,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {entry.name || (entry.isMe ? 'You' : '—')}
-                  </div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: KT.sub }}>
-                    {entry.currentWeekXp} XP
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
@@ -2453,440 +1929,6 @@ export const MobileDashboard: React.FC<{
               })}
         </div>
       )}
-
-      <div style={{ padding: '24px 18px 20px' }}>
-        <SectionHead
-          kanji="會"
-          title={copy.communityTitle}
-          action={copy.communityAction}
-          onAction={() => navigate('/community')}
-        />
-        {user && (
-          <div
-            style={{
-              marginBottom: 10,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              flexWrap: 'wrap',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => navigate('/community')}
-              style={{
-                height: 30,
-                borderRadius: 15,
-                border: `1px solid ${KT.line2}`,
-                padding: '0 12px',
-                background: KT.card,
-                color: KT.crimson,
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: 'pointer',
-              }}
-            >
-              {friendLinkButtonCopy.addFriend}
-            </button>
-          </div>
-        )}
-        {user && (
-          <div style={{ marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <input
-                value={friendSearchInput}
-                onChange={event => {
-                  setFriendSearchInput(event.target.value);
-                }}
-                placeholder={friendLinkButtonCopy.searchPlaceholder}
-                style={{
-                  flex: 1,
-                  height: 34,
-                  borderRadius: 12,
-                  border: `1px solid ${KT.line}`,
-                  background: KT.card,
-                  color: KT.ink,
-                  padding: '0 12px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  outline: 'none',
-                }}
-              />
-            </div>
-            {friendSearchInput.trim().length > 0 && friendSearchInput.trim().length < 2 && (
-              <div style={{ marginTop: 6, fontSize: 11, fontWeight: 600, color: KT.sub }}>
-                {friendLinkButtonCopy.searchHint}
-              </div>
-            )}
-            {friendSearchQuery.length >= 2 && (
-              <div
-                style={{
-                  marginTop: 8,
-                  border: `1px solid ${KT.line}`,
-                  borderRadius: 14,
-                  background: KT.card,
-                  overflow: 'hidden',
-                }}
-              >
-                {friendSearchResults === undefined ? (
-                  <div
-                    style={{ padding: '10px 12px', fontSize: 12, color: KT.sub, fontWeight: 600 }}
-                  >
-                    {language.startsWith('zh')
-                      ? '搜索中...'
-                      : language.startsWith('vi')
-                        ? 'Đang tìm...'
-                        : language.startsWith('mn')
-                          ? 'Хайж байна...'
-                          : 'Searching...'}
-                  </div>
-                ) : friendSearchResults.length === 0 ? (
-                  <div
-                    style={{ padding: '10px 12px', fontSize: 12, color: KT.sub, fontWeight: 600 }}
-                  >
-                    {friendLinkButtonCopy.searchEmpty}
-                  </div>
-                ) : (
-                  friendSearchResults.map((item, index) => {
-                    const key = String(item.userId);
-                    const busy = !!friendSearchBusy[key];
-                    const disabled = busy || item.relation !== 'none';
-                    const buttonLabel =
-                      item.relation === 'already_friends'
-                        ? friendLinkButtonCopy.searchAlready
-                        : item.relation === 'already_requested'
-                          ? friendLinkButtonCopy.searchSent
-                          : friendLinkButtonCopy.searchAdd;
-                    return (
-                      <div
-                        key={key}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          padding: '10px 12px',
-                          borderBottom:
-                            index < friendSearchResults.length - 1
-                              ? `1px solid ${KT.line}`
-                              : 'none',
-                        }}
-                      >
-                        {item.avatarUrl ? (
-                          <img
-                            src={item.avatarUrl}
-                            alt={item.name}
-                            style={{
-                              width: 30,
-                              height: 30,
-                              borderRadius: 10,
-                              objectFit: 'cover',
-                              border: `1px solid ${KT.line}`,
-                              flexShrink: 0,
-                            }}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: 30,
-                              height: 30,
-                              borderRadius: 10,
-                              background: `${KT.crimson}22`,
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontSize: 12,
-                              fontWeight: 800,
-                              color: KT.crimson,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {(item.name || '?').slice(0, 1).toUpperCase()}
-                          </div>
-                        )}
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 800,
-                              color: KT.ink,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {item.name}
-                          </div>
-                          <div
-                            style={{ fontSize: 10, fontWeight: 700, color: KT.sub, marginTop: 1 }}
-                          >
-                            {friendLinkButtonCopy.codeLabel}: {item.friendCode}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => {
-                            if (disabled) return;
-                            void handleAddFriendFromSearch(item);
-                          }}
-                          style={{
-                            height: 28,
-                            borderRadius: 14,
-                            border: `1px solid ${disabled ? KT.line : KT.line2}`,
-                            background: item.relation === 'none' ? 'transparent' : `${KT.butter}7A`,
-                            color: item.relation === 'none' ? KT.crimson : '#7A5F1F',
-                            padding: '0 10px',
-                            fontSize: 11,
-                            fontWeight: 800,
-                            cursor: disabled ? 'default' : 'pointer',
-                            opacity: busy ? 0.65 : 1,
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {busy
-                            ? language.startsWith('zh')
-                              ? '发送中...'
-                              : language.startsWith('vi')
-                                ? 'Đang gửi...'
-                                : language.startsWith('mn')
-                                  ? 'Илгээж байна...'
-                                  : 'Sending...'
-                            : buttonLabel}
-                        </button>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
-          </div>
-        )}
-        <div
-          style={{
-            background: KT.card,
-            borderRadius: 28,
-            boxShadow: KT.sh,
-            overflow: 'hidden',
-          }}
-        >
-          {communityActivities === undefined && (
-            <>
-              {[0, 1, 2].map(index => (
-                <div
-                  key={index}
-                  style={{
-                    padding: '14px 18px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    borderBottom: index < 2 ? `1px solid ${KT.line}` : 'none',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: 12,
-                      background: KT.bg2,
-                      flexShrink: 0,
-                    }}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        width: '50%',
-                        height: 10,
-                        borderRadius: 6,
-                        background: KT.bg2,
-                        marginBottom: 8,
-                      }}
-                    />
-                    <div
-                      style={{
-                        width: '78%',
-                        height: 9,
-                        borderRadius: 6,
-                        background: KT.bg2,
-                        marginBottom: 6,
-                      }}
-                    />
-                    <div
-                      style={{
-                        width: '24%',
-                        height: 8,
-                        borderRadius: 6,
-                        background: KT.bg2,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </>
-          )}
-          {communityActivities !== undefined && friendFeed.length === 0 && (
-            <div
-              style={{
-                padding: '20px 18px',
-                fontSize: 13,
-                color: KT.sub,
-                lineHeight: 1.6,
-                fontWeight: 600,
-              }}
-            >
-              {language.startsWith('zh')
-                ? '关注同学后，这里会显示他们的学习动态。'
-                : language.startsWith('vi')
-                  ? 'Hãy theo dõi bạn học để thấy tiến độ học tập tại đây.'
-                  : language.startsWith('mn')
-                    ? 'Найзуудаа дагавал тэдний сургалтын явц энд харагдана.'
-                    : 'Follow classmates to see their learning activity here.'}
-            </div>
-          )}
-          {friendFeed.map((item, index) => (
-            <div
-              key={item.key}
-              style={{
-                padding: '14px 18px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                borderBottom: index < friendFeed.length - 1 ? `1px solid ${KT.line}` : 'none',
-              }}
-            >
-              <div
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 12,
-                  background: item.bg,
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: 18,
-                  flexShrink: 0,
-                }}
-              >
-                {item.emoji}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    marginBottom: 2,
-                  }}
-                >
-                  <span style={{ fontSize: 13, fontWeight: 800, color: KT.ink }}>
-                    {item.actorName}
-                  </span>
-                  <Chip tone={item.tagTone}>{item.tag}</Chip>
-                </div>
-                <div
-                  style={{
-                    fontSize: 12,
-                    color: KT.ink2,
-                    lineHeight: 1.3,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {item.action}
-                </div>
-                <div
-                  style={{
-                    fontSize: 10,
-                    color: KT.sub,
-                    marginTop: 2,
-                    fontWeight: 600,
-                  }}
-                >
-                  {item.time}
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                {(() => {
-                  const actorKey = String(item.actorUserId);
-                  const alreadyInvited =
-                    !!invitedUsers[actorKey] ||
-                    (pendingPartnerships ?? []).some(p => String(p.partner.userId) === actorKey);
-                  const isSelf = user?.id === actorKey;
-                  const canInvite = !!user && !isSelf && !activePartnership && !alreadyInvited;
-                  const inviteBusy = !!invitePending[actorKey];
-                  if (!canInvite && !alreadyInvited) return null;
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!canInvite) return;
-                        void handleInvitePartner(item.actorUserId);
-                      }}
-                      disabled={!canInvite || inviteBusy}
-                      style={{
-                        height: 30,
-                        padding: '0 10px',
-                        borderRadius: 15,
-                        border: `1px solid ${alreadyInvited ? KT.line : KT.line2}`,
-                        background: alreadyInvited ? `${KT.butter}80` : 'transparent',
-                        color: alreadyInvited ? '#7A5F1F' : KT.crimson,
-                        fontSize: 11,
-                        fontWeight: 800,
-                        cursor: canInvite && !inviteBusy ? 'pointer' : 'default',
-                        opacity: inviteBusy ? 0.65 : 1,
-                        whiteSpace: 'nowrap',
-                      }}
-                      aria-label={alreadyInvited ? 'Invite pending' : 'Invite as study partner'}
-                    >
-                      {alreadyInvited
-                        ? language.startsWith('zh')
-                          ? '邀請中'
-                          : language.startsWith('vi')
-                            ? 'Đã mời'
-                            : language.startsWith('mn')
-                              ? 'Хүлээгдэж буй'
-                              : 'Invited'
-                        : language.startsWith('zh')
-                          ? '＋ 搭檔'
-                          : language.startsWith('vi')
-                            ? '＋ Bạn học'
-                            : language.startsWith('mn')
-                              ? '＋ Хань'
-                              : '＋ Buddy'}
-                    </button>
-                  );
-                })()}
-                <button
-                  type="button"
-                  onClick={() => {
-                    void handleToggleLike(item.activityId);
-                  }}
-                  disabled={!!likePending[item.key]}
-                  style={{
-                    minWidth: 30,
-                    height: 30,
-                    borderRadius: 15,
-                    border: `1px solid ${KT.line2}`,
-                    background: item.resolvedLiked ? `${KT.pink}66` : 'transparent',
-                    cursor: likePending[item.key] ? 'default' : 'pointer',
-                    color: item.resolvedLiked ? KT.crimson : KT.sub,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 4,
-                    padding: '0 8px',
-                    opacity: likePending[item.key] ? 0.65 : 1,
-                  }}
-                  aria-label="Like"
-                >
-                  <span>{item.resolvedLiked ? '♥' : '♡'}</span>
-                  <span>{item.resolvedLikeCount}</span>
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       <div style={{ padding: '0 18px 28px' }}>
         <div

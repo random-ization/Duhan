@@ -9,7 +9,7 @@ export const HELP_CENTER_SUPPORTED_LANGUAGES = [
 
 export type HelpCenterLanguage = (typeof HELP_CENTER_SUPPORTED_LANGUAGES)[number];
 
-export type HelpSectionId = 'start' | 'study' | 'practice' | 'immerse' | 'community' | 'account';
+export type HelpSectionId = 'start' | 'study' | 'practice' | 'immerse' | 'account';
 
 export type HelpEntryId =
   | 'dashboard'
@@ -23,7 +23,6 @@ export type HelpEntryId =
   | 'podcasts'
   | 'dictionary'
   | 'notebook'
-  | 'community'
   | 'profile';
 
 export interface HelpCenterHero {
@@ -96,7 +95,6 @@ const SECTION_IDS: readonly HelpSectionId[] = [
   'study',
   'practice',
   'immerse',
-  'community',
   'account',
 ];
 
@@ -112,7 +110,6 @@ const ENTRY_IDS: readonly HelpEntryId[] = [
   'podcasts',
   'dictionary',
   'notebook',
-  'community',
   'profile',
 ];
 
@@ -121,7 +118,7 @@ const en: HelpCenterContent = {
     eyebrow: 'Help Center',
     title: 'Find the right DuHan feature before you start studying',
     description:
-      'DuHan has courses, review, TOPIK, media, notes, community, and AI-assisted tools. This center explains what each area is for and gives you a practical first action.',
+      'DuHan has courses, review, TOPIK, media, notes, and AI-assisted tools. This center explains what each area is for and gives you a practical first action.',
     searchPlaceholder: 'Search TOPIK, vocab, grammar, reading, notes...',
     allSectionsLabel: 'All',
     primaryCta: { label: 'Start from dashboard', to: '/dashboard' },
@@ -147,11 +144,6 @@ const en: HelpCenterContent = {
       id: 'immerse',
       title: 'Immersion',
       description: 'Learn from reading, podcasts, video, and dictionary lookup.',
-    },
-    {
-      id: 'community',
-      title: 'Community',
-      description: 'Ask questions and learn from other learners.',
     },
     {
       id: 'account',
@@ -367,25 +359,6 @@ const en: HelpCenterContent = {
       keywords: ['notebook', 'notes', 'mistakes', 'memory', 'annotation'],
     },
     {
-      id: 'community',
-      sectionId: 'community',
-      marker: '會',
-      title: 'Community & Q&A',
-      summary:
-        'Ask questions, browse community posts, and learn from explanations written for real learner problems.',
-      whenToUse: [
-        'You are stuck after reading the explanation.',
-        'You want examples from other learners.',
-      ],
-      quickStart: [
-        'Open community.',
-        'Search or browse Q&A first.',
-        'Ask a focused question with the sentence or context included.',
-      ],
-      cta: { label: 'Open community', to: '/community' },
-      keywords: ['community', 'qa', 'question', 'answer', 'discussion'],
-    },
-    {
       id: 'profile',
       sectionId: 'account',
       marker: '我',
@@ -483,7 +456,6 @@ const zh: HelpCenterContent = {
     { id: 'study', title: '核心学习', description: '用课程、词汇和语法建立学习基础。' },
     { id: 'practice', title: '练习与考试', description: '把知识转化成可衡量的表现。' },
     { id: 'immerse', title: '沉浸输入', description: '通过阅读、播客、视频和词典接触真实韩语。' },
-    { id: 'community', title: '社区', description: '提问，并从其他学习者的问题中学习。' },
     { id: 'account', title: '账户与记录', description: '管理笔记、个人资料、设置和学习记录。' },
   ],
   entries: [
@@ -621,17 +593,6 @@ const zh: HelpCenterContent = {
       keywords: ['notebook', 'notes', 'mistakes', '笔记', '错因', '记录'],
     },
     {
-      id: 'community',
-      sectionId: 'community',
-      marker: '會',
-      title: '社区与问答',
-      summary: '提问、浏览社区内容，并从真实学习问题的解释中学习。',
-      whenToUse: ['看完解释后仍然卡住。', '想看其他学习者的例子和问题。'],
-      quickStart: ['打开社区。', '先搜索或浏览问答。', '提问时附上句子和上下文。'],
-      cta: { label: '打开社区', to: '/community' },
-      keywords: ['community', 'qa', 'question', '社区', '问答', '提问'],
-    },
-    {
       id: 'profile',
       sectionId: 'account',
       marker: '我',
@@ -732,11 +693,6 @@ const vi: HelpCenterContent = {
     },
     { id: 'immerse', title: 'Đắm chìm', description: 'Học qua đọc, podcast, video và tra từ.' },
     {
-      id: 'community',
-      title: 'Cộng đồng',
-      description: 'Đặt câu hỏi và học từ vấn đề của người học khác.',
-    },
-    {
       id: 'account',
       title: 'Tài khoản & hồ sơ',
       description: 'Quản lý ghi chú, hồ sơ, cài đặt và lịch sử học.',
@@ -756,7 +712,6 @@ const vi: HelpCenterContent = {
       podcasts: 'Podcast & video',
       dictionary: 'Từ điển',
       notebook: 'Sổ ghi chú',
-      community: 'Cộng đồng & Q&A',
       profile: 'Hồ sơ, cài đặt và hỗ trợ',
     }[entry.id],
     summary: {
@@ -772,7 +727,6 @@ const vi: HelpCenterContent = {
       podcasts: 'Khu vực nghe và video với transcript, điều khiển phát và lưu từ vựng.',
       dictionary: 'Tra từ tiếng Hàn và chuyển từ quan trọng vào quy trình học.',
       notebook: 'Bộ nhớ học tập của bạn: ghi chú, lỗi sai, văn bản nhập và giải thích cần xem lại.',
-      community: 'Đặt câu hỏi, xem bài cộng đồng và học từ giải thích cho vấn đề thật.',
       profile: 'Quản lý tài khoản, ngôn ngữ, thông báo, gói học, thành tích, hỗ trợ và pháp lý.',
     }[entry.id],
     whenToUse: entry.whenToUse.map(text => text.replace('You', 'Bạn')),
@@ -847,7 +801,7 @@ const mn: HelpCenterContent = {
     eyebrow: 'Тусламжийн төв',
     title: 'Суралцахаасаа өмнө DuHan-ийн зөв хэсгийг ол',
     description:
-      'DuHan-д курс, давтлага, TOPIK, медиа, тэмдэглэл, community болон AI туслах хэрэгслүүд бий. Энэ төв хэсэг бүр юунд хэрэгтэйг болон эхний алхмыг тайлбарлана.',
+      'DuHan-д курс, давтлага, TOPIK, медиа, тэмдэглэл болон AI туслах хэрэгслүүд бий. Энэ төв хэсэг бүр юунд хэрэгтэйг болон эхний алхмыг тайлбарлана.',
     searchPlaceholder: 'TOPIK, үг, дүрэм, уншлага, тэмдэглэл хайх...',
     allSectionsLabel: 'Бүгд',
     primaryCta: { label: 'Dashboard-оос эхлэх', to: '/dashboard' },
@@ -875,11 +829,6 @@ const mn: HelpCenterContent = {
       description: 'Уншлага, podcast, video, толь ашиглан бодит солонгос хэлтэй ажилла.',
     },
     {
-      id: 'community',
-      title: 'Community',
-      description: 'Асуулт асууж, бусад суралцагчдын асуудлаас суралц.',
-    },
-    {
       id: 'account',
       title: 'Бүртгэл ба түүх',
       description: 'Тэмдэглэл, профайл, тохиргоо, суралцсан түүхээ удирд.',
@@ -899,7 +848,6 @@ const mn: HelpCenterContent = {
       podcasts: 'Podcast ба video',
       dictionary: 'Толь',
       notebook: 'Тэмдэглэл',
-      community: 'Community ба Q&A',
       profile: 'Профайл, тохиргоо, тусламж',
     }[entry.id],
     summary: {
@@ -915,7 +863,6 @@ const mn: HelpCenterContent = {
       podcasts: 'Transcript, playback control, үг хадгалах боломжтой сонсгол ба video хэсэг.',
       dictionary: 'Солонгос үг хайж, хэрэгтэй үгийг сургалтын урсгал руу оруулах толь.',
       notebook: 'Таны суралцах ой санамж: тэмдэглэл, алдаа, импортолсон текст, тайлбар.',
-      community: 'Асуулт асууж, community post уншиж, бодит асуудлын тайлбараас сурах хэсэг.',
       profile: 'Бүртгэл, хэл, мэдэгдэл, subscription, achievement, support, legal мэдээлэл.',
     }[entry.id],
     whenToUse: entry.whenToUse.map(text => text.replace('You', 'Та')),

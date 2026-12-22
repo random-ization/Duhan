@@ -74,17 +74,8 @@ function useDesktopSidebarNav(currentLanguage: string) {
         items: [
           { id: 'media', k: '匯', l: '沉浸内容', path: toPath('/media') },
           { id: 'player', k: '話', l: '播客', path: toPath('/podcasts') },
-          { id: 'video', k: '映', l: '视频', path: toPath('/videos') },
           { id: 'reader', k: '讀', l: '阅读', path: toPath('/reading') },
           { id: 'dict', k: '典', l: '词典', path: toPath('/dictionary/search') },
-        ],
-      },
-      {
-        label: '會 · 社区',
-        sub: 'SOCIAL',
-        items: [
-          { id: 'community', k: '會', l: '社区动态', path: toPath('/community') },
-          { id: 'leaderboard', k: '榜', l: '排行榜', path: toPath('/leaderboard') },
         ],
       },
       {
@@ -93,7 +84,6 @@ function useDesktopSidebarNav(currentLanguage: string) {
         items: [
           { id: 'notebook', k: '記', l: '笔记本', path: toPath('/notebook') },
           { id: 'reviewhub', k: '復', l: '复习中心', path: toPath('/review') },
-          { id: 'achieve', k: '旗', l: '成就', path: toPath('/achievements') },
           {
             id: 'learning-feedback',
             k: '饋',

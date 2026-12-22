@@ -12,7 +12,7 @@ import { buildPodcastPlayerPath } from '../../utils/podcastRoutes';
 import type { User } from '../../types';
 
 // --- TYPES ---
-type ActiveTab = 'video' | 'podcast' | 'reading';
+type ActiveTab = 'podcast' | 'reading';
 
 interface PodcastChannel {
   _id?: string;
@@ -63,17 +63,11 @@ const getLocale = (lang: string) => {
   return 'mn-MN';
 };
 
-const loadMobileVideoTab = () =>
-  import('./MobileVideoTab').then(module => ({
-    default: module.MobileVideoTab,
-  }));
-
 const loadMobileReadingDiscoveryView = () =>
   import('./MobileReadingDiscoveryView').then(module => ({
     default: module.MobileReadingDiscoveryView,
   }));
 
-const LazyMobileVideoTab = lazy(loadMobileVideoTab);
 const LazyMobileReadingDiscoveryView = lazy(loadMobileReadingDiscoveryView);
 
 type MediaTone = {
@@ -878,7 +872,6 @@ export const MobileMediaPage: React.FC = () => {
 
   const activeTab = useMemo<ActiveTab>(() => {
     const qTab = searchParams.get('tab');
-    if (qTab === 'video') return 'video';
     if (qTab === 'reading' || location.pathname.includes('/reading')) return 'reading';
     return 'podcast';
   }, [searchParams, location.pathname]);
@@ -903,7 +896,6 @@ export const MobileMediaPage: React.FC = () => {
       hanja: '聲',
       en: t('nav.podcasts', { defaultValue: 'Podcasts' }),
     },
-    { key: 'video', kr: '영상', hanja: '映', en: t('nav.videos', { defaultValue: 'Videos' }) },
     { key: 'reading', kr: '읽기', hanja: '讀', en: t('nav.reading', { defaultValue: 'Reading' }) },
   ];
 
@@ -937,11 +929,6 @@ export const MobileMediaPage: React.FC = () => {
 
     const warmLikelyNextTabs = () => {
       if (activeTab === 'podcast') {
-        void loadMobileVideoTab();
-        void loadMobileReadingDiscoveryView();
-        return;
-      }
-      if (activeTab === 'video') {
         void loadMobileReadingDiscoveryView();
       }
     };
@@ -1049,11 +1036,6 @@ export const MobileMediaPage: React.FC = () => {
       {/* Content Container */}
       <main className="flex-1 min-h-0 overflow-hidden relative z-0 w-full">
         <PodcastTab active={activeTab === 'podcast'} user={user} language={language} />
-        {activeTab === 'video' ? (
-          <Suspense fallback={<MediaTabSkeleton />}>
-            <LazyMobileVideoTab active language={language} />
-          </Suspense>
-        ) : null}
         {activeTab === 'reading' ? (
           <Suspense fallback={<MediaTabSkeleton />}>
             <LazyMobileReadingDiscoveryView active />

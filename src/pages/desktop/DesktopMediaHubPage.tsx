@@ -20,17 +20,6 @@ interface PodcastChannel {
   episodeCount?: number;
 }
 
-interface VideoItem {
-  id?: string;
-  _id: string;
-  title: string;
-  description?: string;
-  duration?: number;
-  createdAt?: number;
-  thumbnailUrl?: string;
-  level?: string;
-}
-
 interface ListeningHistoryItem {
   _id: string;
   episodeGuid: string;
@@ -84,8 +73,7 @@ interface CatalogItem {
   durationSec: number;
 }
 
-type MediaTab = 'pod' | 'vid' | 'rd' | 'pic';
-type DifficultyFilter = 'all' | 'beginner' | 'intermediate' | 'advanced';
+type MediaTab = 'pod' | 'rd' | 'pic';
 
 // 格式化时长
 function formatDuration(seconds?: number): string {
@@ -99,11 +87,9 @@ export default function DesktopMediaHubPage() {
   const { t } = useTranslation('public');
   const navigate = useLocalizedNavigate();
   const [activeTab, setActiveTab] = useState<MediaTab>('pod');
-  const [selectedLevel, setSelectedLevel] = useState<DifficultyFilter>('all');
 
   const tabs: ReadonlyArray<{ id: MediaTab; l: string; k: string }> = [
     { id: 'pod', l: t('coursesOverview.desktop.mediaHub.podcasts'), k: '聲' },
-    { id: 'vid', l: t('coursesOverview.desktop.mediaHub.videos'), k: '映' },
     { id: 'rd', l: t('coursesOverview.desktop.mediaHub.reading'), k: '讀' },
     { id: 'pic', l: t('coursesOverview.desktop.mediaHub.pictureBooks'), k: '畵' },
   ];
@@ -121,9 +107,6 @@ export default function DesktopMediaHubPage() {
   const podcastHistory = useQuery(qRef<NoArgs, ListeningHistoryItem[]>('podcasts:getHistory'), {});
   const trendingPodcasts = useQuery(qRef<NoArgs, TrendingResult>('podcasts:getTrending'), {});
   const playlists = useQuery(qRef<NoArgs, PodcastChannel[]>('podcasts:getSubscriptions'), {}) ?? [];
-  const videos = useQuery(qRef<{ level?: string }, VideoItem[]>('videos:list'), {
-    level: selectedLevel === 'all' ? undefined : selectedLevel,
-  });
 
   // 修正：计算 catalogItems
   const catalogItems = useMemo<CatalogItem[]>(() => {
@@ -136,16 +119,8 @@ export default function DesktopMediaHubPage() {
         durationSec: 0, // 频道通常没有总时长，此处为占位
       }));
     }
-    if (activeTab === 'vid') {
-      return (videos || []).map(v => ({
-        ...v,
-        episodeNumber: 0,
-        durationSec: v.duration || 0,
-        channelName: 'Duhan Video',
-      }));
-    }
     return [];
-  }, [activeTab, trendingPodcasts, videos]);
+  }, [activeTab, trendingPodcasts]);
 
   // 当前继续播放的内容
   const continuePlaying = useMemo(() => {
@@ -204,24 +179,6 @@ export default function DesktopMediaHubPage() {
             </button>
           );
         })}
-        <div className="flex-1" />
-        <button
-          onClick={() =>
-            setSelectedLevel(
-              selectedLevel === 'all'
-                ? 'beginner'
-                : selectedLevel === 'beginner'
-                  ? 'intermediate'
-                  : selectedLevel === 'intermediate'
-                    ? 'advanced'
-                    : 'all'
-            )
-          }
-          className="cursor-pointer rounded-xl border border-[rgba(31,27,23,0.1)] bg-k-card px-3.5 py-2.5 text-[12px] font-bold text-k-ink shadow-sm hover:bg-k-bg2"
-        >
-          {t('coursesOverview.desktop.mediaHub.difficulty')} ▾{' '}
-          {t(`coursesOverview.desktop.mediaHub.${selectedLevel}`)}
-        </button>
       </div>
 
       {/* Hero Section */}
@@ -313,14 +270,12 @@ export default function DesktopMediaHubPage() {
       )}
 
       {/* Grid Sections */}
-      {activeTab === 'pod' || activeTab === 'vid' ? (
+      {activeTab === 'pod' ? (
         <section>
           <div className="mb-3 flex items-baseline">
             <span className="mr-2 font-k-serif text-[16px] font-medium text-k-crimson">列</span>
             <span className="text-[14px] font-extrabold text-k-ink">
-              {activeTab === 'pod'
-                ? t('coursesOverview.desktop.mediaHub.trendingPodcasts')
-                : t('coursesOverview.desktop.mediaHub.trendingVideos')}
+              {t('coursesOverview.desktop.mediaHub.trendingPodcasts')}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-[14px]">
@@ -329,13 +284,7 @@ export default function DesktopMediaHubPage() {
                 key={item._id || i}
                 pad={0}
                 className="overflow-hidden cursor-pointer hover:shadow-k-sh transition-shadow group"
-                onClick={() =>
-                  navigate(
-                    activeTab === 'pod'
-                      ? buildPodcastChannelPath({ _id: item._id })
-                      : `/video/${item._id}`
-                  )
-                }
+                onClick={() => navigate(buildPodcastChannelPath({ _id: item._id }))}
               >
                 <div
                   className="relative h-24 overflow-hidden"
@@ -525,7 +474,7 @@ export default function DesktopMediaHubPage() {
           {t('coursesOverview.desktop.mediaHub.exploreMessage', {
             channelCount:
               (trendingPodcasts?.internal?.length || 0) + (trendingPodcasts?.external?.length || 0),
-            videoCount: videos?.length ?? 0,
+            videoCount: 0,
           })}
         </div>
       </DRail>

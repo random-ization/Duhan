@@ -28,19 +28,12 @@ function useRouteTitle() {
   // 入 · 沉浸内容 (IMMERSE)
   if (p.includes('/media')) return { title: '沉浸', kanji: '沒', breadcrumb: 'IMMERSE' };
   if (p.includes('/podcast')) return { title: '播客', kanji: '話', breadcrumb: 'IMMERSE' };
-  if (p.includes('/video')) return { title: '视频', kanji: '映', breadcrumb: 'IMMERSE' };
   if (p.includes('/reading')) return { title: '阅读', kanji: '讀', breadcrumb: 'IMMERSE' };
   if (p.includes('/dictionary')) return { title: '词典', kanji: '典', breadcrumb: 'IMMERSE' };
-
-  // 會 · 社区 (SOCIAL)
-  if (p.includes('/leaderboard'))
-    return { title: '排行榜', kanji: '榜', breadcrumb: 'LEADERBOARD' };
-  if (p.includes('/community')) return { title: '社区动态', kanji: '會', breadcrumb: 'COMMUNITY' };
 
   // 庫 · 我的资料 (LIBRARY)
   if (p.includes('/notebook')) return { title: '笔记本', kanji: '記', breadcrumb: 'LIBRARY' };
   if (p.includes('/review')) return { title: '复习中心', kanji: '復', breadcrumb: 'LIBRARY' };
-  if (p.includes('/achievements')) return { title: '成就', kanji: '旗', breadcrumb: 'LIBRARY' };
 
   return { title: 'Duhan', kanji: '', breadcrumb: '' };
 }

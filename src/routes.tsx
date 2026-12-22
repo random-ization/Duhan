@@ -38,7 +38,6 @@ const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage'));
 const ModulePage = lazy(() => import('./pages/ModulePage'));
@@ -57,24 +56,6 @@ const GrammarHubPage = lazy(() => import('./pages/GrammarHubPage'));
 const NotebookPage = lazy(() => import('./pages/NotebookPage'));
 const TypingPage = lazy(() => import('./pages/TypingPage'));
 const DictionarySearchPage = lazy(() => import('./pages/DictionarySearchPage'));
-const CommunityAddPage = lazy(() => import('./pages/CommunityAddPage'));
-const DesktopCommunityPage = lazy(() => import('./pages/desktop/DesktopCommunityPage'));
-const MobileCommunityPage = lazy(() => import('./components/mobile/MobileCommunityPage'));
-const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
-const DesktopQAListPage = lazy(() => import('./pages/desktop/DesktopQAListPage'));
-const DesktopQADetailPage = lazy(() => import('./pages/desktop/DesktopQADetailPage'));
-const DesktopAskQuestionPage = lazy(() => import('./pages/desktop/DesktopAskQuestionPage'));
-const MobileQAListPage = lazy(() => import('./components/mobile/MobileQAListPage'));
-const MobileQADetailPage = lazy(() => import('./components/mobile/MobileQADetailPage'));
-const MobileAskQuestionPage = lazy(() => import('./components/mobile/MobileAskQuestionPage'));
-const DesktopCommunityProfilePage = lazy(
-  () => import('./pages/desktop/DesktopCommunityProfilePage')
-);
-const MobileCommunityProfilePage = lazy(
-  () => import('./components/mobile/MobileCommunityProfilePage')
-);
-
-import { useIsMobile } from './hooks/useIsMobile';
 
 const VocabBookPage = lazy(() => import('./pages/VocabBookPage'));
 const VocabBookPracticePage = lazy(() => import('./pages/VocabBookPracticePage'));
@@ -86,8 +67,6 @@ const PodcastHubPage = lazy(() => import('./pages/PodcastHubPage'));
 const PodcastSearchPage = lazy(() => import('./pages/PodcastSearchPage'));
 const PodcastChannelPage = lazy(() => import('./pages/PodcastChannelPage'));
 const PodcastPlayerPageRoute = lazy(() => import('./pages/PodcastPlayerPageRoute'));
-const VideoLibraryPage = lazy(() => import('./pages/VideoLibraryPage'));
-const VideoPlayerPage = lazy(() => import('./pages/VideoPlayerPage'));
 const TopikWritingCoachPage = lazy(() => import('./pages/learning/TopikWritingCoachPage'));
 const TextImportPage = lazy(() => import('./pages/learning/TextImportPage'));
 const SentenceLearningPage = lazy(() => import('./pages/learning/SentenceLearningPage'));
@@ -153,31 +132,6 @@ const RedirectToDetectedLanguage: React.FC<{ keepPathname?: boolean }> = ({
   }
 
   return <Navigate to={target} replace />;
-};
-
-const CommunityPageRoute = () => {
-  const isMobile = useIsMobile();
-  return isMobile ? <MobileCommunityPage /> : <DesktopCommunityPage />;
-};
-
-const QAListRoute = () => {
-  const isMobile = useIsMobile();
-  return isMobile ? <MobileQAListPage /> : <DesktopQAListPage />;
-};
-
-const QADetailRoute = () => {
-  const isMobile = useIsMobile();
-  return isMobile ? <MobileQADetailPage /> : <DesktopQADetailPage />;
-};
-
-const AskQuestionRoute = () => {
-  const isMobile = useIsMobile();
-  return isMobile ? <MobileAskQuestionPage /> : <DesktopAskQuestionPage />;
-};
-
-const CommunityUserProfileRoute = () => {
-  const isMobile = useIsMobile();
-  return isMobile ? <MobileCommunityProfilePage /> : <DesktopCommunityProfilePage />;
 };
 
 // Inner routes component that uses language from URL params
@@ -249,7 +203,6 @@ const LanguageAwareRoutes: React.FC = () => {
           {/* Onboarding - outside AppLayout (full-screen wizard) */}
           <Route path="onboarding" element={withPageLoader(<OnboardingPage />)} />
           <Route element={withPageLoader(<AppLayout />)}>
-            <Route path="achievements" element={<AchievementsPage />} />
             <Route path="profile/*" element={<ProfilePage language={language} />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="dashboard/course" element={<CourseDetailPage />} />
@@ -316,20 +269,9 @@ const LanguageAwareRoutes: React.FC = () => {
               element={<LocalizedAliasRoute language={language} target="/podcasts" />}
             />
 
-            {/* Video Learning */}
-            <Route path="videos" element={<VideoLibraryPage />} />
-            <Route path="video/:id" element={<VideoPlayerPage />} />
-
             {/* Typing Practice */}
             <Route path="typing" element={<TypingPage />} />
             <Route path="dictionary/search" element={<DictionarySearchPage />} />
-            <Route path="community" element={<CommunityPageRoute />} />
-            <Route path="community/add" element={<CommunityAddPage />} />
-            <Route path="community/qa" element={<QAListRoute />} />
-            <Route path="community/qa/ask" element={<AskQuestionRoute />} />
-            <Route path="community/qa/:questionId" element={<QADetailRoute />} />
-            <Route path="community/u/:userId" element={<CommunityUserProfileRoute />} />
-            <Route path="leaderboard" element={<LeaderboardPage />} />
             <Route
               path="history"
               element={<LocalizedAliasRoute language={language} target="/podcasts" />}

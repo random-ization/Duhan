@@ -1,6 +1,5 @@
 import { Suspense, lazy } from 'react';
 import { useGlobalModal } from '../../contexts/GlobalModalContext';
-import { AchievementModal } from '../gamification/AchievementModal';
 
 const LazyProfileSetupModal = lazy(() =>
   import('./ProfileSetupModal').then(m => ({ default: m.ProfileSetupModal }))
@@ -20,7 +19,6 @@ export function GlobalModalContainer() {
           />
         </Suspense>
       ) : null}
-      <AchievementModal />
     </>
   );
 }

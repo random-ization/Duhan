@@ -1,8 +1,6 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 import { useLocalizedNavigate } from '../../hooks/useLocalizedNavigate';
 import { getPathWithoutLang } from '../../utils/pathname';
 import { KT } from './ksoft/ksoft';
@@ -62,11 +60,6 @@ export function MobileBottomNav() {
   const pathWithoutLang = getPathWithoutLang(location.pathname);
   const isProfileTabActive =
     pathWithoutLang.startsWith('/profile') || pathWithoutLang.startsWith('/pricing');
-  const pendingBadges = useQuery(
-    api.achievements.getPendingBadges,
-    isProfileTabActive ? 'skip' : {}
-  );
-  const hasPendingBadges = (pendingBadges?.length ?? 0) > 0;
 
   const tabs: Tab[] = [
     {
@@ -111,9 +104,7 @@ export function MobileBottomNav() {
     if (tab.key === 'dashboard') {
       return (
         pathWithoutLang.startsWith('/dashboard') ||
-        pathWithoutLang.startsWith('/dictionary/') ||
-        pathWithoutLang.startsWith('/community') ||
-        pathWithoutLang.startsWith('/leaderboard')
+        pathWithoutLang.startsWith('/dictionary/')
       );
     }
     if (tab.key === 'learn') {
@@ -132,8 +123,6 @@ export function MobileBottomNav() {
       return (
         pathWithoutLang.startsWith('/media') ||
         pathWithoutLang.startsWith('/reading') ||
-        pathWithoutLang.startsWith('/videos') ||
-        pathWithoutLang.startsWith('/video/') ||
         pathWithoutLang.startsWith('/podcasts')
       );
     }
@@ -214,22 +203,6 @@ export function MobileBottomNav() {
                   >
                     {tab.hanja}
                   </div>
-                )}
-                {tab.key === 'my' && hasPendingBadges && !isActive && (
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      position: 'absolute',
-                      top: -2,
-                      right: -4,
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      background: KT.crimson,
-                      border: `2px solid rgba(251,248,243,0.95)`,
-                      boxShadow: '0 2px 4px rgba(162,59,46,0.3)',
-                    }}
-                  />
                 )}
               </div>
               <div

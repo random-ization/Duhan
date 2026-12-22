@@ -380,13 +380,6 @@ export const MobileProfilePage: React.FC = () => {
       onClick: () =>
         navigate(appendReturnToPath('/notebook', `${location.pathname}${location.search}`)),
     },
-    {
-      k: '旗',
-      l: copy.achievementsTitle,
-      s: copy.achievementsSub(examsTaken),
-      tone: 'mintDeep',
-      onClick: () => navigate('/achievements'),
-    },
   ];
 
   const settingsItems = [
@@ -995,8 +988,6 @@ type MyCopy = {
   wrongSub: (n: number) => string;
   notesTitle: string;
   notesSub: string;
-  achievementsTitle: string;
-  achievementsSub: (n: number) => string;
   settingsTitle: string;
   subInfoTitle: string;
   subPremium: string;
@@ -1032,8 +1023,6 @@ const getMyCopy = (language: string): MyCopy => {
       wrongSub: n => `${n} 题 · FSRS 复习`,
       notesTitle: '笔记本',
       notesSub: '收藏与笔记',
-      achievementsTitle: '成就与徽章',
-      achievementsSub: n => (n > 0 ? `${n} 次考试 · 查看徽章墙` : '查看你的徽章墙'),
       settingsTitle: '设置',
       subInfoTitle: '订阅管理',
       subPremium: '高级版 · 感谢支持',
@@ -1068,8 +1057,6 @@ const getMyCopy = (language: string): MyCopy => {
       wrongSub: n => `${n} câu · FSRS`,
       notesTitle: 'Ghi chú',
       notesSub: 'Lưu & ghi chú',
-      achievementsTitle: 'Huy hiệu & thành tựu',
-      achievementsSub: n => (n > 0 ? `${n} lần thi · xem bộ sưu tập` : 'Xem bộ sưu tập huy hiệu'),
       settingsTitle: 'Cài đặt',
       subInfoTitle: 'Gói đăng ký',
       subPremium: 'Premium · cảm ơn',
@@ -1104,8 +1091,6 @@ const getMyCopy = (language: string): MyCopy => {
       wrongSub: n => `${n} асуулт · FSRS`,
       notesTitle: 'Тэмдэглэл',
       notesSub: 'Хадгалсан & тэмдэглэл',
-      achievementsTitle: 'Амжилт ба тэмдэг',
-      achievementsSub: n => (n > 0 ? `${n} шалгалт · тэмдгийн сан` : 'Тэмдгийн сангаа харах'),
       settingsTitle: 'Тохиргоо',
       subInfoTitle: 'Захиалга',
       subPremium: 'Премиум · баярлалаа',
@@ -1139,8 +1124,6 @@ const getMyCopy = (language: string): MyCopy => {
     wrongSub: n => `${n} items · FSRS`,
     notesTitle: 'Notebook',
     notesSub: 'Saves & notes',
-    achievementsTitle: 'Achievements & badges',
-    achievementsSub: n => (n > 0 ? `${n} exams taken · open gallery` : 'Open your badge gallery'),
     settingsTitle: 'Settings',
     subInfoTitle: 'Subscription',
     subPremium: 'Premium · thank you',

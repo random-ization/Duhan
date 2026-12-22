@@ -117,9 +117,6 @@ export function MobileHeader({ routeUiConfig, pathWithoutLang }: Readonly<Mobile
     if (pathWithoutLang.startsWith('/podcasts')) {
       return '/media?tab=podcasts';
     }
-    if (pathWithoutLang.startsWith('/videos') || pathWithoutLang.startsWith('/video/')) {
-      return '/media?tab=videos';
-    }
     if (pathWithoutLang.startsWith('/reading')) {
       return '/media?tab=reading';
     }
@@ -302,7 +299,7 @@ export function MobileHeader({ routeUiConfig, pathWithoutLang }: Readonly<Mobile
       if (pathWithoutLang.startsWith('/media')) {
         const query = new URLSearchParams(location.search);
         const currentTab = query.get('tab');
-        const target = currentTab === 'podcasts' ? '/media?tab=videos' : '/media?tab=podcasts';
+        const target = currentTab === 'reading' ? '/media?tab=podcasts' : '/media?tab=reading';
         navigate(target);
       }
       return;

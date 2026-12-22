@@ -10,10 +10,6 @@ export function getAuthedDocumentTitle(
 ): string {
   const appName = t('common.appName', { defaultValue: 'DuHan' });
 
-  if (pathWithoutLang.startsWith('/community/qa/ask')) {
-    return `${t('qa.askQuestion', { defaultValue: 'Ask a Question' })}${APP_TITLE_SEPARATOR}${appName}`;
-  }
-
   const routeUiConfig = getRouteUiConfig(pathWithoutLang);
   const pageTitle = t(routeUiConfig.headerTitle, {
     defaultValue: routeUiConfig.headerTitleDefault ?? appName,

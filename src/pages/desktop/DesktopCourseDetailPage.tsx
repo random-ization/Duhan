@@ -12,7 +12,6 @@ import { DesktopPrimaryActionCard } from '../../components/desktop/DesktopPrimar
 import { DesktopTopikCountdownCard } from '../../components/desktop/DesktopTopikCountdownCard';
 import {
   ABILITY_PROFILER,
-  COMMUNITY_INSIGHTS,
   DAILY_CHALLENGES,
   DAILY_TASK,
   IMPORTED_CONTENT,
@@ -369,7 +368,6 @@ export default function DesktopCourseDetailPage({
     user ? { localHour: new Date(now).getHours() } : 'skip'
   );
   const abilityScores = useQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
-  const communityStanding = useQuery(COMMUNITY_INSIGHTS.getMyStanding, user ? {} : 'skip');
   const updateTaskCompletion = useMutation(DAILY_TASK.updateTaskCompletion);
 
   const handleTaskComplete = useCallback(
@@ -560,16 +558,6 @@ export default function DesktopCourseDetailPage({
         subtitle: '周度学习分析与建议',
         bg: 'var(--color-k-indigo)',
         path: '/dashboard/weekly-report',
-      },
-      {
-        kanji: '旗',
-        label: t('dashboard.desktop.achievements', { defaultValue: 'Achievements' }),
-        subtitle: t('dashboard.desktop.tasksLeft', {
-          count: stats?.vocabStats?.mastered ?? 0,
-          defaultValue: 'Mastered',
-        }),
-        bg: 'var(--color-k-mint-deep)',
-        path: '/achievements',
       },
     ],
     [mistakeCount, noteFacets, stats, t]
@@ -1065,60 +1053,6 @@ export default function DesktopCourseDetailPage({
         </DRail>
       ) : null}
 
-      {communityStanding && communityStanding.totalWords > 0 ? (
-        <DRail
-          kanji="群"
-          title={t('dashboard.desktop.communityStanding', { defaultValue: 'Community' })}
-          pad={14}
-        >
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-k-sub">
-                {t('dashboard.desktop.yourWords', { defaultValue: 'Your words' })}
-              </span>
-              <span className="font-k-serif text-[14px] font-extrabold text-k-ink">
-                {communityStanding.totalWords}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-k-sub">
-                {t('dashboard.desktop.mastered', { defaultValue: 'Mastered' })}
-              </span>
-              <span className="font-k-serif text-[14px] font-extrabold text-k-mint">
-                {communityStanding.masteredWords}
-              </span>
-            </div>
-            {communityStanding.communityAvgWords > 0 ? (
-              <>
-                <div className="h-px bg-k-line" />
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-k-sub">
-                    {t('dashboard.desktop.communityAvg', { defaultValue: 'Community avg' })}
-                  </span>
-                  <span className="font-k-serif text-[14px] font-extrabold text-k-sub">
-                    {communityStanding.communityAvgWords}
-                  </span>
-                </div>
-                <div className="relative h-[6px] overflow-hidden rounded-full bg-k-line">
-                  <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-k-crimson transition-all"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        Math.round(
-                          (communityStanding.totalWords /
-                            Math.max(communityStanding.communityAvgWords * 2, 1)) *
-                            100
-                        )
-                      )}%`,
-                    }}
-                  />
-                </div>
-              </>
-            ) : null}
-          </div>
-        </DRail>
-      ) : null}
     </div>
   );
 

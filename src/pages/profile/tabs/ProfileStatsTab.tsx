@@ -1,6 +1,5 @@
 import React from 'react';
 import type { ExamAttempt } from '../../../types';
-import { AchievementGallery } from '../../../components/profile/AchievementGallery';
 import type { ProfileLabels } from '../types';
 
 export const ProfileStatsTab: React.FC<{
@@ -88,11 +87,6 @@ export const ProfileStatsTab: React.FC<{
         )}
       </div>
 
-      {/* ── Achievement Gallery ──────────────────────── */}
-      <h2 className="font-heading text-2xl font-bold mb-4 mt-8">
-        {labels.profile?.achievementGallery || 'Achievement Gallery'}
-      </h2>
-      <AchievementGallery />
     </div>
   );
 };

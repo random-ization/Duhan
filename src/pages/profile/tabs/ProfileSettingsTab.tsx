@@ -62,8 +62,6 @@ type SettingsCopy = {
   dailyReminderDesc: string;
   examCountdown: string;
   examCountdownDesc: string;
-  communityActivity: string;
-  communityActivityDesc: string;
   quietHours: string;
   quietHoursDesc: string;
   reminderTime: string;
@@ -105,8 +103,6 @@ const COPY_BY_LANG: Record<SettingsLanguage, SettingsCopy> = {
     dailyReminderDesc: '在你设定的时间提醒你处理待复习内容。',
     examCountdown: 'TOPIK 倒计时',
     examCountdownDesc: '考试前 7 天、1 天和 1 小时提醒。',
-    communityActivity: '好友动态',
-    communityActivityDesc: '好友/小组学习动态以摘要形式提醒。',
     quietHours: '免打扰时段',
     quietHoursDesc: '免打扰开启后，普通通知将在该时段静默。',
     reminderTime: '提醒时间',
@@ -139,8 +135,6 @@ const COPY_BY_LANG: Record<SettingsLanguage, SettingsCopy> = {
     dailyReminderDesc: 'Remind me at my preferred time when reviews are pending.',
     examCountdown: 'TOPIK countdown',
     examCountdownDesc: 'Notify me 7 days, 1 day and 1 hour before exams.',
-    communityActivity: 'Friend activity',
-    communityActivityDesc: 'Friend/group activity is sent as a digest.',
     quietHours: 'Quiet hours',
     quietHoursDesc: 'Normal-priority notifications are muted during this window.',
     reminderTime: 'Reminder time',
@@ -173,8 +167,6 @@ const COPY_BY_LANG: Record<SettingsLanguage, SettingsCopy> = {
     dailyReminderDesc: 'Nhắc vào thời gian bạn chọn khi còn nội dung cần ôn.',
     examCountdown: 'Đếm ngược TOPIK',
     examCountdownDesc: 'Nhắc trước kỳ thi 7 ngày, 1 ngày và 1 giờ.',
-    communityActivity: 'Hoạt động bạn bè',
-    communityActivityDesc: 'Hoạt động bạn bè/nhóm sẽ gửi theo bản tóm tắt.',
     quietHours: 'Giờ yên lặng',
     quietHoursDesc: 'Thông báo ưu tiên thường sẽ im lặng trong khung giờ này.',
     reminderTime: 'Giờ nhắc',
@@ -207,8 +199,6 @@ const COPY_BY_LANG: Record<SettingsLanguage, SettingsCopy> = {
     dailyReminderDesc: 'Давтах контент үлдсэн үед таны сонгосон цагаар сануулна.',
     examCountdown: 'TOPIK тоолол',
     examCountdownDesc: 'Шалгалтаас 7 хоног, 1 өдөр, 1 цагийн өмнө сануулна.',
-    communityActivity: 'Найзуудын идэвх',
-    communityActivityDesc: 'Найз/бүлгийн идэвхийг өдрийн товчоогоор мэдэгдэнэ.',
     quietHours: 'Тайван цаг',
     quietHoursDesc: 'Энэ хугацаанд ердийн түвшний мэдэгдэл дуугүй байна.',
     reminderTime: 'Сануулгын цаг',
@@ -299,11 +289,6 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
         key: 'exam' as const,
         title: copy.examCountdown,
         description: copy.examCountdownDesc,
-      },
-      {
-        key: 'social' as const,
-        title: copy.communityActivity,
-        description: copy.communityActivityDesc,
       },
     ],
     [copy]
