@@ -7,8 +7,6 @@ const protectedRoutes = [
   '/profile/security',
   '/profile/settings',
   '/profile/settings/language',
-  '/achievements',
-  '/community/add',
 ];
 
 function isProtectedRedirect(url: string) {
