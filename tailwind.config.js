@@ -1,6 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  // NOTE: no `content` here on purpose. Tailwind v4 takes its source list
+  // from `@source` in the CSS entrypoints (src/index.css for public pages,
+  // src/styles/app.css for the authed app). A legacy `content` array here
+  // overrides `source(none)` in index.css and silently scans all of src/
+  // into the first-screen stylesheet (that was the 332 KB CSS).
   theme: {
     extend: {
       colors: {
@@ -43,11 +47,11 @@ export default {
       fontFamily: {
         sans: ['PingFang SC', 'Microsoft YaHei', 'Inter', 'sans-serif'],
         display: ['Calistoga', 'cursive'],
-        landing: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
         heading: ['Outfit', 'Calistoga', 'cursive'],
         serif: ['"Noto Serif KR"', 'ui-serif', 'serif'],
-        // K-Soft Fonts
-        'k-sans': ['"Pretendard"', '-apple-system', 'system-ui', '"PingFang SC"', 'sans-serif'],
+        // K-Soft Fonts ("Pretendard Variable" is the dynamic-subset webfont
+        // loaded in index.html; plain "Pretendard" covers local installs)
+        'k-sans': ['"Pretendard Variable"', '"Pretendard"', '-apple-system', 'system-ui', '"PingFang SC"', 'sans-serif'],
         'k-serif': ['"Noto Serif KR"', 'Georgia', 'serif'],
         'k-mono': ['"Space Grotesk"', 'ui-monospace', 'monospace'],
       },

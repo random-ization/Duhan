@@ -26,7 +26,7 @@ export const KT = {
   shSm: '0 1px 3px rgba(31,27,23,0.05), 0 4px 12px rgba(31,27,23,0.04)',
   shLg: '0 8px 20px rgba(31,27,23,0.08), 0 24px 60px rgba(31,27,23,0.1)',
   serif: '"Noto Serif KR", Georgia, serif',
-  font: '"Pretendard", -apple-system, system-ui, "PingFang SC", sans-serif',
+  font: '"Pretendard Variable", "Pretendard", -apple-system, system-ui, "PingFang SC", sans-serif',
 } as const;
 
 export type ChipTone =

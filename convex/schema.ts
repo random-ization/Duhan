@@ -19,6 +19,7 @@ import {
   SettingPrimitiveValidator,
   SettingValueValidator,
 } from './jsonValidators';
+import { DictionarySearchResultValidator } from './dictionaryValidators';
 
 const ReadingAnalysisPayloadValidator = v.object({
   summary: v.string(),
@@ -1480,6 +1481,18 @@ export default defineSchema({
     .index('by_key', ['key'])
     .index('by_kind_language_hash', ['kind', 'language', 'contentHash'])
     .index('by_kind_updatedAt', ['kind', 'updatedAt']),
+
+  // KRDICT dictionary search cache (see dictionary.ts / dictionaryQueries.ts).
+  // `key` encodes the normalized search params; `query` is kept for debugging.
+  dictionary_cache: defineTable({
+    key: v.string(),
+    query: v.string(),
+    result: DictionarySearchResultValidator,
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_key', ['key'])
+    .index('by_updatedAt', ['updatedAt']),
 
   user_goal_profile: defineTable({
     userId: v.id('users'),

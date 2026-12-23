@@ -178,22 +178,38 @@ function parseSearchXML(xmlText: string): SearchResult {
   return { total, start, num, entries };
 }
 
-async function fetchKrdictSearch(args: {
+type KrdictSearchArgs = {
   query: string;
   translationLang?: string;
   start?: number;
   num?: number;
   part?: string;
   sort?: string;
-}): Promise<SearchResult | null> {
+};
+
+const KRDICT_TIMEOUT_MS = 8000;
+
+function normalizeSearchStart(start?: number): number {
+  return start || 1;
+}
+
+function normalizeSearchNum(num?: number): number {
+  return Math.max(10, Math.min(num || 10, 100));
+}
+
+/**
+ * Fetch one KRDICT search page. Returns null when no API key is configured,
+ * throws on HTTP/API errors and on timeout — callers must not cache those.
+ */
+async function fetchKrdictSearch(args: KrdictSearchArgs): Promise<SearchResult | null> {
   const apiKey = process.env.KRDICT_API_KEY;
   if (!apiKey) return null;
 
   const params = new URLSearchParams({
     key: apiKey,
     q: args.query,
-    start: String(args.start || 1),
-    num: String(Math.max(10, Math.min(args.num || 10, 100))),
+    start: String(normalizeSearchStart(args.start)),
+    num: String(normalizeSearchNum(args.num)),
   });
 
   if (args.part) params.set('part', args.part);
@@ -208,18 +224,93 @@ async function fetchKrdictSearch(args: {
   }
 
   const url = `${KRDICT_API_URL}?${params.toString()}`;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`KRDICT API error: ${response.status}`);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), KRDICT_TIMEOUT_MS);
+  let xmlText: string;
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`KRDICT API error: ${response.status}`);
+    }
+    xmlText = await response.text();
+  } finally {
+    clearTimeout(timeout);
   }
-
-  const xmlText = await response.text();
   if (xmlText.includes('<error>')) {
     const errorCode = /<error_code>(\d+)<\/error_code>/.exec(xmlText)?.[1];
     const errorMsg = /<message>([^<]+)<\/message>/.exec(xmlText)?.[1];
     throw new Error(`KRDICT Error ${errorCode}: ${errorMsg}`);
   }
   return parseSearchXML(xmlText);
+}
+
+// --- KRDICT search cache (dictionary_cache table) ------------------------
+// This module is 'use node', so cache reads/writes go through the
+// internalQuery/internalMutation in dictionaryQueries.ts.
+
+const getDictionaryCacheRef = makeFunctionReference<'query', { key: string }, SearchResult | null>(
+  'dictionaryQueries:getDictionaryCache'
+) as unknown as FunctionReference<'query', 'internal', { key: string }, SearchResult | null>;
+
+const upsertDictionaryCacheRef = makeFunctionReference<
+  'mutation',
+  { key: string; query: string; result: SearchResult },
+  unknown
+>('dictionaryQueries:upsertDictionaryCache') as unknown as FunctionReference<
+  'mutation',
+  'internal',
+  { key: string; query: string; result: SearchResult },
+  unknown
+>;
+
+function dictionaryCacheKey(args: KrdictSearchArgs): string {
+  // Normalize exactly the way fetchKrdictSearch builds the request, so
+  // equivalent calls share one cache row. An unmapped translationLang sends
+  // no translation params, so it keys the same as no translationLang.
+  const transLangCode = args.translationLang ? TRANS_LANG_MAP[args.translationLang] : undefined;
+  return JSON.stringify([
+    'krdict-search-v1',
+    args.query.trim(),
+    transLangCode ?? '',
+    args.part ?? '',
+    args.sort ?? '',
+    normalizeSearchStart(args.start),
+    normalizeSearchNum(args.num),
+  ]);
+}
+
+/**
+ * Cache-first KRDICT search. Successful responses (including genuinely
+ * empty ones) are cached; errors and missing-API-key nulls are not.
+ * Cache read/write failures degrade to a plain API call.
+ */
+async function fetchKrdictSearchCached(
+  ctx: ActionCtx,
+  args: KrdictSearchArgs
+): Promise<SearchResult | null> {
+  const key = dictionaryCacheKey(args);
+  try {
+    const cached = await ctx.runQuery(getDictionaryCacheRef, { key });
+    if (cached) return cached;
+  } catch (error: unknown) {
+    log.warn('Dictionary cache read failed, falling through to KRDICT', {
+      error: toErrorMessage(error),
+    });
+  }
+
+  const result = await fetchKrdictSearch({ ...args, query: args.query.trim() });
+  if (result) {
+    try {
+      await ctx.runMutation(upsertDictionaryCacheRef, {
+        key,
+        query: args.query.trim(),
+        result,
+      });
+    } catch (error: unknown) {
+      log.warn('Dictionary cache write failed', { error: toErrorMessage(error) });
+    }
+  }
+  return result;
 }
 
 const getWordByLemmaQueryRef = makeFunctionReference<
@@ -443,7 +534,7 @@ export const lookupWithMorphology = action({
     });
     try {
       for (const query of uniqueCandidates) {
-        const res = await fetchKrdictSearch({
+        const res = await fetchKrdictSearchCached(ctx, {
           query,
           translationLang: args.translationLang,
           num: args.num ?? 10,
@@ -491,7 +582,15 @@ export const lookupWithMorphology = action({
 });
 
 /**
- * Search Korean dictionary
+ * Search Korean dictionary.
+ *
+ * Results are served from the dictionary_cache table when fresh (see
+ * dictionaryQueries.ts for TTLs); cache misses go to KRDICT with an
+ * 8-second timeout. With `withFallbacks`, an empty result retries
+ * server-side with sort='dict', then with no part filter — the chain the
+ * dictionary page/dropdown used to run as three serial client calls.
+ * Each step is cached independently, so a warm chain is one action call
+ * plus cache lookups instead of three action calls.
  */
 export const searchDictionary = action({
   args: {
@@ -501,71 +600,56 @@ export const searchDictionary = action({
     num: v.optional(v.number()), // Number of results (default 10, max 100)
     part: v.optional(v.string()), // word, dfn, exam (search in word, definition, or example)
     sort: v.optional(v.string()), // dict (dictionary order), popular (by popularity)
+    withFallbacks: v.optional(v.boolean()),
   },
-  handler: async (_ctx, args) => {
+  handler: async (ctx, args) => {
     const query = args.query.trim();
     if (!query) {
       return emptySearchResult(args.start, args.num);
     }
 
-    const apiKey = process.env.KRDICT_API_KEY;
-    if (!apiKey) {
+    if (!process.env.KRDICT_API_KEY) {
       log.warn('Missing KRDICT_API_KEY environment variable');
       return emptySearchResult(args.start, args.num);
     }
 
-    const params = new URLSearchParams({
-      key: apiKey,
-      q: query,
-      start: String(args.start || 1),
-      num: String(Math.max(10, Math.min(args.num || 10, 100))),
-    });
-
-    // Add optional parameters
-    if (args.part) {
-      params.set('part', args.part);
-    }
-    if (args.sort) {
-      params.set('sort', args.sort);
-    }
-
-    // Add translation if requested
-    if (args.translationLang) {
-      const transLangCode = TRANS_LANG_MAP[args.translationLang];
-      if (transLangCode) {
-        params.set('translated', 'y');
-        params.set('trans_lang', transLangCode);
+    const attempts: KrdictSearchArgs[] = [
+      {
+        query,
+        translationLang: args.translationLang,
+        start: args.start,
+        num: args.num,
+        part: args.part,
+        sort: args.sort,
+      },
+    ];
+    if (args.withFallbacks) {
+      if (args.sort !== 'dict') {
+        attempts.push({ ...attempts[0], sort: 'dict' });
+      }
+      if (args.part !== undefined) {
+        attempts.push({ ...attempts[0], part: undefined, sort: 'dict' });
       }
     }
 
-    const url = `${KRDICT_API_URL}?${params.toString()}`;
     log.info('Searching: ' + query);
-
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        log.error(`API error status: ${response.status}`);
-        return emptySearchResult(args.start, args.num);
+    let result: SearchResult | null = null;
+    for (const attempt of attempts) {
+      try {
+        result = await fetchKrdictSearchCached(ctx, attempt);
+      } catch (error: unknown) {
+        // Match the old client chain: a failed attempt counts as empty
+        // and the next fallback still runs. Errors are never cached.
+        log.error('Search error', error);
+        result = null;
       }
-
-      const xmlText = await response.text();
-
-      // Check for error response
-      if (xmlText.includes('<error>')) {
-        const errorCode = /<error_code>(\d+)<\/error_code>/.exec(xmlText)?.[1];
-        const errorMsg = /<message>([^<]+)<\/message>/.exec(xmlText)?.[1];
-        log.error(`Error ${errorCode}: ${errorMsg ?? 'Unknown error'}`);
-        return emptySearchResult(args.start, args.num);
-      }
-
-      const result = parseSearchXML(xmlText);
-      log.info(`Found ${result.total} results for "${query}"`);
-
-      return result;
-    } catch (error: unknown) {
-      log.error('Search error', error);
+      if (result?.entries.length) break;
+    }
+    if (!result) {
       return emptySearchResult(args.start, args.num);
     }
+    log.info(`Found ${result.total} results for "${query}"`);
+    return result;
   },
 });
 

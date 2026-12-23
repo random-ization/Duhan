@@ -7,6 +7,11 @@ import { Loading } from './common/Loading';
 import { ensureLocaleNamespaces } from '../utils/i18nNamespaceLoader';
 import { DEFAULT_LANGUAGE, isValidLanguage } from './LanguageRouter';
 import { localizeInternalPath } from '../utils/localizedRouting';
+// Authed-app utilities (see src/styles/app.css). This component is lazy and
+// wraps every authenticated route, so the CSS stays out of the public
+// first-screen bundle while still covering onboarding/admin, which render
+// outside AppLayout.
+import '../styles/app.css';
 
 // NOTE: We used to call `useConvexAuth()` directly here. That pulled
 // `convex/react` into the entry chunk because `routes.tsx` imports

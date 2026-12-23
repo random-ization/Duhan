@@ -114,7 +114,7 @@ export default function DictionarySearchPage() {
   );
 
   const searchDictionary = useAction(
-    aRef<{ query: string; translationLang?: string; start?: number; num?: number; part?: string; sort?: string }, SearchResult>('dictionary:searchDictionary')
+    aRef<{ query: string; translationLang?: string; start?: number; num?: number; part?: string; sort?: string; withFallbacks?: boolean }, SearchResult>('dictionary:searchDictionary')
   );
 
   const getWordDetail = useAction(
@@ -150,21 +150,16 @@ export default function DictionarySearchPage() {
       setLoading(true);
       setError(null);
       try {
-        const baseArgs = {
+        // One call: the server runs the popular -> dict -> no-part
+        // fallback chain against its cache (see convex/dictionary.ts).
+        const res = await searchDictionary({
           query: normalized,
           translationLang,
           num: 30,
-          part: 'word' as const,
-          sort: 'popular' as const,
-        };
-
-        let res = await searchDictionary(baseArgs);
-        if (!res.entries.length) {
-          res = await searchDictionary({ ...baseArgs, sort: 'dict' });
-        }
-        if (!res.entries.length) {
-          res = await searchDictionary({ ...baseArgs, part: undefined, sort: 'dict' });
-        }
+          part: 'word',
+          sort: 'popular',
+          withFallbacks: true,
+        });
 
         if (searchRequestRef.current !== requestId) return;
         setResult(res);

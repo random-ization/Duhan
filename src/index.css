@@ -6,8 +6,10 @@
  * source detection is disabled (`source(none)`) and we explicitly list
  * only the files that can render before the user reaches an
  * authenticated route. Utilities for the authed app are generated in
- * `src/styles/app.css`, which is imported by `AppLayout.tsx` and
- * therefore loaded lazily with that chunk.
+ * `src/styles/app.css`, which is imported by `ProtectedRoute.tsx` (lazy,
+ * covers AppLayout + onboarding + admin) and therefore only fetched
+ * after the user reaches an authenticated route. Keep the `@source`
+ * list below and the `@source not` list in app.css in sync.
  *
  * When adding a new public (pre-auth) page or a component it depends
  * on, add a matching `@source` entry below, otherwise Tailwind will
@@ -19,32 +21,46 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Entrypoint / routing shell (loaded on every page) */
+@source '../index.html';
 @source './index.tsx';
 @source './App.tsx';
 @source './routes.tsx';
 @source './components/LanguageRouter.tsx';
 @source './components/ProtectedRoute.tsx';
+@source './components/UpgradePrompt.tsx';
 @source './components/common/**/*.{ts,tsx}';
 @source './components/ui/**/*.{ts,tsx}';
 @source './components/mobile/MobileAuthPage.tsx';
 @source './components/mobile/ksoft/**/*.{ts,tsx}';
 
-/* Public (pre-auth) pages */
+/* Public (pre-auth) pages and the components they statically import.
+   (Desktop/Mobile variants and subscription pieces are imported by the
+   public Auth/Subscription pages, so they belong here, not in app.css.) */
 @source './pages/Landing.tsx';
 @source './pages/AuthPage.tsx';
+@source './pages/DesktopAuthPage.tsx';
 @source './pages/VerifyEmailPage.tsx';
 @source './pages/ForgotPasswordPage.tsx';
 @source './pages/ResetPasswordPage.tsx';
 @source './pages/LegalDocumentPage.tsx';
 @source './pages/SubscriptionPage.tsx';
+@source './pages/DesktopSubscriptionPage.tsx';
+@source './components/mobile/MobileSubscriptionPage.tsx';
+@source './components/subscription/MemberSubscriptionManagement.tsx';
+@source './components/desktop/ui/HanjaSeal.tsx';
 @source './pages/PricingDetailsPage.tsx';
 @source './pages/LearnHubPage.tsx';
 @source './pages/LearnGuidePage.tsx';
+@source './pages/HelpCenterPage.tsx';
+@source './pages/features/**/*.{ts,tsx}';
 @source './pages/PaymentSuccessPage.tsx';
 @source './pages/AdminLoginPage.tsx';
 @source './pages/NotFoundPage.tsx';
 
 :root {
+  /* Referenced as var(--font-k-serif) in MobileDashboard; Tailwind's legacy
+     @config fontFamily does not emit this variable, so define it here. */
+  --font-k-serif: 'Noto Serif KR', Georgia, serif;
   --mobile-font-scale: 1;
   --mobile-safe-top: env(safe-area-inset-top);
   --mobile-safe-bottom: env(safe-area-inset-bottom);
