@@ -75,11 +75,27 @@ export function resolveStoragePublicUrl(objectKey: string): string {
   return `${cdnBase}/${encodedKey}`;
 }
 
+// Reading-book assets were restored into a new R2 bucket after the original
+// bucket was deleted; rewrite the dead public host to the new one.
+const LEGACY_R2_PUBLIC_HOST = 'pub-a81c0e422cb6491f9cdbc6d42edf42f1.r2.dev';
+const RESTORED_R2_PUBLIC_HOST = 'pub-5b1e28a21a2b4a0783fa203b45c4d47e.r2.dev';
+
 export function normalizeStoragePublicUrl(
   inputUrl: string | null | undefined
 ): string | null | undefined {
   if (!inputUrl) return inputUrl;
   if (!inputUrl.startsWith('http://') && !inputUrl.startsWith('https://')) {
+    return inputUrl;
+  }
+
+  try {
+    const parsed = new URL(inputUrl);
+    if (parsed.host.toLowerCase() === LEGACY_R2_PUBLIC_HOST) {
+      parsed.host = RESTORED_R2_PUBLIC_HOST;
+      parsed.protocol = 'https:';
+      return parsed.toString();
+    }
+  } catch {
     return inputUrl;
   }
 
