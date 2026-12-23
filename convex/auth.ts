@@ -1,27 +1,182 @@
 import Google from '@auth/core/providers/google';
 import Kakao from '@auth/core/providers/kakao';
-import { Password } from '@convex-dev/auth/providers/Password';
-import { convexAuth, getAuthUserId } from '@convex-dev/auth/server';
+import { ConvexCredentials } from '@convex-dev/auth/providers/ConvexCredentials';
+import {
+  convexAuth,
+  createAccount,
+  getAuthUserId,
+  retrieveAccount,
+} from '@convex-dev/auth/server';
 import { v } from 'convex/values';
-import { mutation, query } from './_generated/server';
-import { compareSync, hashSync } from 'bcryptjs';
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+} from './_generated/server';
+import { internal } from './_generated/api';
+import { compare, hash } from 'bcryptjs';
 import type { Id } from './_generated/dataModel';
 import { normalizeStoragePublicUrl } from './spacesConfig';
 
-// Custom bcrypt crypto for Password provider (to match legacy password hashes)
-const bcryptCrypto = {
-  async hashSecret(password: string): Promise<string> {
-    return hashSync(password, 10);
+// Legacy password hashes are bcrypt (cost 10). bcrypt in pure JS takes
+// well over the 1s execution limit of a Convex mutation, and the stock
+// Password provider verifies/hashes inside the `auth:store` mutation,
+// so every email/password sign-in timed out. This custom credentials
+// provider replicates the Password signUp/signIn flows but runs the
+// bcrypt work in `authorize`, which executes in an action (much higher
+// time limit), keeping existing bcrypt hashes valid.
+const BCRYPT_COST = 10;
+const MAX_FAILED_SIGN_INS_PER_HOUR = 10;
+
+async function hashPassword(password: string): Promise<string> {
+  return await hash(password, BCRYPT_COST);
+}
+
+async function verifyPassword(
+  password: string,
+  storedHash: string
+): Promise<boolean> {
+  try {
+    return await compare(password, storedHash);
+  } catch (e) {
+    console.error('Password verification error:', e);
+    return false;
+  }
+}
+
+// Rate-limit bookkeeping mirroring @convex-dev/auth's built-in logic
+// (identifier is the authAccounts document id), split into internal
+// functions so the bcrypt check itself can stay in the action.
+export const checkSignInRateLimit = internalQuery({
+  args: { identifier: v.string() },
+  handler: async (ctx, args) => {
+    const limit = await ctx.db
+      .query('authRateLimits')
+      .withIndex('identifier', q => q.eq('identifier', args.identifier))
+      .unique();
+    if (limit === null) return false;
+    const elapsed = Date.now() - limit.lastAttemptTime;
+    const attemptsLeft = Math.min(
+      MAX_FAILED_SIGN_INS_PER_HOUR,
+      limit.attemptsLeft + elapsed * (MAX_FAILED_SIGN_INS_PER_HOUR / 3600000)
+    );
+    return attemptsLeft < 1;
   },
-  async verifySecret(password: string, storedHash: string): Promise<boolean> {
-    try {
-      return compareSync(password, storedHash);
-    } catch (e) {
-      console.error('Password verification error:', e);
-      return false;
+});
+
+export const recordFailedSignIn = internalMutation({
+  args: { identifier: v.string() },
+  handler: async (ctx, args) => {
+    const limit = await ctx.db
+      .query('authRateLimits')
+      .withIndex('identifier', q => q.eq('identifier', args.identifier))
+      .unique();
+    if (limit !== null) {
+      const elapsed = Date.now() - limit.lastAttemptTime;
+      const attemptsLeft = Math.min(
+        MAX_FAILED_SIGN_INS_PER_HOUR,
+        limit.attemptsLeft + elapsed * (MAX_FAILED_SIGN_INS_PER_HOUR / 3600000)
+      );
+      await ctx.db.patch(limit._id, {
+        attemptsLeft: attemptsLeft - 1,
+        lastAttemptTime: Date.now(),
+      });
+    } else {
+      await ctx.db.insert('authRateLimits', {
+        identifier: args.identifier,
+        attemptsLeft: MAX_FAILED_SIGN_INS_PER_HOUR - 1,
+        lastAttemptTime: Date.now(),
+      });
     }
   },
-};
+});
+
+export const resetSignInRateLimit = internalMutation({
+  args: { identifier: v.string() },
+  handler: async (ctx, args) => {
+    const limit = await ctx.db
+      .query('authRateLimits')
+      .withIndex('identifier', q => q.eq('identifier', args.identifier))
+      .unique();
+    if (limit !== null) {
+      await ctx.db.delete(limit._id);
+    }
+  },
+});
+
+const passwordProvider = ConvexCredentials({
+  id: 'password',
+  // Secrets are pre-hashed in `authorize` (action) before being passed
+  // to createAccount, so the store mutation must store them as-is.
+  crypto: {
+    async hashSecret(secret: string): Promise<string> {
+      return secret;
+    },
+    async verifySecret(secret: string, storedHash: string): Promise<boolean> {
+      return await verifyPassword(secret, storedHash);
+    },
+  },
+  authorize: async (params, ctx) => {
+    const flow = params.flow as string;
+    const email = ((params.email as string) || '').trim().toLowerCase();
+    const password = params.password as string | undefined;
+
+    if (flow === 'signUp') {
+      if (!password || password.length < 8) {
+        throw new Error('Invalid password');
+      }
+      const secret = await hashPassword(password);
+      const { user } = await createAccount(ctx, {
+        provider: 'password',
+        account: { id: email, secret },
+        profile: { email },
+        shouldLinkViaEmail: false,
+        shouldLinkViaPhone: false,
+      });
+      return { userId: user._id };
+    }
+
+    if (flow === 'signIn') {
+      if (password === undefined) {
+        throw new Error('Missing `password` param for `signIn` flow');
+      }
+      // No secret: retrieve only, verify bcrypt here in the action.
+      const { account, user } = await retrieveAccount(ctx, {
+        provider: 'password',
+        account: { id: email },
+      });
+      const identifier = account._id as string;
+      const rateLimited = await ctx.runQuery(
+        internal.auth.checkSignInRateLimit,
+        { identifier }
+      );
+      if (rateLimited) {
+        throw new Error('TooManyFailedAttempts');
+      }
+      const storedSecret =
+        typeof account.secret === 'string' ? account.secret : undefined;
+      const isValid =
+        storedSecret !== undefined &&
+        (await verifyPassword(password, storedSecret));
+      if (!isValid) {
+        await ctx.runMutation(internal.auth.recordFailedSignIn, {
+          identifier,
+        });
+        throw new Error('InvalidSecret');
+      }
+      await ctx.runMutation(internal.auth.resetSignInRateLimit, {
+        identifier,
+      });
+      return { userId: user._id };
+    }
+
+    throw new Error(
+      'Missing `flow` param, it must be one of "signUp" or "signIn"!'
+    );
+  },
+});
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [
@@ -45,16 +200,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
           };
         },
       }),
-    Password({
-      id: 'password', // Explicitly set provider ID
-      crypto: bcryptCrypto,
-      profile(params) {
-        const email = ((params.email as string) || '').trim().toLowerCase();
-        return {
-          email,
-        };
-      },
-    }),
+    passwordProvider,
   ],
   callbacks: {
     async redirect({ redirectTo }) {
@@ -229,7 +375,31 @@ export const unlinkAuthProvider = mutation({
   },
 });
 
-export const changePassword = mutation({
+export const getPasswordAccountForUser = internalQuery({
+  args: { userId: v.id('users') },
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.userId);
+    if (!user) return null;
+    const account = await ctx.db
+      .query('authAccounts')
+      .withIndex('userIdAndProvider', q =>
+        q.eq('userId', args.userId).eq('provider', 'password')
+      )
+      .unique();
+    if (!account) return null;
+    return { accountId: account._id, secret: account.secret };
+  },
+});
+
+export const updatePasswordSecret = internalMutation({
+  args: { accountId: v.id('authAccounts'), secret: v.string() },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.accountId, { secret: args.secret });
+  },
+});
+
+// Action (not mutation): bcrypt verify + hash exceed the 1s mutation limit.
+export const changePassword = action({
   args: {
     currentPassword: v.string(),
     newPassword: v.string(),
@@ -238,35 +408,27 @@ export const changePassword = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error('Not authenticated');
 
-    const user = await ctx.db.get(userId);
-    if (!user) throw new Error('User not found');
-
-    // Use the same lookup logic as the Password provider to find the account
-    // We look for an account associated with this user and the "password" provider
-    const account = await ctx.db
-      .query('authAccounts')
-      .withIndex('userIdAndProvider', q => q.eq('userId', userId).eq('provider', 'password'))
-      .unique();
-
+    const account = await ctx.runQuery(
+      internal.auth.getPasswordAccountForUser,
+      { userId }
+    );
     if (!account) {
-      throw new Error('No password account found. You might have signed in with Google.');
+      throw new Error(
+        'No password account found. You might have signed in with Google.'
+      );
     }
-
-    // Verify current password
     if (!account.secret) {
       throw new Error('Account has no password set.');
     }
 
-    const isValid = await bcryptCrypto.verifySecret(args.currentPassword, account.secret);
+    const isValid = await verifyPassword(args.currentPassword, account.secret);
     if (!isValid) {
       throw new Error('INCORRECT_PASSWORD');
     }
 
-    // Hash new password
-    const newSecret = await bcryptCrypto.hashSecret(args.newPassword);
-
-    // Update account
-    await ctx.db.patch(account._id, {
+    const newSecret = await hashPassword(args.newPassword);
+    await ctx.runMutation(internal.auth.updatePasswordSecret, {
+      accountId: account.accountId,
       secret: newSecret,
     });
   },

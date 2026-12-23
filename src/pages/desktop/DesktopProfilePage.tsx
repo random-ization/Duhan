@@ -81,7 +81,7 @@ export const DesktopProfilePage: React.FC = () => {
 
   const { examsTaken, averageScore } = useExamStats(examAttempts ?? []);
 
-  const changePasswordMutation = useMutation(mRef('auth:changePassword'));
+  const changePasswordMutation = useAction(aRef('auth:changePassword'));
   const unlinkAuthProviderMutation = useMutation(mRef('auth:unlinkAuthProvider'));
   const getUploadUrlAction = useAction(
     aRef<
