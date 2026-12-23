@@ -16,11 +16,7 @@ import type { VocabReviewSummaryDto } from '../vocab';
 export const DAILY_TASK_VERSION = 'p0-v1';
 
 export type DailyTaskKind =
-  | DailyChallengeKind
-  | 'note_review'
-  | 'sentence_review'
-  | 'grammar_review'
-  | 'topik_rewrite';
+  DailyChallengeKind | 'note_review' | 'sentence_review' | 'grammar_review' | 'topik_rewrite';
 export type DailyTaskPlanStatus = 'ready' | 'completed';
 
 export type DailyTaskItemDto = {
@@ -281,7 +277,15 @@ function buildDailyTaskRationale(args: {
     args.profile.studyFocus.length > 0 ? args.profile.studyFocus.join(' / ') : undefined;
   const levelText =
     args.profile.currentLevel ?? args.profile.targetLevel ?? args.profile.targetExam;
-  const diagnosisSummary = args.profile.diagnosisSummary;
+  // diagnosisSummary is free text stored at onboarding time, possibly in
+  // English; embedding it verbatim leaked English into the zh dashboard
+  // (e.g. "Vocabulary, grammar, and review cards are ready for today.").
+  const rawDiagnosisSummary = args.profile.diagnosisSummary;
+  const diagnosisSummary =
+    args.language === 'en' ||
+    (rawDiagnosisSummary && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(rawDiagnosisSummary))
+      ? rawDiagnosisSummary
+      : undefined;
 
   if (args.language === 'zh') {
     if (diagnosisSummary && focusText) {
@@ -293,6 +297,16 @@ function buildDailyTaskRationale(args: {
     return levelText ? `今日任务会优先匹配你的 ${levelText} 学习目标。` : undefined;
   }
 
+  if (args.language === 'vi') {
+    return levelText
+      ? `Nhiệm vụ hôm nay ưu tiên mục tiêu ${levelText} của bạn.`
+      : 'Nhiệm vụ hôm nay được tạo theo mục tiêu học của bạn.';
+  }
+  if (args.language === 'mn') {
+    return levelText
+      ? `Өнөөдрийн даалгавар таны ${levelText} зорилгод таарна.`
+      : 'Өнөөдрийн даалгавар таны суралцах зорилгоор үүсгэгдсэн.';
+  }
   if (diagnosisSummary && focusText) {
     return `Today's tasks are based on your goals (${focusText}) and diagnosis: ${diagnosisSummary}`;
   }
@@ -368,9 +382,14 @@ export async function buildDailyTaskPlan(args: {
   profile: GoalProfileDto | null;
   persistedPlan?: DailyTaskPlanDto | null;
   signals: DailyTaskBuildSignals;
+  /** Client-local YYYY-MM-DD. Convex runs in UTC; without this, "today"
+   *  lagged a day for UTC+ users in the morning. */
+  localDate?: string;
+  /** Timestamp of client-local midnight for localDate. */
+  localTodayStart?: number;
 }): Promise<DailyTaskPlanDto> {
-  const date = formatDailyChallengeDateKey(args.now);
-  const todayStart = new Date(`${date}T00:00:00`).getTime();
+  const date = args.localDate ?? formatDailyChallengeDateKey(args.now);
+  const todayStart = args.localTodayStart ?? new Date(`${date}T00:00:00`).getTime();
   const language = normalizeDailyChallengeLanguage(
     args.language ?? args.profile?.preferredLanguage
   );

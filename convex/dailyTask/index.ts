@@ -80,7 +80,41 @@ async function getOnboardingProfile(ctx: DailyTaskCtx): Promise<GoalProfileDto |
   return onboardingState.profile;
 }
 
-async function getSignals(ctx: DailyTaskCtx, language?: string): Promise<DailyTaskBuildSignals> {
+export type DailyTaskDateArgs = {
+  language?: string;
+  localDate?: string;
+  timezoneOffsetMinutes?: number;
+};
+
+/**
+ * Resolve the client's local calendar date. Convex servers run in UTC, so
+ * deriving "today" server-side showed yesterday's plan to UTC+9 users until
+ * 09:00 local. The client sends its local YYYY-MM-DD plus
+ * Date.getTimezoneOffset(); accept it only if it is within a day of the UTC
+ * date (any real timezone) so a bogus value cannot create far-off plans.
+ */
+function resolveClientLocalDate(
+  args: DailyTaskDateArgs | undefined,
+  now: number
+): { dateKey: string; todayStartTs: number } | null {
+  const localDate = args?.localDate;
+  const offset = args?.timezoneOffsetMinutes;
+  if (!localDate || typeof offset !== 'number' || !Number.isFinite(offset)) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDate);
+  if (!match) return null;
+  const [, y, m, d] = match.map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31 || Math.abs(offset) > 14 * 60) return null;
+  // Local midnight as a UTC timestamp: UTC midnight + (UTC - local) offset.
+  const todayStartTs = Date.UTC(y, m - 1, d) + offset * 60_000;
+  if (Math.abs(now - todayStartTs) > 36 * 60 * 60 * 1000) return null;
+  return { dateKey: localDate, todayStartTs };
+}
+
+async function getSignals(
+  ctx: DailyTaskCtx,
+  language?: string,
+  localTodayStartTs?: number
+): Promise<DailyTaskBuildSignals> {
   const reviewSummary = await ctx.runQuery(api.vocab.getReviewSummary, {});
   const weakGrammarPatterns = await ctx.runQuery(api.weakPoints.getWeakGrammarPatterns, {
     limit: 2,
@@ -109,7 +143,7 @@ async function getSignals(ctx: DailyTaskCtx, language?: string): Promise<DailyTa
 
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
-  const todayStartTs = todayStart.getTime();
+  const todayStartTs = localTodayStartTs ?? todayStart.getTime();
   const now = Date.now();
   const dueSentences = await ctx.db
     .query('user_saved_sentences')
@@ -152,18 +186,29 @@ async function getSignals(ctx: DailyTaskCtx, language?: string): Promise<DailyTa
   };
 }
 
-async function buildPlan(ctx: DailyTaskCtx, language?: string): Promise<DailyTaskPlanDto> {
+async function buildPlan(
+  ctx: DailyTaskCtx,
+  dateArgs?: DailyTaskDateArgs
+): Promise<DailyTaskPlanDto> {
   const userId = await getAuthUserId(ctx);
   const now = Date.now();
+  const language = dateArgs?.language;
+  const clientLocal = resolveClientLocalDate(dateArgs, now);
   const date = new Date(now);
   date.setHours(0, 0, 0, 0);
-  const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-    date.getDate()
-  ).padStart(2, '0')}`;
+  const dateKey =
+    clientLocal?.dateKey ??
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+      date.getDate()
+    ).padStart(2, '0')}`;
 
   const persisted = await getPersistedPlanByDate(ctx, userId, dateKey);
   const profile = await getOnboardingProfile(ctx);
-  const signals = await getSignals(ctx, language ?? profile?.preferredLanguage);
+  const signals = await getSignals(
+    ctx,
+    language ?? profile?.preferredLanguage,
+    clientLocal?.todayStartTs
+  );
 
   return buildDailyTaskPlan({
     ctx,
@@ -173,15 +218,17 @@ async function buildPlan(ctx: DailyTaskCtx, language?: string): Promise<DailyTas
     profile,
     persistedPlan: persisted ? toPlanDto(persisted) : null,
     signals,
+    localDate: clientLocal?.dateKey,
+    localTodayStart: clientLocal?.todayStartTs,
   });
 }
 
 async function upsertTodayPlan(
   ctx: DailyTaskWriteCtx,
-  language?: string
+  dateArgs?: DailyTaskDateArgs
 ): Promise<DailyTaskPlanDto> {
   const userId = await getAuthUserId(ctx);
-  const plan = await buildPlan(ctx, language);
+  const plan = await buildPlan(ctx, dateArgs);
   const existing = await getPersistedPlanByDate(ctx, userId, plan.date);
 
   const tasks = plan.tasks.map(task => ({
@@ -236,20 +283,21 @@ async function upsertTodayPlan(
   return toPlanDto(inserted);
 }
 
+const dailyTaskDateArgValidators = {
+  language: v.optional(v.string()),
+  localDate: v.optional(v.string()),
+  timezoneOffsetMinutes: v.optional(v.number()),
+};
+
 export const getTodayPlan = query({
-  args: {
-    language: v.optional(v.string()),
-  },
-  handler: async (ctx, args): Promise<DailyTaskPlanDto> =>
-    buildPlan(ctx as DailyTaskCtx, args.language),
+  args: dailyTaskDateArgValidators,
+  handler: async (ctx, args): Promise<DailyTaskPlanDto> => buildPlan(ctx as DailyTaskCtx, args),
 });
 
 export const generateTodayPlan = mutation({
-  args: {
-    language: v.optional(v.string()),
-  },
+  args: dailyTaskDateArgValidators,
   handler: async (ctx, args): Promise<DailyTaskPlanDto> =>
-    upsertTodayPlan(ctx as DailyTaskWriteCtx, args.language),
+    upsertTodayPlan(ctx as DailyTaskWriteCtx, args),
 });
 
 export const updateTaskCompletion = mutation({
@@ -257,9 +305,10 @@ export const updateTaskCompletion = mutation({
     taskId: v.string(),
     completed: v.boolean(),
     currentCount: v.optional(v.number()),
+    ...dailyTaskDateArgValidators,
   },
   handler: async (ctx, args): Promise<DailyTaskPlanDto> => {
-    const plan = await upsertTodayPlan(ctx as DailyTaskWriteCtx);
+    const plan = await upsertTodayPlan(ctx as DailyTaskWriteCtx, args);
     const userId = await getAuthUserId(ctx);
     const persisted = await getPersistedPlanByDate(ctx, userId, plan.date);
     if (!persisted) throw new ConvexError({ code: 'DAILY_TASK_PLAN_NOT_FOUND' });

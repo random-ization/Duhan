@@ -12,7 +12,18 @@ import { DesignChip } from '../../components/desktop/ui/DesignChip';
 import { HanjaSeal } from '../../components/desktop/ui/HanjaSeal';
 import { Button } from '../../components/ui';
 import { notify } from '../../utils/notify';
-import { Mic, MicOff, RotateCcw, CheckCircle, Volume2, History, BarChart3 } from 'lucide-react';
+import { BYOK_SETTINGS_PATH, byokRequiredMessage, hasByokKey } from '../../utils/byok';
+import { useLocalizedNavigate } from '../../hooks/useLocalizedNavigate';
+import {
+  Mic,
+  MicOff,
+  RotateCcw,
+  CheckCircle,
+  Volume2,
+  History,
+  BarChart3,
+  KeyRound,
+} from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────
 
@@ -166,8 +177,13 @@ function useSpeechRecognition() {
 export default function SpeakingCoachPage() {
   const { user } = useAuth();
   const { i18n } = useTranslation();
+  const navigate = useLocalizedNavigate();
   const language = i18n.language;
   const isZh = language === 'zh' || language.startsWith('zh-');
+  // Same BYOK guidance as the writing coach. Speaking scoring itself runs on
+  // the browser's speech recognition, so this guides without blocking.
+  const showByokGuide = !hasByokKey();
+  const byokToastShownRef = useRef(false);
 
   const { isSupported, startRecognition, stopRecognition } = useSpeechRecognition();
 
@@ -215,6 +231,11 @@ export default function SpeakingCoachPage() {
     if (!targetText) {
       notify.info(isZh ? '请先选择或输入练习句子' : 'Select or enter a sentence first');
       return;
+    }
+
+    if (!hasByokKey() && !byokToastShownRef.current) {
+      byokToastShownRef.current = true;
+      notify.info(byokRequiredMessage(language));
     }
 
     // Create session if none active
@@ -268,6 +289,7 @@ export default function SpeakingCoachPage() {
     recordAttempt,
     startRecognition,
     isZh,
+    language,
   ]);
 
   // Stop recording
@@ -354,6 +376,24 @@ export default function SpeakingCoachPage() {
         </div>
       </div>
 
+      {/* BYOK guidance, same message as the writing coach */}
+      {showByokGuide && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-k-butter-deep/40 bg-k-butter/25 px-4 py-3">
+          <KeyRound size={18} className="shrink-0 text-k-butter-deep" />
+          <p className="min-w-0 flex-1 text-[13px] font-bold leading-relaxed text-k-ink">
+            {byokRequiredMessage(language)}
+            <span className="mt-0.5 block text-[11px] font-semibold text-k-sub">
+              {isZh
+                ? '口语朗读评测由浏览器语音识别完成，不填 key 也可继续练习；写作批改等 AI 功能需要填写。'
+                : 'Speaking scoring uses browser speech recognition, so you can keep practicing without a key; AI features like writing feedback need one.'}
+            </span>
+          </p>
+          <Button size="sm" onClick={() => navigate(BYOK_SETTINGS_PATH)} className="shrink-0">
+            {isZh ? '去填写 API Key' : 'Add API key'}
+          </Button>
+        </div>
+      )}
+
       {/* Progress summary */}
       {progressSummary && progressSummary.totalSessions > 0 && (
         <div className="grid grid-cols-3 gap-3">
@@ -399,6 +439,7 @@ export default function SpeakingCoachPage() {
                 c={meta.seal}
                 size={24}
                 bg={active ? 'white' : `var(--color-k-${meta.tone}-deep)`}
+                color={active ? 'var(--color-k-ink)' : undefined}
                 round={6}
               />
               <div className="text-left">

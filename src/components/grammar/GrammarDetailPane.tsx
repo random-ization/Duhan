@@ -12,6 +12,7 @@ import {
   GRAMMAR_MASK_TRANSLATION_TOKEN,
   GRAMMAR_MASK_TRANSLATION_END_TOKEN,
   GRAMMAR_MASK_TRANSLATION_START_TOKEN,
+  fixKnownGrammarContentTypos,
   sanitizeGrammarDisplayText,
   sanitizeGrammarMarkdown,
   stripGrammarMaskTokens,
@@ -929,7 +930,7 @@ const GrammarExamplesSection: React.FC<{
                       lineHeight: '1.7',
                     }}
                   >
-                    {example.kr}
+                    {fixKnownGrammarContentTypos(example.kr)}
                   </p>
                   <p
                     className="mt-2 text-slate-500 dark:text-slate-400"

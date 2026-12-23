@@ -26,6 +26,7 @@ import {
 } from '../../utils/storageUpload';
 import { appendReturnToPath, hasSafeReturnTo, resolveSafeReturnTo } from '../../utils/navigation';
 import { getPathWithoutLang } from '../../utils/pathname';
+import { hasByokKey } from '../../utils/byok';
 import { KT, Chip, Card, HanjaSeal, SectionHead, PageShell } from './ksoft/ksoft';
 
 type LegacyTab = 'info' | 'stats' | 'security' | 'settings';
@@ -55,7 +56,7 @@ const LegacyTabFallback: React.FC = () => (
 );
 
 const settingsSectionFromParam = (raw: string | null): SettingsSection => {
-  if (raw === 'notifications' || raw === 'language') return raw;
+  if (raw === 'notifications' || raw === 'language' || raw === 'ai') return raw;
   return 'all';
 };
 
@@ -233,20 +234,26 @@ export const MobileProfilePage: React.FC = () => {
               title:
                 settingsSection === 'notifications'
                   ? copy.notificationsTitle
-                  : settingsSection === 'language'
-                    ? copy.languageTitle
-                    : labels.profile?.settingsCenter?.title || 'Preferences',
+                  : settingsSection === 'ai'
+                    ? copy.aiTitle
+                    : settingsSection === 'language'
+                      ? copy.languageTitle
+                      : labels.profile?.settingsCenter?.title || 'Preferences',
               subtitle:
                 settingsSection === 'notifications'
                   ? copy.notificationsSub
-                  : settingsSection === 'language'
-                    ? copy.languageSub
-                    : labels.profile?.settingsCenter?.subtitle ||
-                      'Tune notifications, language, and product defaults to fit your routine.',
+                  : settingsSection === 'ai'
+                    ? copy.aiSub
+                    : settingsSection === 'language'
+                      ? copy.languageSub
+                      : labels.profile?.settingsCenter?.subtitle ||
+                        'Tune notifications, language, and product defaults to fit your routine.',
             },
           }[legacyTab]
         : null,
     [
+      copy.aiSub,
+      copy.aiTitle,
       copy.languageSub,
       copy.languageTitle,
       copy.notificationsSub,
@@ -392,6 +399,11 @@ export const MobileProfilePage: React.FC = () => {
       l: copy.notificationsTitle,
       s: copy.notificationsSub,
       onClick: () => openSettingsSection('notifications'),
+    },
+    {
+      l: copy.aiTitle,
+      s: hasByokKey() ? copy.aiConfigured : copy.aiSub,
+      onClick: () => openSettingsSection('ai'),
     },
     {
       l: copy.languageTitle,
@@ -998,6 +1010,9 @@ type MyCopy = {
   supportSub: string;
   languageTitle: string;
   languageSub: string;
+  aiTitle: string;
+  aiSub: string;
+  aiConfigured: string;
   signOutTitle: string;
   signOutSub: string;
 };
@@ -1033,6 +1048,9 @@ const getMyCopy = (language: string): MyCopy => {
       supportSub: '联系支持团队',
       languageTitle: '显示语言',
       languageSub: '切换界面和学习内容的显示语言。',
+      aiTitle: 'AI 设置 / API Key',
+      aiSub: '未填写 · AI 功能需要你自己的 API key',
+      aiConfigured: '已填写 API key',
       signOutTitle: '退出登录',
       signOutSub: '结束当前账号会话',
     };
@@ -1067,6 +1085,9 @@ const getMyCopy = (language: string): MyCopy => {
       supportSub: 'Liên hệ đội hỗ trợ',
       languageTitle: 'Ngôn ngữ hiển thị',
       languageSub: 'Đổi ngôn ngữ giao diện và nội dung học tập.',
+      aiTitle: 'Cài đặt AI / API Key',
+      aiSub: 'Chưa điền · tính năng AI cần API key của bạn',
+      aiConfigured: 'Đã điền API key',
       signOutTitle: 'Đăng xuất',
       signOutSub: 'Kết thúc phiên đăng nhập hiện tại',
     };
@@ -1101,6 +1122,9 @@ const getMyCopy = (language: string): MyCopy => {
       supportSub: 'Дэмжлэгтэй холбогдох',
       languageTitle: 'Харагдах хэл',
       languageSub: 'Интерфейс ба сургалтын хэлээ солих.',
+      aiTitle: 'AI тохиргоо / API Key',
+      aiSub: 'Оруулаагүй · AI функцэд таны API key хэрэгтэй',
+      aiConfigured: 'API key оруулсан',
       signOutTitle: 'Гарах',
       signOutSub: 'Одоогийн бүртгэлээс гарах',
     };
@@ -1134,6 +1158,9 @@ const getMyCopy = (language: string): MyCopy => {
     supportSub: 'Contact support',
     languageTitle: 'Display language',
     languageSub: 'Change the language for the interface and learning content.',
+    aiTitle: 'AI Settings / API Key',
+    aiSub: 'Not set · AI features need your own API key',
+    aiConfigured: 'API key configured',
     signOutTitle: 'Sign out',
     signOutSub: 'End the current account session',
   };

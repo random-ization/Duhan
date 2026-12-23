@@ -76,6 +76,9 @@ interface DesktopPodcastPlayerPageProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
   showTranscriptLoader: boolean;
   transcriptError: string | null;
+  /** Rendered inside a narrow drawer/column (500-600px) instead of a full page. */
+  embedded?: boolean;
+  onBack?: () => void;
 }
 
 export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> = ({
@@ -115,18 +118,28 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
   scrollRef,
   showTranscriptLoader,
   transcriptError,
+  embedded = false,
+  onBack,
 }) => {
   return (
-    <div className="w-full h-full font-sans overflow-hidden flex flex-col p-8">
-      <div className="flex flex-col h-full space-y-6">
+    <div
+      className={cn(
+        'w-full h-full min-w-0 font-sans overflow-hidden flex flex-col',
+        embedded ? 'p-4' : 'p-8'
+      )}
+    >
+      <div className={cn('flex flex-col h-full min-h-0', embedded ? 'space-y-4' : 'space-y-6')}>
         {/* Navigation */}
         <div className="flex items-center justify-between flex-none">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4 min-w-0">
             <button
-              onClick={() => navigate(-1)}
-              className="w-11 h-11 rounded-xl bg-k-card border border-k-line flex items-center justify-center text-k-ink shadow-k-sh-sm hover:bg-k-bg2 transition-all hover:scale-105 active:scale-95"
+              onClick={() => (embedded && onBack ? onBack() : navigate(-1))}
+              className="h-11 shrink-0 rounded-xl bg-k-card border border-k-line flex items-center justify-center gap-1.5 px-3 text-k-ink shadow-k-sh-sm hover:bg-k-bg2 transition-all hover:scale-105 active:scale-95"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft size={20} className="shrink-0" />
+              {embedded && (
+                <span className="whitespace-nowrap text-[12px] font-black">返回播客列表</span>
+              )}
             </button>
             <div>
               <div className="flex items-baseline gap-2">
@@ -135,7 +148,7 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
                   PODCAST PLAYER
                 </h1>
               </div>
-              <h2 className="text-[13px] font-bold text-k-sub line-clamp-1 max-w-[400px]">
+              <h2 className="text-[13px] font-bold text-k-sub line-clamp-1 max-w-[400px] min-w-0">
                 {episode.title}
               </h2>
             </div>
@@ -162,11 +175,22 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-[360px_1fr] items-stretch gap-8 h-[calc(100vh-220px)] min-h-[400px] overflow-hidden">
+        <div
+          className={
+            embedded
+              ? 'grid flex-1 min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] items-stretch gap-4 overflow-hidden'
+              : 'grid grid-cols-1 xl:grid-cols-[360px_minmax(0,1fr)] items-stretch gap-8 h-[calc(100vh-220px)] min-h-[400px] overflow-hidden'
+          }
+        >
           {/* Left Column: Cover + Player Controls (Scrollable if needed) */}
-          <div className="space-y-4 h-full overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-k-line/20">
+          <div
+            className={cn(
+              'space-y-4 h-full min-w-0 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-k-line/20',
+              embedded && 'max-h-[55vh]'
+            )}
+          >
             <DesktopCard pad={0} className="overflow-hidden shadow-k-sh-lg border border-k-line/20">
-              <div className="relative aspect-square">
+              <div className={cn('relative', embedded ? 'aspect-[21/9]' : 'aspect-square')}>
                 <img
                   src={
                     episode.channelArtwork || channel.artworkUrl || 'https://placehold.co/800x800'
@@ -220,7 +244,9 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
               </div>
               <div className="flex justify-between text-[10px] font-extrabold text-k-sub opacity-70 mb-4">
                 <span>{formatTime(safeCurrentTime)}</span>
-                <span>-{formatTime(remainingTime)}</span>
+                <span>
+                  {effectiveDuration > 0 ? `-${formatTime(Math.max(0, remainingTime))}` : '--:--'}
+                </span>
               </div>
 
               {/* Main Controls */}
@@ -297,7 +323,7 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
             </DesktopCard>
           </div>
 
-          <div className="h-full overflow-hidden">
+          <div className="h-full min-h-0 min-w-0 overflow-hidden">
             <DesktopCard
               pad={0}
               className="h-full flex flex-col shadow-k-sh border border-k-line/10 overflow-hidden"
@@ -305,7 +331,9 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
               <div className="flex items-center justify-between px-6 py-4 border-b border-k-line">
                 <div className="flex items-center gap-3">
                   <span className="font-k-serif text-[18px] font-medium text-k-crimson">文</span>
-                  <h3 className="text-[15px] font-extrabold text-k-ink">交互字幕</h3>
+                  <h3 className="whitespace-nowrap text-[15px] font-extrabold text-k-ink">
+                    交互字幕
+                  </h3>
                   {translationStatusLabel && (
                     <DesignChip
                       tone="crimson"
@@ -319,7 +347,7 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
                 <div className="flex items-center gap-6">
                   {/* Translation Toggle */}
                   <div className="flex items-center gap-3">
-                    <span className="text-[11px] font-bold text-k-sub uppercase tracking-wider">
+                    <span className="whitespace-nowrap text-[11px] font-bold text-k-sub uppercase tracking-wider">
                       {translationLabel}
                     </span>
                     <button
@@ -422,7 +450,7 @@ export const DesktopPodcastPlayerPage: React.FC<DesktopPodcastPlayerPageProps> =
               </div>
 
               <div className="p-6 border-t border-k-line bg-k-bg2/10">
-                <p className="text-[11px] font-bold text-k-sub opacity-50 text-center">
+                <p className="whitespace-nowrap text-[11px] font-bold text-k-sub opacity-50 text-center">
                   點擊任意段落即可跳轉播放 • 支持雙語切換
                 </p>
               </div>

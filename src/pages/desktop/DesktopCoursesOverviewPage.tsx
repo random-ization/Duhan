@@ -352,11 +352,19 @@ export const DesktopCoursesOverviewPage: React.FC = () => {
 
   const searchableCourses = useMemo(() => {
     if (!courses) return [];
-    return courses.map(course => ({
-      course,
-      searchableText:
-        `${course.name} ${course.publisher || ''} ${course.displayLevel || ''}`.toLowerCase(),
-    }));
+    // Dedupe by course id: duplicate institute rows must not render twice.
+    const seen = new Set<string>();
+    return courses
+      .filter(course => {
+        if (seen.has(course.id)) return false;
+        seen.add(course.id);
+        return true;
+      })
+      .map(course => ({
+        course,
+        searchableText:
+          `${course.name} ${course.publisher || ''} ${course.displayLevel || ''}`.toLowerCase(),
+      }));
   }, [courses]);
 
   const filteredCourses = useMemo(() => {
@@ -702,86 +710,6 @@ export const DesktopCoursesOverviewPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 4. Course Library */}
-        <section>
-          <SectionHead
-            kanji="庫"
-            title={t('coursesLibrary.title', { defaultValue: 'COURSE LIBRARY' })}
-          />
-          <div className="space-y-10">
-            {groupedCourses.map(([publisher, items]) => {
-              const theme =
-                PUBLISHER_THEMES[resolvePublisherKey(publisher)] || PUBLISHER_THEMES.default;
-              return (
-                <div key={publisher} className="space-y-5">
-                  <div className="flex items-center gap-3">
-                    <div className={cn('h-4 w-1.5 rounded-full', theme.accent)} />
-                    <h3 className="text-sm font-black text-k-ink uppercase tracking-widest">
-                      {publisher}
-                    </h3>
-                    <div className="h-px flex-1 bg-k-line" />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    {items.map(course => (
-                      <DesktopCard
-                        key={course.id}
-                        pad={0}
-                        className={cn(
-                          'group cursor-pointer border-transparent hover:border-k-ink/10 transition-all hover:shadow-xl'
-                        )}
-                        onClick={() => handleCourseOpen(course)}
-                      >
-                        <div className={cn('p-4 h-24 flex gap-4 items-center', theme.bg)}>
-                          <div className="w-12 h-16 bg-white/40 rounded-lg shadow-sm shrink-0 border border-black/5 overflow-hidden group-hover:scale-105 transition-transform">
-                            {course.coverUrl && (
-                              <img
-                                src={course.coverUrl}
-                                className="w-full h-full object-cover"
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div
-                              className={cn(
-                                'text-[10px] font-black uppercase tracking-widest opacity-60',
-                                theme.text
-                              )}
-                            >
-                              {course.displayLevel || 'Level 1'}
-                            </div>
-                            <h4
-                              className={cn(
-                                'text-[13px] font-black leading-tight mt-1 line-clamp-2',
-                                theme.text
-                              )}
-                            >
-                              {course.name}
-                            </h4>
-                          </div>
-                        </div>
-                        <div className="px-4 py-3 flex items-center justify-between bg-white">
-                          <div className="text-[10px] font-bold text-k-sub uppercase tracking-wider">
-                            {course.totalUnits}{' '}
-                            {t('coursesLibrary.units', { defaultValue: 'Units' })}
-                          </div>
-                          <ChevronRight
-                            size={14}
-                            className="text-k-sub-light group-hover:text-k-crimson transition-colors"
-                          />
-                        </div>
-                      </DesktopCard>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
         {/* Tools and Community section */}
         <section>
           <div className="grid grid-cols-3 gap-4">
@@ -890,15 +818,26 @@ export const DesktopCoursesOverviewPage: React.FC = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span
-                              className={cn(
-                                'px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider',
-                                theme.bg,
-                                theme.text
-                              )}
-                            >
-                              {formatLevel(course.displayLevel || '1')}
-                            </span>
+                            {/* Hide the level badge when the course name already
+                                starts with it (e.g. displayLevel "TOPIK" + name
+                                "TOPIK 语法" rendered as "TOPIK TOPIK 语法"). */}
+                            {!(
+                              course.displayLevel &&
+                              course.name
+                                .trim()
+                                .toLowerCase()
+                                .startsWith(course.displayLevel.trim().toLowerCase())
+                            ) && (
+                              <span
+                                className={cn(
+                                  'px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider',
+                                  theme.bg,
+                                  theme.text
+                                )}
+                              >
+                                {formatLevel(course.displayLevel || '1')}
+                              </span>
+                            )}
                             <span className="text-[10px] font-bold text-k-sub-light">
                               UNIT {course.totalUnits}
                             </span>

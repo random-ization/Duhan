@@ -134,6 +134,8 @@ export default function DesktopMediaHubPage() {
         progressSec: last.progress || 0,
         episodeNumber: 0,
         level: t('common.intermediate', 'Intermediate'),
+        coverUrl: last.channelImage || undefined,
+        slug: undefined as string | undefined,
       };
     }
     // 如果是阅读标签，可以显示最近阅读的书籍
@@ -152,6 +154,9 @@ export default function DesktopMediaHubPage() {
         episodeNumber: 0,
         level: book.levelLabel || 'N1',
         slug: book.slug,
+        // Same field the picture-book grid below renders successfully
+        // (server already runs it through normalizeStoragePublicUrl).
+        coverUrl: book.coverImageUrl,
       };
     }
     return null;
@@ -194,6 +199,13 @@ export default function DesktopMediaHubPage() {
                     : 'linear-gradient(135deg, var(--color-k-crimson) 0%, var(--color-k-lilac) 100%)',
               }}
             >
+              {continuePlaying.coverUrl ? (
+                <img
+                  src={continuePlaying.coverUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : null}
               <div
                 className="absolute inset-0"
                 style={{
@@ -201,9 +213,11 @@ export default function DesktopMediaHubPage() {
                     'repeating-linear-gradient(45deg, transparent 0, transparent 18px, rgba(255,255,255,0.06) 18px, rgba(255,255,255,0.06) 19px)',
                 }}
               />
-              <div className="absolute right-[22px] top-[18px] font-k-serif text-[100px] font-medium leading-[1] text-[rgba(255,255,255,0.18)]">
-                {activeTab === 'pod' ? '話' : '讀'}
-              </div>
+              {!continuePlaying.coverUrl && (
+                <div className="absolute right-[22px] top-[18px] font-k-serif text-[100px] font-medium leading-[1] text-[rgba(255,255,255,0.18)]">
+                  {activeTab === 'pod' ? '話' : '讀'}
+                </div>
+              )}
               <div className="absolute bottom-[18px] left-[22px]">
                 <DesignChip tone="ink" size="sm">
                   {continuePlaying.type === 'podcast'

@@ -150,8 +150,8 @@ function LearningLoopSummary({
   const dailyGoal = stats?.dailyGoal ?? 20;
   const progressValue =
     totalCount > 0
-      ? `${completedCount}/${totalCount} · ${completionPercent}%`
-      : `${todayMinutes}/${dailyGoal} 分钟`;
+      ? `${completedCount}/${totalCount} 个任务 · ${completionPercent}%`
+      : `今日已学 ${todayMinutes}/${dailyGoal} 分钟`;
 
   return (
     <DesktopCard
@@ -203,7 +203,9 @@ function LearningLoopSummary({
             label="今日"
             value={progressValue}
             detail={
-              plan?.rationale ? `为什么做：${plan.rationale}` : `${todayMinutes}/${dailyGoal} 分钟`
+              plan?.rationale
+                ? `为什么做：${plan.rationale}`
+                : `今日已学 ${todayMinutes}/${dailyGoal} 分钟（时长目标）`
             }
             color="var(--color-k-crimson)"
           />
@@ -535,7 +537,7 @@ function LearnerSnapshotCard({
   stats: LearnerStatsDto | undefined;
   userLevel: number;
   isPremium: boolean;
-  daysJoined: number;
+  daysJoined: number | null;
   t: TFunction;
 }) {
   return (
@@ -551,8 +553,11 @@ function LearnerSnapshotCard({
             {user?.name || 'Learner'}
           </div>
           <div className="mt-1 text-[11px] font-semibold text-k-sub">
-            Lv.{userLevel} · {t('dashboard.desktop.dayJoined', { count: daysJoined })} ·{' '}
-            {isPremium ? 'Premium' : 'Free'}
+            Lv.{userLevel}
+            {daysJoined != null && (
+              <> · {t('dashboard.desktop.dayJoined', { count: daysJoined })}</>
+            )}{' '}
+            · {isPremium ? 'Premium' : 'Free'}
           </div>
         </div>
       </div>
@@ -698,11 +703,14 @@ function LearningFeedbackCard({
 
 function EssentialActionsCard({
   stats,
+  dueVocabCount,
   noteCount,
   navigate,
   t,
 }: {
   stats: LearnerStatsDto | undefined;
+  /** Same review-queue count shown in ReviewAssetsCard (plan.reviewSummary). */
+  dueVocabCount: number | undefined;
   noteCount: number | undefined;
   navigate: DashboardNavigate;
   t: TFunction;
@@ -734,15 +742,14 @@ function EssentialActionsCard({
     {
       k: '詞',
       title: '词汇资产',
-      detail: `${formatNumber(stats?.vocabStats?.total ?? 0)} 个词 · ${formatNumber(stats?.vocabStats?.dueReviews ?? 0)} 个待复习`,
+      detail: `${formatNumber(stats?.vocabStats?.total ?? 0)} 个词 · ${formatNumber(dueVocabCount ?? stats?.vocabStats?.dueReviews ?? 0)} 个待复习`,
       path: '/vocab-book',
       tone: 'pink',
     },
     {
       k: '記',
       title: '笔记本',
-      detail:
-        noteCount === undefined ? '记录学习笔记与错因' : `${noteCount} 条学习记录`,
+      detail: noteCount === undefined ? '记录学习笔记与错因' : `${noteCount} 条学习记录`,
       path: '/notebook',
       tone: 'butter',
     },
@@ -884,8 +891,25 @@ export default function DesktopDashboardPage() {
   const { user, viewerAccess } = useAuth();
   const { t, i18n } = useTranslation('public');
   const navigate = useLocalizedNavigate();
-  const dashboardLanguage = i18n.language || 'en';
+  // Route prefix (/zh/dashboard) is the source of truth; i18n.language can lag
+  // behind it and made the backend generate the plan in English.
+  const routeLanguage =
+    typeof window !== 'undefined'
+      ? window.location.pathname.split('/').filter(Boolean)[0]
+      : undefined;
+  const dashboardLanguage =
+    routeLanguage && ['zh', 'en', 'vi', 'mn'].includes(routeLanguage)
+      ? routeLanguage
+      : i18n.language || 'en';
   const [now] = useState(() => Date.now());
+  // Client-local calendar date: the Convex server runs in UTC, so deriving
+  // "today" there showed yesterday's plan until 09:00 KST.
+  const localDate = useMemo(() => {
+    const d = new Date(now);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }, [now]);
+  const timezoneOffsetMinutes = useMemo(() => new Date(now).getTimezoneOffset(), [now]);
   const dashboardReturnPath = '/dashboard';
 
   // 获取用户统计数据
@@ -897,7 +921,7 @@ export default function DesktopDashboardPage() {
   // 获取今日任务计划
   const dailyTaskPlan = useQuery(
     DAILY_TASK.getTodayPlan,
-    user ? { language: dashboardLanguage } : 'skip'
+    user ? { language: dashboardLanguage, localDate, timezoneOffsetMinutes } : 'skip'
   );
   const updateTaskCompletion = useMutation(DAILY_TASK.updateTaskCompletion);
 
@@ -913,16 +937,25 @@ export default function DesktopDashboardPage() {
   const abilityScores = useQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
   const handleTaskComplete = useCallback(
     (taskId: string) => {
-      void updateTaskCompletion({ taskId, completed: true });
+      void updateTaskCompletion({
+        taskId,
+        completed: true,
+        language: dashboardLanguage,
+        localDate,
+        timezoneOffsetMinutes,
+      });
     },
-    [updateTaskCompletion]
+    [updateTaskCompletion, dashboardLanguage, localDate, timezoneOffsetMinutes]
   );
 
-  // 计算加入天数
+  // 计算加入天数。users:viewer 返回原始 user 文档，只有 _creationTime，
+  // 从没有 joinDate/createdAt，所以以前恒为 0。取不到时返回 null 不显示。
+  const joinedAt =
+    (user as { _creationTime?: number } | null)?._creationTime ?? user?.createdAt ?? user?.joinDate;
   const daysJoined = useMemo(() => {
-    if (!user?.joinDate) return 0;
-    return Math.max(1, Math.floor((now - user.joinDate) / 86400000));
-  }, [user?.joinDate, now]);
+    if (!joinedAt || !Number.isFinite(joinedAt) || joinedAt > now) return null;
+    return Math.max(1, Math.floor((now - joinedAt) / 86400000));
+  }, [joinedAt, now]);
 
   // 等级与侧栏/个人资料统一：使用能力评估的 TOPIK 预估等级
   const userLevel = abilityScores?.estimatedTopikLevel ?? 1;
@@ -960,6 +993,7 @@ export default function DesktopDashboardPage() {
         />
         <EssentialActionsCard
           stats={stats}
+          dueVocabCount={dailyTaskPlan?.reviewSummary?.dueVocabCount}
           noteCount={noteFacets?.totals.notes}
           navigate={navigate}
           t={t}

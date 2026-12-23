@@ -171,7 +171,7 @@ export const DesktopPodcastPlayerView: React.FC<DesktopPodcastPlayerViewProps> =
             </div>
             <div className="flex justify-between text-[10px] font-extrabold text-k-sub opacity-70">
               <span>{formatTime(safeCurrentTime)}</span>
-              <span>-{formatTime(remainingTime)}</span>
+              <span>{effectiveDuration > 0 ? `-${formatTime(Math.max(0, remainingTime))}` : '--:--'}</span>
             </div>
           </div>
 

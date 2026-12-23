@@ -35,9 +35,15 @@ const TYPE_STYLE: Record<
 interface MobileTopikPageProps {
   onSelectExam: (examId: string) => void;
   topikExams: TopikExam[];
+  /** True while getExams is still in flight; topikExams is [] meanwhile. */
+  topikExamsLoading?: boolean;
 }
 
-const MobileTopikPage: React.FC<MobileTopikPageProps> = ({ onSelectExam, topikExams }) => {
+const MobileTopikPage: React.FC<MobileTopikPageProps> = ({
+  onSelectExam,
+  topikExams,
+  topikExamsLoading = false,
+}) => {
   const filterStorageKey = 'mobileTopikFilterType';
   const { user } = useAuth();
   const navigate = useLocalizedNavigate();
@@ -321,7 +327,7 @@ const MobileTopikPage: React.FC<MobileTopikPageProps> = ({ onSelectExam, topikEx
           {
             k: '數',
             label: t('dashboard.topik.total', { defaultValue: 'Total exams' }),
-            value: `${filteredExams.length}`,
+            value: topikExamsLoading ? '…' : `${filteredExams.length}`,
             color: KT.ink,
           },
         ].map(s => (
@@ -417,10 +423,12 @@ const MobileTopikPage: React.FC<MobileTopikPageProps> = ({ onSelectExam, topikEx
         {filteredExams.length === 0 && (
           <div style={{ textAlign: 'center', padding: '40px 0', color: KT.sub }}>
             <div style={{ fontFamily: KT.serif, fontSize: 32, marginBottom: 8, opacity: 0.3 }}>
-              無
+              {topikExamsLoading ? '…' : '無'}
             </div>
             <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t('topikLobby.noExams', { defaultValue: 'No exams available' })}
+              {topikExamsLoading
+                ? t('loading', { defaultValue: 'Loading...' })
+                : t('topikLobby.noExams', { defaultValue: 'No exams available' })}
             </div>
           </div>
         )}

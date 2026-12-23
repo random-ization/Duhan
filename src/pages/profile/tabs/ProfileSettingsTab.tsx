@@ -41,7 +41,7 @@ interface ProfileSettingsTabProps {
 }
 
 type SettingsLanguage = 'zh' | 'en' | 'vi' | 'mn';
-export type SettingsSection = 'notifications' | 'language' | 'all';
+export type SettingsSection = 'notifications' | 'language' | 'ai' | 'all';
 
 type LanguageOption = {
   code: SettingsLanguage;
@@ -864,7 +864,7 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
       </section>
       )}
 
-      {(section === 'language' || section === 'all') && <ByokSettingsCard />}
+      {(section === 'ai' || section === 'all') && <ByokSettingsCard />}
 
       {(section === 'language' || section === 'all') && (
       <section>

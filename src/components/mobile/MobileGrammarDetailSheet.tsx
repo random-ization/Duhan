@@ -23,6 +23,7 @@ import {
   GRAMMAR_MASK_TRANSLATION_END_TOKEN,
   GRAMMAR_MASK_TRANSLATION_START_TOKEN,
   GRAMMAR_MASK_TRANSLATION_TOKEN,
+  fixKnownGrammarContentTypos,
   sanitizeGrammarDisplayText,
   sanitizeGrammarMarkdown,
   stripGrammarMaskTokens,
@@ -574,16 +575,6 @@ function getNodeMaskKind(node: unknown): GrammarMaskKind | null {
 }
 
 const isEmptySentence = (sentence: string): boolean => sentence.trim().length === 0;
-
-const formatImportedAt = (value: number | undefined, locale: string): string => {
-  if (typeof value !== 'number' || Number.isNaN(value)) return '';
-
-  try {
-    return new Intl.DateTimeFormat(locale || 'en', { dateStyle: 'medium' }).format(new Date(value));
-  } catch {
-    return new Date(value).toLocaleDateString();
-  }
-};
 
 const getRevealMaskClassName = (enabled: boolean): string =>
   enabled ? 'select-none transition-[filter,opacity] duration-200' : '';
@@ -1265,8 +1256,6 @@ export default function MobileGrammarDetailSheet({
       : status === 'LEARNING'
         ? t('grammar.status.learning', { defaultValue: 'Learning' })
         : t('grammar.status.new', { defaultValue: 'New' });
-  const importedAtLabel = formatImportedAt(grammar.sourceMeta?.importedAt, i18n.language || 'en');
-
   const handleCheck = async (sentence: string) => {
     const trimmedSentence = sentence.trim();
     if (!trimmedSentence) return;
@@ -1623,30 +1612,6 @@ export default function MobileGrammarDetailSheet({
                 </Card>
               ) : null}
 
-              {grammar.sourceMeta ? (
-                <div
-                  style={{
-                    marginTop: 24,
-                    padding: '0 4px 40px',
-                    fontSize: 10,
-                    fontWeight: 800,
-                    color: KT.sub,
-                    opacity: 0.6,
-                    letterSpacing: 0.5,
-                  }}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span style={{ color: KT.ink }}>SOURCE TYPE:</span>
-                    <span>{grammar.sourceMeta.sourceType}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span style={{ color: KT.ink }}>SOURCE PATH:</span>
-                    <span className="truncate">{grammar.sourceMeta.sourcePath}</span>
-                  </div>
-                  {importedAtLabel && <div className="mt-1">IMPORTED: {importedAtLabel}</div>}
-                </div>
-              ) : null}
-
               {renderedRules.length > 0 ? (
                 <Card
                   pad={18}
@@ -1690,7 +1655,7 @@ export default function MobileGrammarDetailSheet({
                             lineHeight: 1.6,
                           }}
                         >
-                          {rule.value}
+                          {fixKnownGrammarContentTypos(rule.value)}
                         </div>
                       </div>
                     ))}
@@ -1737,7 +1702,7 @@ export default function MobileGrammarDetailSheet({
                                 lineHeight: 1.65,
                               }}
                             >
-                              {example.kr}
+                              {fixKnownGrammarContentTypos(example.kr)}
                             </div>
                             {translation ? (
                               <div

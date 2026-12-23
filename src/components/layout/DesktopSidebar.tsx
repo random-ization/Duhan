@@ -72,7 +72,9 @@ function useDesktopSidebarNav(currentLanguage: string) {
         label: '入 · 沉浸内容',
         sub: 'IMMERSE',
         items: [
-          { id: 'media', k: '匯', l: '沉浸内容', path: toPath('/media') },
+          // Group header already reads 沉浸内容; the /media hub item gets its
+          // own label so the sidebar doesn't show the same text twice.
+          { id: 'media', k: '匯', l: '媒体中心', path: toPath('/media') },
           { id: 'player', k: '話', l: '播客', path: toPath('/podcasts') },
           { id: 'reader', k: '讀', l: '阅读', path: toPath('/reading') },
           { id: 'dict', k: '典', l: '词典', path: toPath('/dictionary/search') },

@@ -191,11 +191,19 @@ export const AI = {
   >('ai:adminClassifyTopikBySemantics'),
 };
 
+export type DailyTaskDateArgs = {
+  language?: string;
+  /** Client-local YYYY-MM-DD; server (UTC) must not derive "today" itself. */
+  localDate?: string;
+  /** Date.getTimezoneOffset() minutes (UTC - local). */
+  timezoneOffsetMinutes?: number;
+};
+
 export const DAILY_TASK = {
-  getTodayPlan: qRef<{ language?: string }, DailyTaskPlanDto>('dailyTask:getTodayPlan'),
-  generateTodayPlan: mRef<{ language?: string }, DailyTaskPlanDto>('dailyTask:generateTodayPlan'),
+  getTodayPlan: qRef<DailyTaskDateArgs, DailyTaskPlanDto>('dailyTask:getTodayPlan'),
+  generateTodayPlan: mRef<DailyTaskDateArgs, DailyTaskPlanDto>('dailyTask:generateTodayPlan'),
   updateTaskCompletion: mRef<
-    { taskId: string; completed: boolean; currentCount?: number },
+    { taskId: string; completed: boolean; currentCount?: number } & DailyTaskDateArgs,
     DailyTaskPlanDto
   >('dailyTask:updateTaskCompletion'),
   scheduleTopikRewriteTask: mRef<

@@ -241,6 +241,10 @@ async function pullSourceArticles(source: NewsSourceDefinition): Promise<Normali
 async function pullFromRss(source: NewsSourceDefinition): Promise<NormalizedArticleInput[]> {
   const parser = new Parser<Record<string, unknown>, RssFeedItem>({
     timeout: 10_000,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; DuHanNewsBot/1.0; +https://duhan.vercel.app)',
+      Accept: 'application/rss+xml, application/xml, text/xml, */*',
+    },
     customFields: {
       item: ['category', 'creator'],
     },
@@ -287,11 +291,14 @@ async function pullFromNaver(source: NewsSourceDefinition): Promise<NormalizedAr
   const clientId = process.env.NAVER_CLIENT_ID?.trim();
   const clientSecret = process.env.NAVER_CLIENT_SECRET?.trim();
   if (!clientId || !clientSecret) {
-    return [];
+    throw new Error(
+      'NAVER_CLIENT_ID / NAVER_CLIENT_SECRET not configured in Convex env; Naver news source is disabled until they are set'
+    );
   }
 
   const queries = ['한국 뉴스', '한국 경제', '한국 사회'];
   const unique = new Map<string, NormalizedArticleInput>();
+  let lastErrorStatus: number | null = null;
 
   for (const query of queries) {
     const url = new URL(source.endpoint);
@@ -305,7 +312,10 @@ async function pullFromNaver(source: NewsSourceDefinition): Promise<NormalizedAr
         'X-Naver-Client-Secret': clientSecret,
       },
     });
-    if (!response.ok) continue;
+    if (!response.ok) {
+      lastErrorStatus = response.status;
+      continue;
+    }
 
     const json = (await response.json()) as NaverResponse;
     for (const item of json.items || []) {
@@ -331,6 +341,9 @@ async function pullFromNaver(source: NewsSourceDefinition): Promise<NormalizedAr
     }
   }
 
+  if (unique.size === 0 && lastErrorStatus !== null) {
+    throw new Error(`Naver news API request failed with status ${lastErrorStatus}`);
+  }
   return [...unique.values()];
 }
 
@@ -392,7 +405,7 @@ async function fetchWikipediaFeaturedMembers(endpoint: string): Promise<WikiCate
     url.toString(),
     {
       headers: {
-        'User-Agent': 'HangyeolNewsBot/1.0 (+https://hangyeol.com)',
+        'User-Agent': 'Mozilla/5.0 (compatible; DuHanNewsBot/1.0; +https://duhan.vercel.app)',
       },
     },
     10_000
@@ -426,7 +439,7 @@ async function fetchWikipediaPageDetail(
     url.toString(),
     {
       headers: {
-        'User-Agent': 'HangyeolNewsBot/1.0 (+https://hangyeol.com)',
+        'User-Agent': 'Mozilla/5.0 (compatible; DuHanNewsBot/1.0; +https://duhan.vercel.app)',
       },
     },
     10_000
@@ -501,7 +514,7 @@ async function fetchArticleBody(url: string, fallback: string): Promise<string> 
   try {
     const response = await fetchWithTimeout(url, {
       headers: {
-        'User-Agent': 'HangyeolNewsBot/1.0 (+https://hangyeol.com)',
+        'User-Agent': 'Mozilla/5.0 (compatible; DuHanNewsBot/1.0; +https://duhan.vercel.app)',
       },
     });
     if (!response.ok) {

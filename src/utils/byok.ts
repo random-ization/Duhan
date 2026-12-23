@@ -37,7 +37,7 @@ const STORAGE_KEY = 'duhan:byok:v1';
 
 export const BYOK_REQUIRED_CODE = 'BYOK_REQUIRED';
 
-export const BYOK_SETTINGS_PATH = '/profile/settings/language';
+export const BYOK_SETTINGS_PATH = '/profile/settings/ai';
 
 export const EMPTY_BYOK_SETTINGS: ByokSettings = {
   apiKey: '',
@@ -135,7 +135,7 @@ export function isByokRequiredError(error: unknown): boolean {
 /** Guidance shown instead of an error when no key is filled in. */
 export function byokRequiredMessage(language?: string): string {
   if (language && !language.toLowerCase().startsWith('zh')) {
-    return 'Please add your own API key first (Profile → Settings → AI API Key). This site no longer provides AI; usage is billed to your key.';
+    return 'Please add your own API key first (Profile → AI Settings / API Key). This site no longer provides AI; usage is billed to your key.';
   }
-  return '请先填写自己的 API key（个人中心 → 设置 → AI API Key）。本站不再提供 AI，填写后费用由你的 key 承担。';
+  return '请先填写自己的 API key（个人中心 → AI 设置 / API Key）。本站不再提供 AI，填写后费用由你的 key 承担。';
 }

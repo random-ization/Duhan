@@ -1620,6 +1620,8 @@ export default defineSchema({
     .index('by_status_published', ['status', 'publishedAt'])
     .index('by_status_projected', ['status', 'projectedAt'])
     .index('by_dedupe_cluster', ['dedupeClusterId'])
+    .index('by_normalized_title', ['normalizedTitle'])
+    .index('by_simhash', ['simhash'])
     .index('by_published', ['publishedAt']),
 
   // News Fetch Run Logs

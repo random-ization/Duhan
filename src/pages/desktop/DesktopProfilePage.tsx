@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { getLabels } from '../../utils/i18n';
@@ -20,6 +21,7 @@ import {
   Bell,
   Globe,
   Camera,
+  KeyRound,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import toast from 'react-hot-toast';
@@ -29,7 +31,11 @@ import { isIncorrectPasswordError, validatePasswordChange } from '../../utils/pr
 import { uploadAvatarImage } from '../../utils/storageUpload';
 import { toErrorMessage } from '../../utils/errors';
 
-type ProfileTab = 'account' | 'stats' | 'security' | 'notifications' | 'language' | 'subscription';
+type ProfileTab =
+  'account' | 'stats' | 'security' | 'notifications' | 'ai' | 'language' | 'subscription';
+
+const tabFromSectionParam = (raw: string | null): ProfileTab | null =>
+  raw === 'notifications' || raw === 'ai' || raw === 'language' ? raw : null;
 
 const LazyProfileStatsTab = lazy(() =>
   import('../profile/tabs/ProfileStatsTab').then(module => ({
@@ -60,7 +66,17 @@ export const DesktopProfilePage: React.FC = () => {
   const { t } = useTranslation();
   const labels = getLabels(language);
   const navigate = useLocalizedNavigate();
-  const [activeTab, setActiveTab] = useState<ProfileTab>('account');
+  const [searchParams] = useSearchParams();
+  const sectionTab = tabFromSectionParam(searchParams.get('section'));
+  const [activeTab, setActiveTab] = useState<ProfileTab>(sectionTab ?? 'account');
+  const [lastSectionTab, setLastSectionTab] = useState(sectionTab);
+
+  // Deep links like /profile/settings/ai are canonicalized to
+  // /profile?section=ai (see ProfilePage); open that tab when it arrives.
+  if (sectionTab !== lastSectionTab) {
+    setLastSectionTab(sectionTab);
+    if (sectionTab) setActiveTab(sectionTab);
+  }
 
   const userStats = useQuery(
     qRef<NoArgs, LearnerStatsDto>('userStats:getStats'),
@@ -190,6 +206,12 @@ export const DesktopProfilePage: React.FC = () => {
       label: t('profile.notifications', { defaultValue: 'Notifications' }),
       icon: Bell,
       color: KT.butterDeep,
+    },
+    {
+      id: 'ai',
+      label: language?.startsWith('zh') ? 'AI 设置 / API Key' : 'AI Settings / API Key',
+      icon: KeyRound,
+      color: KT.indigo,
     },
     {
       id: 'language',
@@ -360,6 +382,11 @@ export const DesktopProfilePage: React.FC = () => {
             {activeTab === 'notifications' && (
               <Suspense fallback={<ProfileTabFallback />}>
                 <LazyProfileSettingsTab labels={labels} section="notifications" />
+              </Suspense>
+            )}
+            {activeTab === 'ai' && (
+              <Suspense fallback={<ProfileTabFallback />}>
+                <LazyProfileSettingsTab labels={labels} section="ai" />
               </Suspense>
             )}
             {activeTab === 'language' && (

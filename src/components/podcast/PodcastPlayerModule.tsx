@@ -1002,6 +1002,8 @@ function scrollPodcastLineIntoView(element: HTMLElement | null, isMobile: boolea
 export const PodcastPlayerModule: React.FC<PodcastPlayerModuleProps> = ({
   initialEpisode,
   initialChannel,
+  isEmbedded = false,
+  onBack,
 }) => {
   const location = useLocation();
   const { state } = location;
@@ -1300,6 +1302,8 @@ export const PodcastPlayerModule: React.FC<PodcastPlayerModuleProps> = ({
             scrollRef={scrollRef}
             showTranscriptLoader={transcriptLoading}
             transcriptError={transcriptError}
+            embedded={isEmbedded}
+            onBack={onBack}
           />
         </Suspense>
       ) : (
@@ -1427,7 +1431,11 @@ export const PodcastPlayerModule: React.FC<PodcastPlayerModuleProps> = ({
               />
               <div className="flex justify-between text-[10px] text-k-sub mt-2 font-bold">
                 <span>{formatPlaybackTime(currentTime)}</span>
-                <span>-{formatPlaybackTime(effectiveDuration - currentTime)}</span>
+                <span>
+                  {effectiveDuration > 0
+                    ? `-${formatPlaybackTime(Math.max(0, effectiveDuration - currentTime))}`
+                    : '--:--'}
+                </span>
               </div>
             </div>
             <div className="flex items-center justify-between">

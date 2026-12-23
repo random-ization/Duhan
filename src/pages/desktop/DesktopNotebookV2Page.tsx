@@ -66,7 +66,7 @@ export default function DesktopNotebookV2Page({ onOpenNote, onCreateNote }: {
   const [activeFilter, setActiveFilter] = useState<string>(
     t('coursesOverview.desktop.notebook.all')
   );
-  const [searchQuery] = useState<string>(''); // Placeholder for search if needed later
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   // 获取用户笔记统计和分类
   const facets = useQuery(NOTE_PAGES.listFacets, {});
@@ -91,7 +91,20 @@ export default function DesktopNotebookV2Page({ onOpenNote, onCreateNote }: {
   ) as SearchItem[];
   const isLoading = facets === undefined || notesResult === undefined;
 
-  const recentAnnotations = useQuery(ANNOTATIONS.getRecent, { limit: 6 });
+  const recentAnnotationsRaw = useQuery(ANNOTATIONS.getRecent, { limit: 6 });
+  // Dedupe highlights: the same mark can be saved more than once (e.g. from
+  // reading and from the notebook), which rendered the module's cards twice.
+  const recentAnnotations = Array.isArray(recentAnnotationsRaw)
+    ? recentAnnotationsRaw.filter((ann, index, list) => {
+        const key = `${ann.scopeType || ''}:${ann.scopeId || ''}:${(ann.text || '').trim()}`;
+        return (
+          list.findIndex(other => {
+            const otherKey = `${other.scopeType || ''}:${other.scopeId || ''}:${(other.text || '').trim()}`;
+            return otherKey === key;
+          }) === index
+        );
+      })
+    : recentAnnotationsRaw;
   const hasRecentHighlights = Array.isArray(recentAnnotations) && recentAnnotations.length > 0;
 
   const filters = [
@@ -131,6 +144,18 @@ export default function DesktopNotebookV2Page({ onOpenNote, onCreateNote }: {
             </div>
           );
         })}
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+          placeholder={t('notes.v2.page.searchPlaceholder', {
+            defaultValue: 'Search quote or note…',
+          })}
+          aria-label={t('notes.v2.page.searchPlaceholder', {
+            defaultValue: 'Search quote or note…',
+          })}
+          className="min-w-[180px] rounded-[11px] border border-k-line bg-k-card px-[14px] py-[8px] text-[12px] font-bold text-k-ink outline-none placeholder:text-k-sub/60 focus:border-k-ink/30"
+        />
         <div className="flex-1" />
         <button
           onClick={onCreateNote}

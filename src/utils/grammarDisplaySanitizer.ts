@@ -542,9 +542,21 @@ function stripPronunciationTableColumns(input: string): string {
   return output.join('\n');
 }
 
+/**
+ * Known typos in the imported grammar content (stored in Convex, not in this
+ * repo). Fixed at display time so every grammar surface shows the corrected
+ * text without a content migration.
+ * - 죄送: Hanzi 送 mixed into 죄송합니다.
+ * - Standalone 쩌면: 어쩌면 with the leading 어 dropped. The lookbehind
+ *   keeps the correct 어쩌면 untouched.
+ */
+export function fixKnownGrammarContentTypos(input: string): string {
+  return input.replace(/죄送/g, '죄송').replace(/(?<![\uAC00-\uD7A3])쩌면/g, '어쩌면');
+}
+
 export function sanitizeGrammarDisplayText(input?: string | null): string {
   if (!input) return '';
-  const cleaned = input
+  const cleaned = fixKnownGrammarContentTypos(input)
     .replace(PROCESSING_KEYWORD_RE, '')
     .replace(LABEL_RE, '')
     .replace(ROMANIZATION_BRACKET_RE, '');
@@ -553,7 +565,7 @@ export function sanitizeGrammarDisplayText(input?: string | null): string {
 
 export function sanitizeGrammarMarkdown(input?: string | null): string {
   if (!input) return '';
-  const withoutHeadingLabels = input
+  const withoutHeadingLabels = fixKnownGrammarContentTypos(input)
     .replace(PROCESSING_KEYWORD_LINE_RE, '$1')
     .replace(PROCESSING_KEYWORD_RE, '')
     .replace(MERGED_MARKER_LINE_RE, '$1')

@@ -33,10 +33,24 @@ const ProfilePage: React.FC<ProfileProps> = () => {
 
     const pathWithoutLang = getPathWithoutLang(location.pathname);
     const nextParams = new URLSearchParams(searchParams);
-    const hadLegacySearchState = nextParams.has('tab') || nextParams.has('section');
+
+    // Settings deep links (/profile/settings/ai, .../language,
+    // .../notifications) collapse to /profile, but keep the section as a
+    // query param so the desktop page opens that tab instead of Account.
+    const pathSection = pathWithoutLang.match(
+      /^\/profile\/settings\/(notifications|ai|language)$/
+    )?.[1];
+    const querySection = nextParams.get('section');
+    const section =
+      pathSection ??
+      (querySection === 'notifications' || querySection === 'ai' || querySection === 'language'
+        ? querySection
+        : null);
+    const hadLegacySearchState = nextParams.has('tab');
 
     nextParams.delete('tab');
     nextParams.delete('section');
+    if (section) nextParams.set('section', section);
 
     if (pathWithoutLang === '/profile' && !hadLegacySearchState) {
       return null;

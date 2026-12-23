@@ -62,12 +62,15 @@ const BLOCKED_URL_PATTERNS = [
 
 const MIN_ARTICLE_BODY_LENGTH = 220;
 const MAX_ARTICLE_BODY_LENGTH = 50000;
+// Cap stored bodies so feed/dedupe scans stay well under Convex's
+// per-execution bytes-read limit (16 MiB).
+const MAX_STORED_BODY_LENGTH = 12000;
 const MIN_ARTICLE_HANGUL_COUNT = 100;
 const MIN_ARTICLE_SENTENCE_COUNT = 3;
 const USER_FEED_NEWS_LIMIT = 24;
 const USER_FEED_ARTICLE_LIMIT = 12;
-const USER_FEED_MAX_NEWS_SCAN = 320;
-const USER_FEED_MAX_ARTICLE_SCAN = 120;
+const USER_FEED_MAX_NEWS_SCAN = 96;
+const USER_FEED_MAX_ARTICLE_SCAN = 48;
 const USER_FEED_AUTO_REFRESH_MS = 24 * 60 * 60 * 1000;
 const USER_FEED_MANUAL_LIMIT = 3;
 const USER_FEED_MANUAL_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -103,7 +106,9 @@ export const ingestBatch = internalMutation({
         }
 
         const rawBody = raw.bodyText || raw.summary || title;
-        const bodyText = cleanArticleBodyText(rawBody, { collapseWhitespaceOnFallback: true });
+        const bodyText = cleanArticleBodyText(rawBody, {
+          collapseWhitespaceOnFallback: true,
+        }).slice(0, MAX_STORED_BODY_LENGTH);
         const summary = raw.summary ? normalizeWhitespace(raw.summary) : undefined;
         const section = raw.section ? normalizeWhitespace(raw.section) : undefined;
         const publishedAt = raw.publishedAt || now;
@@ -160,24 +165,27 @@ export const ingestBatch = internalMutation({
           continue;
         }
 
-        const potentials = await ctx.db
-          .query('news_articles')
-          .withIndex('by_published', q =>
-            q
-              .gte('publishedAt', publishedAt - DEDUPE_WINDOW_MS)
-              .lte('publishedAt', publishedAt + DEDUPE_WINDOW_MS)
-          )
-          .collect();
+        // Indexed dedupe lookups only. The previous 48h-window collect()
+        // read every full article body in the window and blew Convex's
+        // 16 MiB bytes-read limit ("Too many bytes read in a single
+        // function execution"), failing whole ingest batches.
+        const [sameTitle, sameSimhash] = await Promise.all([
+          normalizedTitle
+            ? ctx.db
+                .query('news_articles')
+                .withIndex('by_normalized_title', q => q.eq('normalizedTitle', normalizedTitle))
+                .take(5)
+            : Promise.resolve([]),
+          ctx.db
+            .query('news_articles')
+            .withIndex('by_simhash', q => q.eq('simhash', simhash))
+            .take(5),
+        ]);
 
-        let duplicate: (typeof potentials)[number] | null = null;
-        for (const candidate of potentials) {
-          if (candidate.normalizedTitle && candidate.normalizedTitle === normalizedTitle) {
-            duplicate = pickCanonical(duplicate, candidate);
-            continue;
-          }
-          if (candidate.simhash && hammingDistance(candidate.simhash, simhash) <= 3) {
-            duplicate = pickCanonical(duplicate, candidate);
-          }
+        let duplicate: (typeof sameTitle)[number] | null = null;
+        for (const candidate of [...sameTitle, ...sameSimhash]) {
+          if (Math.abs(candidate.publishedAt - publishedAt) > DEDUPE_WINDOW_MS) continue;
+          duplicate = pickCanonical(duplicate, candidate);
         }
 
         const dedupeClusterId = duplicate?.dedupeClusterId || urlHash;
@@ -334,10 +342,18 @@ export const ensureUserFeed = mutation({
 
     const existing = await getUserFeedState(ctx, userId);
     if (existing) {
+      // Refresh a stale feed on visit. Previously ensure only created the
+      // feed once and no frontend called the refresh mutations, so a feed
+      // created in March kept showing March articles forever.
+      const stale = now - existing.lastRefreshedAt >= USER_FEED_AUTO_REFRESH_MS;
+      if (stale) {
+        await refreshFeedState(ctx, existing, limits, now);
+      }
       const manual = resolveManualWindow(existing, now);
       return {
         created: false,
-        hasReadSinceRefresh: existing.hasReadSinceRefresh,
+        refreshed: stale,
+        hasReadSinceRefresh: stale ? false : existing.hasReadSinceRefresh,
         manualRefreshRemaining: Math.max(0, USER_FEED_MANUAL_LIMIT - manual.count),
       };
     }
@@ -345,6 +361,7 @@ export const ensureUserFeed = mutation({
     await createUserFeedState(ctx, userId, limits, now);
     return {
       created: true,
+      refreshed: true,
       hasReadSinceRefresh: false,
       manualRefreshRemaining: USER_FEED_MANUAL_LIMIT,
     };
@@ -398,6 +415,33 @@ export const getUserFeed = query({
     }
 
     const manual = resolveManualWindow(state, now);
+
+    // Stale stored selection (e.g. created months ago and never refreshed
+    // because this surface never calls ensureUserFeed): serve fresh
+    // candidates instead of the frozen article ids. The next
+    // ensureUserFeed call persists the refresh.
+    if (now - state.lastRefreshedAt >= USER_FEED_AUTO_REFRESH_MS) {
+      const selected = await selectFeedCandidates(ctx, limits, {
+        avoidNewsIds: state.newsArticleIds,
+        avoidArticleIds: state.articleIds,
+      });
+      return {
+        news: selected.newsArticles,
+        articles: selected.articleArticles,
+        refresh: {
+          needsInitialization: false,
+          hasReadSinceRefresh: state.hasReadSinceRefresh,
+          autoRefreshEligible: true,
+          nextAutoRefreshAt: null as number | null,
+          manualRefreshLimit: USER_FEED_MANUAL_LIMIT,
+          manualRefreshUsed: manual.count,
+          manualRefreshRemaining: Math.max(0, USER_FEED_MANUAL_LIMIT - manual.count),
+          lastRefreshedAt: state.lastRefreshedAt as number | null,
+          userScoped: true,
+        },
+      };
+    }
+
     const news = await hydrateFeedArticles(ctx, state.newsArticleIds, limits.newsLimit, 'news');
     const articles = await hydrateFeedArticles(
       ctx,
@@ -613,8 +657,8 @@ async function hydrateFeedArticles(
 
   const candidates =
     kind === 'news'
-      ? await fetchNewsCandidates(ctx, Math.max(limit * 4, USER_FEED_NEWS_LIMIT))
-      : await fetchArticleCandidates(ctx, Math.max(limit * 4, USER_FEED_ARTICLE_LIMIT));
+      ? await fetchNewsCandidates(ctx, limit + 12)
+      : await fetchArticleCandidates(ctx, limit + 6);
   const seen = new Set(loaded.map(item => String(item._id)));
   for (const candidate of candidates) {
     if (loaded.length >= limit) break;
@@ -636,8 +680,8 @@ async function selectFeedCandidates(
   }
 ) {
   const [newsCandidates, articleCandidates] = await Promise.all([
-    fetchNewsCandidates(ctx, Math.max(limits.newsLimit * 4, USER_FEED_NEWS_LIMIT)),
-    fetchArticleCandidates(ctx, Math.max(limits.articleLimit * 4, USER_FEED_ARTICLE_LIMIT)),
+    fetchNewsCandidates(ctx, limits.newsLimit + 12),
+    fetchArticleCandidates(ctx, limits.articleLimit + 6),
   ]);
 
   const newsIds = pickFeedIds(newsCandidates, limits.newsLimit, options?.avoidNewsIds);
@@ -660,7 +704,7 @@ async function fetchNewsCandidates(ctx: ReadCtx, limit: number): Promise<NewsArt
     .query('news_articles')
     .withIndex('by_status_published', q => q.eq('status', 'active'))
     .order('desc')
-    .take(Math.min(Math.max(limit, USER_FEED_NEWS_LIMIT), USER_FEED_MAX_NEWS_SCAN));
+    .take(Math.min(Math.max(limit, 1), USER_FEED_MAX_NEWS_SCAN));
 
   return rows.filter(
     row =>
@@ -673,7 +717,7 @@ async function fetchArticleCandidates(ctx: ReadCtx, limit: number): Promise<News
     .query('news_articles')
     .withIndex('by_source_published', q => q.eq('sourceKey', WIKI_SOURCE_KEY))
     .order('desc')
-    .take(Math.min(Math.max(limit, USER_FEED_ARTICLE_LIMIT), USER_FEED_MAX_ARTICLE_SCAN));
+    .take(Math.min(Math.max(limit, 1), USER_FEED_MAX_ARTICLE_SCAN));
   return rows.filter(row => row.status === 'active');
 }
 
@@ -922,16 +966,4 @@ function hash64(value: string): bigint {
     hash = (hash * prime) & mask;
   }
   return hash;
-}
-
-function hammingDistance(aHex: string, bHex: string): number {
-  const a = BigInt(`0x${aHex}`);
-  const b = BigInt(`0x${bHex}`);
-  let x = a ^ b;
-  let count = 0;
-  while (x !== 0n) {
-    x &= x - 1n;
-    count += 1;
-  }
-  return count;
 }

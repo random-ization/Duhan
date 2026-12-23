@@ -279,10 +279,19 @@ describe('ProfilePage', () => {
     expect(screen.queryByText('desktop-dashboard-page')).not.toBeInTheDocument();
   });
 
-  it('canonicalizes hidden desktop profile subroutes back to /profile', async () => {
+  it('canonicalizes hidden desktop profile subroutes back to /profile, keeping the section', async () => {
     renderPage('/en/profile/settings/language?returnTo=%2Fdashboard&tab=settings&section=language');
 
     expect(await screen.findByText('desktop-profile-page')).toBeInTheDocument();
-    expect(navigateMock).toHaveBeenCalledWith('/profile?returnTo=%2Fdashboard', { replace: true });
+    expect(navigateMock).toHaveBeenCalledWith('/profile?returnTo=%2Fdashboard&section=language', {
+      replace: true,
+    });
+  });
+
+  it('keeps the AI settings section when canonicalizing its deep link', async () => {
+    renderPage('/en/profile/settings/ai');
+
+    expect(await screen.findByText('desktop-profile-page')).toBeInTheDocument();
+    expect(navigateMock).toHaveBeenCalledWith('/profile?section=ai', { replace: true });
   });
 });

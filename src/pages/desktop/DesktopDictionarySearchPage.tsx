@@ -133,15 +133,17 @@ export default function DesktopDictionarySearchPage({
       <div className="grid grid-cols-[340px_1fr] items-start gap-10">
         <aside className="space-y-6 animate-in fade-in slide-in-from-left-4 duration-500">
           <DesktopCard pad={16} className="bg-k-bg2/40 border-none shadow-none">
-            <form onSubmit={onSubmit} className="relative mb-4">
+            <form onSubmit={onSubmit} className="relative mb-4" aria-busy={isSearching}>
               <div className="flex items-center gap-3 rounded-2xl bg-k-card px-4 py-3 shadow-k-sh-sm border border-k-line/5">
-                <Search
-                  size={18}
-                  className={cn(
-                    'transition-colors',
-                    isSearching ? 'text-k-crimson animate-pulse' : 'text-k-sub'
-                  )}
-                />
+                {isSearching ? (
+                  <span
+                    role="status"
+                    aria-label="正在搜索"
+                    className="h-[18px] w-[18px] shrink-0 rounded-full border-2 border-k-line/30 border-t-k-crimson animate-spin"
+                  />
+                ) : (
+                  <Search size={18} className="shrink-0 text-k-sub" />
+                )}
                 <input
                   className="flex-1 bg-transparent font-sans text-[14px] font-extrabold text-k-ink outline-none placeholder:text-k-sub/40"
                   value={query}
@@ -149,6 +151,11 @@ export default function DesktopDictionarySearchPage({
                   placeholder="输入韩语单词..."
                 />
               </div>
+              {isSearching && (
+                <p role="status" className="mt-2 text-[12px] font-bold text-k-sub">
+                  正在搜索词典…
+                </p>
+              )}
             </form>
             <div className="flex flex-wrap gap-2">
               <DesignChip tone="ink" size="sm" className="px-3 py-1.5 text-[10px] font-black">
@@ -227,7 +234,21 @@ export default function DesktopDictionarySearchPage({
         </aside>
 
         <main className="animate-in fade-in slide-in-from-right-4 duration-700">
-          {detailLoading ? (
+          {isSearching ? (
+            <DesktopCard
+              pad={40}
+              className="flex flex-col items-center justify-center min-h-[500px]"
+            >
+              <div
+                role="status"
+                aria-label="正在搜索"
+                className="w-12 h-12 rounded-full border-4 border-k-line/20 border-t-k-crimson animate-spin mb-6"
+              />
+              <p className="text-[13px] font-black text-k-sub uppercase tracking-[0.2em]">
+                正在搜索词典…
+              </p>
+            </DesktopCard>
+          ) : detailLoading ? (
             <DesktopCard
               pad={40}
               className="flex flex-col items-center justify-center min-h-[500px]"

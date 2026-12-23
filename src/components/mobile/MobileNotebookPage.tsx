@@ -144,7 +144,19 @@ export const MobileNotebookPage: React.FC<MobileNotebookPageProps> = props => {
     navigate('/courses');
   };
 
-  const recentAnnotations = useQuery(ANNOTATIONS.getRecent, editorOnly ? 'skip' : { limit: 6 });
+  const recentAnnotationsRaw = useQuery(ANNOTATIONS.getRecent, editorOnly ? 'skip' : { limit: 6 });
+  // Dedupe highlights saved more than once for the same scope/text.
+  const recentAnnotations = Array.isArray(recentAnnotationsRaw)
+    ? recentAnnotationsRaw.filter((ann, index, list) => {
+        const key = `${ann.scopeType || ''}:${ann.scopeId || ''}:${(ann.text || '').trim()}`;
+        return (
+          list.findIndex(other => {
+            const otherKey = `${other.scopeType || ''}:${other.scopeId || ''}:${(other.text || '').trim()}`;
+            return otherKey === key;
+          }) === index
+        );
+      })
+    : recentAnnotationsRaw;
   const hasRecentHighlights = Array.isArray(recentAnnotations) && recentAnnotations.length > 0;
   // Snapshot "now" once per mount so relative time labels stay stable across
   // re-renders (avoids impure Date.now() calls during render).

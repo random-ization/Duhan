@@ -92,8 +92,9 @@ describe('MobileGrammarDetailSheet', () => {
     expect(
       screen.getByText('This pattern expresses concern about a possible outcome.')
     ).toBeInTheDocument();
-    expect(screen.getByText('hanabira_markdown_korean')).toBeInTheDocument();
-    expect(screen.getByText('markdown_grammar_korean/sample.md')).toBeInTheDocument();
+    // Internal import metadata (source type/path) must not leak into the reader.
+    expect(screen.queryByText('hanabira_markdown_korean')).not.toBeInTheDocument();
+    expect(screen.queryByText('markdown_grammar_korean/sample.md')).not.toBeInTheDocument();
   });
 
   it('masks example translations and quiz answers in red eye mode and allows tap reveal', () => {

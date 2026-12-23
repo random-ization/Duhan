@@ -135,4 +135,15 @@ describe('grammarDisplaySanitizer', () => {
 
     expect(sanitizeGrammarMarkdown(input)).toBe(input);
   });
+
+  it('fixes known typos in imported grammar content', () => {
+    expect(sanitizeGrammarDisplayText('죄送합니다. 쩌면 비가 올까요?')).toBe(
+      '죄송합니다. 어쩌면 비가 올까요?'
+    );
+    expect(sanitizeGrammarMarkdown('늦어서 죄送합니다.\n\n쩌면 내일 만날 수 있어요.')).toBe(
+      '늦어서 죄송합니다.\n\n어쩌면 내일 만날 수 있어요.'
+    );
+    // The correct 어쩌면 must not gain a second 어.
+    expect(sanitizeGrammarDisplayText('어쩌면 비가 올까요?')).toBe('어쩌면 비가 올까요?');
+  });
 });

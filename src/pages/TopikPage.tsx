@@ -66,7 +66,7 @@ const stripLocalePrefix = (pathname: string): string => {
 const TopikPage: React.FC = () => {
   const { user, language, canAccessContent } = useAuth();
   const { saveExamAttempt, saveAnnotation, deleteExamAttempt } = useUserActions();
-  const topikExams = useTopikExams();
+  const { exams: topikExams, isLoading: topikExamsLoading } = useTopikExams();
   const navigate = useLocalizedNavigate();
   const currentLanguage = useCurrentLanguage();
   const { t } = useTranslation();
@@ -282,6 +282,7 @@ const TopikPage: React.FC = () => {
             navigate(withReturnTo(`/topik/${id}`));
           }}
           topikExams={topikExams}
+          topikExamsLoading={topikExamsLoading}
         />
       </Suspense>
     );
@@ -307,7 +308,8 @@ const TopikPage: React.FC = () => {
                   {t('dashboard.topik.examCenter')}
                 </h1>
                 <p className="mt-1 text-[17px] font-medium text-k-sub">
-                  {t('dashboard.topik.realExam')} · {filteredExams.length}{' '}
+                  {t('dashboard.topik.realExam')} ·{' '}
+                  {topikExamsLoading ? '…' : filteredExams.length}{' '}
                   {t('topikLobby.examsAvailable', { defaultValue: 'exams' })}
                 </p>
               </div>
@@ -363,7 +365,13 @@ const TopikPage: React.FC = () => {
               <div className="h-[1px] flex-1 bg-k-line"></div>
             </div>
 
-            {filterType === 'WRITING' ? (
+            {topikExamsLoading ? (
+              <DesktopCard className="text-center py-20">
+                <p className="text-k-sub font-bold text-[15px]">
+                  {t('loading', { defaultValue: 'Loading...' })}
+                </p>
+              </DesktopCard>
+            ) : filterType === 'WRITING' ? (
               writingExams.length === 0 ? (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
                   <DesktopCard

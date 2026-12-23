@@ -612,6 +612,15 @@ const MobileCoursesOverview: React.FC = () => {
         ? `${(currentCourse?.levels?.[0] as { level: number }).level}`
         : null) ||
     'II';
+  // displayLevel is numeric for textbook courses ('3') but a label for the
+  // TOPIK grammar course ('TOPIK I-II'). Only numeric levels take the
+  // 级/Lv badge word — 级 follows the number in Chinese, Lv/Cấp/Түв precede
+  // it in the other locales. Non-numeric labels render as-is.
+  const courseLevelLabel = /^\d+$/.test(courseLevel.trim())
+    ? language.startsWith('zh')
+      ? `${courseLevel.trim()}${t('coursesOverview.mobile.levelBadge', { defaultValue: '级' })}`
+      : `${t('coursesOverview.mobile.levelBadge', { defaultValue: '级' })} ${courseLevel.trim()}`
+    : courseLevel;
   const estimatedDays = Math.max(
     14,
     Math.round(((100 - overallPct) / 100) * Math.max(totalUnits * 6, 28))
@@ -655,7 +664,7 @@ const MobileCoursesOverview: React.FC = () => {
           })
         : activeTab === 'topik'
           ? t('coursesOverview.mobile.topik.meta', { defaultValue: '历年真题与模考' })
-          : `${t('coursesOverview.mobile.defaultCourseMeta', { defaultValue: '中级' })} · ${t('coursesOverview.mobile.levelBadge', { defaultValue: '级' })} ${courseLevel}`;
+          : `${t('coursesOverview.mobile.defaultCourseMeta', { defaultValue: '中级' })} · ${courseLevelLabel}`;
   const showUnitJourney =
     activeTab === 'mine' || activeTab === 'grammar' || activeTab === 'vocabulary';
   const showLearningTools = activeTab === 'mine' || activeTab === 'vocabulary';
@@ -1264,7 +1273,7 @@ const MobileCoursesOverview: React.FC = () => {
                     'level' in course.levels[0] &&
                     typeof course.levels[0].level === 'number'
                   ? `${course.levels[0].level}`
-                  : t('coursesOverview.mobile.levelBadge', { defaultValue: '级' }));
+                  : '');
 
             return (
               <button
@@ -1313,8 +1322,7 @@ const MobileCoursesOverview: React.FC = () => {
                     >
                       {course.publisher ||
                         t('coursesOverview.mobile.defaultCourseMeta', { defaultValue: '中级' })}
-                      {' · '}
-                      {levelLabel}
+                      {levelLabel ? ` · ${levelLabel}` : ''}
                     </div>
                   </div>
                   {isActive ? (
