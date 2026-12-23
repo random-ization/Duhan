@@ -211,10 +211,6 @@ const ForgotPasswordPage: React.FC = () => {
             </form>
           )}
 
-          <div className="mt-12 text-center text-[13px] font-medium text-k-sub leading-relaxed">
-            {copy.problem}{' '}
-            <a href="mailto:support@koreanstudy.me" className="text-k-ink font-bold underline underline-offset-2">{copy.support}</a>
-          </div>
         </div>
       </div>
     </div>

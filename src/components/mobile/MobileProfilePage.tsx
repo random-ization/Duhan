@@ -421,15 +421,6 @@ export const MobileProfilePage: React.FC = () => {
       onClick: () => navigate('/help'),
     },
     {
-      l: t('footer.contactSupport', { defaultValue: 'Contact support' }),
-      s: 'support@koreanstudy.me',
-      onClick: () => {
-        if (typeof globalThis.window !== 'undefined') {
-          globalThis.window.location.href = 'mailto:support@koreanstudy.me';
-        }
-      },
-    },
-    {
       l: t('privacyPolicy', { defaultValue: 'Privacy Policy' }),
       s: t('profile.mobile.legalPrivacyHint', { defaultValue: 'View data and privacy details' }),
       onClick: () => navigate('/privacy'),
