@@ -4,7 +4,13 @@ import { makeFunctionReference } from 'convex/server';
 import type { FunctionReference } from 'convex/server';
 import { getAuthUserId } from './utils';
 import { runChatCompletionWithFallback } from './ai/chatClient';
-import { buildFastChatCompletionOptions } from './aiProviders';
+import {
+  buildFastChatCompletionOptions,
+  byokArgValidator,
+  byokRequiredError,
+  normalizeByokConfig,
+} from './aiProviders';
+import { getAuthUserId as getActionAuthUserId } from '@convex-dev/auth/server';
 import { parseJsonObjectFromModelContent, retryAsync } from './aiReliability';
 import {
   WRITING_FEEDBACK_RESULT_VALIDATOR,
@@ -103,9 +109,16 @@ export const evaluateWritingCoach = action({
     prompt: v.string(),
     userAnswer: v.string(),
     language: v.optional(v.string()), // target explanation language
+    /** Caller's own API key (BYOK), used only for this request. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const { taskType, prompt, userAnswer, language: _language = 'zh' } = args;
+    const callerId = await getActionAuthUserId(ctx).catch(() => null);
+    if (!callerId) throw new Error('UNAUTHORIZED');
+    if (!normalizeByokConfig(args.byok)) {
+      throw byokRequiredError();
+    }
 
     // Build KAGAS error type reference for the AI prompt
     const kagasTypeList = Object.entries(KAGAS_ERROR_TYPES)
@@ -177,7 +190,7 @@ ${kagasTypeList}
               }),
             { retries: 0, label: 'topik_writing_coach' }
           ),
-        { label: 'topik_writing_coach', timeoutMs: 20000 }
+        { label: 'topik_writing_coach', timeoutMs: 20000, byok: args.byok }
       );
 
       const raw = completion.choices[0]?.message?.content ?? '{}';

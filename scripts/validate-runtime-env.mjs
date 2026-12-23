@@ -16,14 +16,10 @@ const requireKey = key => {
 requireKey('SITE_URL');
 requireKey('VITE_APP_URL');
 requireKey('VITE_CONVEX_URL');
-requireKey('OPENAI_API_KEY');
+// AI is BYOK (users supply their own API key per request); no station AI
+// key is required in production.
 requireKey('RESEND_API_KEY');
 requireKey('EMAIL_FROM');
-requireKey('DEEPGRAM_API_KEY');
-
-if (!hasValue('DEEPGRAM_API_KEY_ID') && !hasValue('DEEPGRAM_CALLBACK_TOKEN')) {
-  missing.push('DEEPGRAM_API_KEY_ID or DEEPGRAM_CALLBACK_TOKEN');
-}
 
 const hasLemon =
   hasValue('LEMONSQUEEZY_API_KEY') &&

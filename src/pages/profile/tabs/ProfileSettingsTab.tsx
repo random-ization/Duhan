@@ -25,6 +25,7 @@ import {
   mRef,
 } from '../../../utils/convexRefs';
 import { notify } from '../../../utils/notify';
+import { ByokSettingsCard } from '../../../components/settings/ByokSettingsCard';
 import { formatNotificationTime } from '../../../utils/notificationFormat';
 import {
   ensurePushSubscription,
@@ -862,6 +863,8 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
         </div>
       </section>
       )}
+
+      {(section === 'language' || section === 'all') && <ByokSettingsCard />}
 
       {(section === 'language' || section === 'all') && (
       <section>

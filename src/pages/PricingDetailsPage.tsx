@@ -69,7 +69,7 @@ function resolvePricingCopy(language: string) {
             '每日 20 个新词保存与 1 次测试',
             'TOPIK / 写作公开样本卷真实体验',
             '全站媒体库 1.0x 免费播放 (2条/天)',
-            '每日 5 点基础 AI 信用额度',
+            'AI 功能需自备 API key（本站不提供 AI 额度）',
           ],
           cta: '免费开始',
           ctaVariant: 'outline' as const,
@@ -84,7 +84,7 @@ function resolvePricingCopy(language: string) {
             '词汇系统无限保存、无限测试与深度分析',
             '完整 TOPIK 真题库与 AI 写作评分报告',
             '媒体库无限播放，支持 0.5x - 2.0x 变速',
-            '每日 100 点高级 AI 信用额度',
+            'AI 功能需自备 API key（订阅不含 AI 额度）',
             '支持全格式 PDF 导出与离线学习',
           ],
           cta: '立即升级',
@@ -112,7 +112,7 @@ function resolvePricingCopy(language: string) {
         { title: '词汇系统', free: '每日 20 新词/1 测试', pro: '无限保存与测试' },
         { title: 'TOPIK / 写作', free: '仅限样本卷', pro: '历年真题与 AI 评分' },
         { title: '媒体学习', free: '每日 2 条/1.0x', pro: '无限播放/倍速控制' },
-        { title: 'AI 能力', free: '5 点/天 (轻量体验)', pro: '100 点/天 (深度解析)' },
+        { title: 'AI 能力', free: '需自备 API key', pro: '需自备 API key（不含 AI 额度）' },
         { title: '导出分析', free: '无 PDF 导出', pro: '全格式 PDF 导出' },
       ] satisfies PricingRightsGroup[],
     };
@@ -133,7 +133,7 @@ function resolvePricingCopy(language: string) {
           '20 new vocab saves and 1 test per day',
           'Access to TOPIK public sample papers',
           'Media library limited to 2 items/day at 1.0x',
-          '5 AI credits per day for light trial',
+          'AI features use your own API key (no AI credits included)',
         ],
         cta: 'Start for Free',
         ctaVariant: 'outline' as const,
@@ -148,7 +148,7 @@ function resolvePricingCopy(language: string) {
           'Unlimited vocab saves and history analytics',
           'Full TOPIK archive and AI writing scoring',
           'Unlimited media playback with speed controls',
-          '100 AI credits per day for deep analysis',
+          'AI features use your own API key (subscription includes no AI credits)',
           'Full PDF export for offline review',
         ],
         cta: 'Upgrade to Pro',
@@ -176,7 +176,7 @@ function resolvePricingCopy(language: string) {
       { title: 'Vocabulary', free: '20 words/day, 1 test/day', pro: 'Unlimited saves & tests' },
       { title: 'TOPIK / Writing', free: 'Sample papers only', pro: 'Full archive & AI reports' },
       { title: 'Media study', free: '2 plays/day at 1.0x', pro: 'Unlimited & speed control' },
-      { title: 'AI features', free: '5 credits/day', pro: '100 credits/day' },
+      { title: 'AI features', free: 'Bring your own API key', pro: 'Bring your own API key (no AI credits included)' },
       { title: 'Export', free: 'No PDF export', pro: 'Full PDF export' },
     ] satisfies PricingRightsGroup[],
   };
@@ -610,10 +610,8 @@ export default function PricingDetailsPage() {
                   <td className="p-4 text-center text-slate-500 text-xs">
                     {t('pricingDetails.table.tools.aiFree')}
                   </td>
-                  <td className="p-4 text-center font-bold bg-brand-yellow/5 border-l-2 border-black">
-                    <div className="inline-flex items-center justify-center gap-1">
-                      <InfinityIcon className="w-4 h-4" /> {t('pricingDetails.table.unlimited')}
-                    </div>
+                  <td className="p-4 text-center font-bold bg-brand-yellow/5 border-l-2 border-black text-xs">
+                    {t('pricingDetails.table.tools.aiPro')}
                   </td>
                 </tr>
                 <tr className="hover:bg-slate-50">

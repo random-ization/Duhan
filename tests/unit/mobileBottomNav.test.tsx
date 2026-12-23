@@ -21,9 +21,7 @@ vi.mock('convex/react', () => ({
 }));
 
 vi.mock('../../convex/_generated/api', () => ({
-  api: {
-    achievements: { getPendingBadges: 'achievements:getPendingBadges' },
-  },
+  api: {},
 }));
 
 vi.mock('../../src/components/layout/DesktopSidebar', () => ({

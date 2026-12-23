@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { getLabels } from '../../utils/i18n';
 import { useQuery, useMutation, useAction } from 'convex/react';
-import { qRef, mRef, NoArgs, aRef } from '../../utils/convexRefs';
+import { qRef, mRef, NoArgs, aRef, ABILITY_PROFILER } from '../../utils/convexRefs';
 import { LearnerStatsDto } from '../../../convex/learningStats';
 import { useExamStats } from '../profile/hooks/useExamStats';
 import { ExamAttempt } from '../../types';
@@ -74,6 +74,7 @@ export const DesktopProfilePage: React.FC = () => {
     qRef<{ includeMastered?: boolean }, { count: number }>('vocab:getVocabBookCount'),
     user ? { includeMastered: true } : 'skip'
   );
+  const abilityScores = useQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
   const linkedAccounts = useQuery(
     qRef<NoArgs, { provider: string }[]>('auth:linkedAuthAccounts'),
     user ? {} : 'skip'
@@ -184,9 +185,24 @@ export const DesktopProfilePage: React.FC = () => {
       icon: Shield,
       color: KT.crimson,
     },
-    { id: 'notifications', label: 'Notifications', icon: Bell, color: KT.butterDeep },
-    { id: 'language', label: 'Language', icon: Globe, color: KT.mintDeep },
-    { id: 'subscription', label: 'Subscription', icon: CreditCard, color: KT.pinkDeep },
+    {
+      id: 'notifications',
+      label: t('profile.notifications', { defaultValue: 'Notifications' }),
+      icon: Bell,
+      color: KT.butterDeep,
+    },
+    {
+      id: 'language',
+      label: t('profile.language', { defaultValue: 'Language' }),
+      icon: Globe,
+      color: KT.mintDeep,
+    },
+    {
+      id: 'subscription',
+      label: t('profile.subscription', { defaultValue: 'Subscription' }),
+      icon: CreditCard,
+      color: KT.pinkDeep,
+    },
   ];
 
   const handleNameUpdate = async (nextName: string) => {
@@ -224,7 +240,7 @@ export const DesktopProfilePage: React.FC = () => {
             <h1 className="text-3xl font-black tracking-tight text-k-ink">{displayName}</h1>
             <p className="text-k-sub font-semibold mt-1">
               {t('profile.level', { defaultValue: 'Level' })}{' '}
-              {Math.max(1, Math.floor(savedWordsCount / 100))} · {dayStreak}{' '}
+              {abilityScores?.estimatedTopikLevel ?? 1} · {dayStreak}{' '}
               {t('profile.dayStreak', { defaultValue: 'day streak' })}
             </p>
           </div>
@@ -278,7 +294,9 @@ export const DesktopProfilePage: React.FC = () => {
               className="flex items-center gap-3 px-4 py-3 rounded-2xl w-full text-k-crimson hover:bg-red-50 transition-colors"
             >
               <LogOut size={18} />
-              <span className="font-bold text-sm">Sign Out</span>
+              <span className="font-bold text-sm">
+                {t('profile.signOut', { defaultValue: 'Sign Out' })}
+              </span>
             </button>
           </div>
         </div>

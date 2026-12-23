@@ -10,7 +10,7 @@ import { v } from 'convex/values';
 import { api, internal } from './_generated/api';
 import { getAuthUserId } from './utils';
 import { runChatCompletionWithFallback } from './ai/chatClient';
-import { buildFastChatCompletionOptions } from './aiProviders';
+import { buildFastChatCompletionOptions, byokArgValidator } from './aiProviders';
 import { parseJsonObjectFromModelContent, retryAsync } from './aiReliability';
 import { aiLogger } from './logger';
 import { splitKoreanSentences } from './contentImport/splitter';
@@ -193,6 +193,8 @@ export const updateContentFolder = mutation({
 export const analyzeImportedContent = action({
   args: {
     contentId: v.id('imported_contents'),
+    /** Caller's own API key (BYOK), used only for this request. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const { contentId } = args;
@@ -233,7 +235,7 @@ export const analyzeImportedContent = action({
               }),
             { retries: 0, label: 'analyze_imported_content' }
           ),
-        { label: 'analyze_imported_content', timeoutMs: 20000 }
+        { label: 'analyze_imported_content', timeoutMs: 20000, byok: args.byok }
       );
 
       const raw = completion.choices[0]?.message?.content ?? '{}';

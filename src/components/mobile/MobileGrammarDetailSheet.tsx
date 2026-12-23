@@ -32,6 +32,7 @@ import { remarkGrammarMasking } from '../../utils/grammarMaskingRemark';
 import { safeGetLocalStorageItem, safeSetLocalStorageItem } from '../../utils/browserStorage';
 import { Button, Input, Sheet, SheetContent, SheetOverlay, SheetPortal } from '../ui';
 import { Card, Chip, HanjaSeal, KT, SectionHead, type ChipTone } from './ksoft/ksoft';
+import { getByokArg, type ByokArg } from '../../utils/byok';
 
 interface MobileGrammarDetailSheetProps {
   readonly grammar: GrammarPointData | null;
@@ -1209,7 +1210,7 @@ export default function MobileGrammarDetailSheet({
 
   const checkAction = useAction(
     aRef<
-      { sentence: string; context: string; language?: string },
+      { sentence: string; context: string; language?: string; byok?: ByokArg },
       { success?: boolean; data?: { nuance?: unknown; isCorrect?: unknown; corrected?: unknown } }
     >('ai:analyzeSentence')
   );
@@ -1278,6 +1279,7 @@ export default function MobileGrammarDetailSheet({
         sentence: trimmedSentence,
         context: localizedTitle,
         language: i18n.language,
+        byok: getByokArg(),
       });
 
       const result = response as AiCheckResponse;

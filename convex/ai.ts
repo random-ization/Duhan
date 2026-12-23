@@ -2,8 +2,6 @@
 import { action, internalAction, type ActionCtx } from './_generated/server';
 import { ConvexError, v } from 'convex/values';
 import { api, internal } from './_generated/api';
-import { makeFunctionReference } from 'convex/server';
-import type { FunctionReference } from 'convex/server';
 import OpenAI from 'openai';
 import { createClient } from '@deepgram/sdk';
 import { createHash } from 'node:crypto';
@@ -12,7 +10,6 @@ import type { Doc, Id } from './_generated/dataModel';
 import { createPresignedUploadUrl } from './storagePresign';
 import { assertProductionRuntimeEnv } from './env';
 import {
-  fetchWithTimeout,
   isLikelyTransientError,
   isRetryableHttpStatus,
   parseJsonObjectFromModelContent,
@@ -20,9 +17,15 @@ import {
   runWithAbortableDeadline,
 } from './aiReliability';
 import {
+  BYOK_REQUIRED_CODE,
+  BYOK_REQUIRED_MESSAGE,
   buildFastChatCompletionOptions,
+  byokArgValidator,
+  byokRequiredError,
   isModelAccessError,
+  normalizeByokConfig,
   resolveChatProviderConfigs,
+  type ByokConfig,
   type ChatProviderConfig,
 } from './aiProviders';
 import { aiLogger } from './logger';
@@ -37,48 +40,6 @@ const logFailureMutation = internal.aiUsageLogs.logFailure;
 const logInvocationMutation = internal.aiUsageLogs.logInvocation;
 const getAiCacheByKeyQuery = internal.aiCache.getByKey;
 const upsertAiCacheMutation = internal.aiCache.upsert;
-const getViewerAccessInternalQuery = makeFunctionReference<
-  'query',
-  { userId: Id<'users'> },
-  {
-    plan: 'FREE' | 'PRO' | 'LIFETIME';
-    remaining: { aiCreditsDaily: number | null };
-  }
->('entitlements:getViewerAccessInternal') as unknown as FunctionReference<
-  'query',
-  'internal',
-  { userId: Id<'users'> },
-  {
-    plan: 'FREE' | 'PRO' | 'LIFETIME';
-    remaining: { aiCreditsDaily: number | null };
-  }
->;
-const consumeFeatureUsageInternalMutation = makeFunctionReference<
-  'mutation',
-  {
-    userId: Id<'users'>;
-    plan: 'FREE' | 'PRO' | 'LIFETIME';
-    feature: 'ai_credits_daily';
-    amount?: number;
-    resourceKey?: string;
-    dedupeByResource?: boolean;
-    upgradeSource?: string;
-  },
-  { allowed: boolean; remaining: number | null; reason?: string; upgradeSource?: string | null }
->('entitlements:consumeFeatureUsageInternal') as unknown as FunctionReference<
-  'mutation',
-  'internal',
-  {
-    userId: Id<'users'>;
-    plan: 'FREE' | 'PRO' | 'LIFETIME';
-    feature: 'ai_credits_daily';
-    amount?: number;
-    resourceKey?: string;
-    dedupeByResource?: boolean;
-    upgradeSource?: string;
-  },
-  { allowed: boolean; remaining: number | null; reason?: string; upgradeSource?: string | null }
->;
 
 const AI_CACHE_VERSION = 'v1';
 const READING_ANALYSIS_PROMPT_VERSION = 'v2';
@@ -121,6 +82,7 @@ function resolveErrorCode(error: unknown): string {
 
 function resolveReadableAiErrorCode(error: unknown): string {
   const message = toErrorMessage(error).toUpperCase();
+  if (message.includes(BYOK_REQUIRED_CODE)) return BYOK_REQUIRED_CODE;
   if (message.includes('DAILY_LIMIT_REACHED')) return 'DAILY_LIMIT_REACHED';
   if (message.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
   if (message.includes('FORBIDDEN')) return 'FORBIDDEN';
@@ -164,41 +126,12 @@ async function requireAuthenticatedUser(ctx: ActionCtx): Promise<Id<'users'>> {
   return userId as Id<'users'>;
 }
 
-async function enforceAiDailyLimit(
-  ctx: ActionCtx,
-  userId: Id<'users'>,
-  feature: string,
-  cost: number = 1
-) {
-  const snapshot = await ctx.runQuery(getViewerAccessInternalQuery, { userId });
-  const result = await ctx.runMutation(consumeFeatureUsageInternalMutation, {
-    userId,
-    plan: snapshot.plan,
-    feature: 'ai_credits_daily',
-    amount: cost,
-    resourceKey: feature,
-    upgradeSource: 'ai_limit',
-  });
-
-  if (!result.allowed) {
-    throw new ConvexError({
-      code: 'DAILY_LIMIT_REACHED',
-      feature: 'ai_credits_daily',
-      upgradeSource: 'ai_limit',
-      remaining: result.remaining,
-    });
-  }
-
-  await ctx.runMutation(logInvocationMutation, { userId, feature });
-}
-
-async function guardAiAction(
-  ctx: ActionCtx,
-  feature: string,
-  cost: number = 1
-): Promise<Id<'users'>> {
+async function guardAiAction(ctx: ActionCtx, feature: string): Promise<Id<'users'>> {
+  // BYOK: the caller pays with their own API key, so there is no station
+  // daily AI credit to enforce. Authentication is still required so usage
+  // logging and cache writes stay attributable.
   const userId = await requireAuthenticatedUser(ctx);
-  await enforceAiDailyLimit(ctx, userId, feature, cost);
+  await ctx.runMutation(logInvocationMutation, { userId, feature });
   return userId;
 }
 
@@ -499,8 +432,8 @@ function createChatClient(config: ChatProviderConfig, timeout = 15000, signal?: 
   });
 }
 
-function getPrimaryChatProviderMetadata() {
-  const provider = resolveChatProviderConfigs(process.env)[0];
+function getPrimaryChatProviderMetadata(byok?: ByokConfig) {
+  const provider = resolveChatProviderConfigs(byok)[0];
   return {
     model: provider?.model || 'unknown',
     provider: provider?.provider || 'unknown',
@@ -509,11 +442,11 @@ function getPrimaryChatProviderMetadata() {
 
 async function runChatCompletionWithFallback<T extends ChatCompletionLike>(
   request: (args: { client: OpenAI; provider: ChatProviderConfig }) => Promise<T>,
-  options?: { label?: string; timeoutMs?: number }
+  options?: { label?: string; timeoutMs?: number; byok?: ByokConfig }
 ): Promise<ChatCompletionWithProvider<T>> {
-  const providers = resolveChatProviderConfigs(process.env);
+  const providers = resolveChatProviderConfigs(options?.byok);
   if (providers.length === 0) {
-    throw new Error('No AI chat provider configured');
+    throw byokRequiredError();
   }
 
   let lastError: unknown;
@@ -675,15 +608,13 @@ function extractSegmentsFromDeepgramResult(result: unknown): TranscriptSegment[]
 
   if (Array.isArray(utterances) && utterances.length > 0) {
     const segments = utterances
-      .map(
-        (u): SegmentInput => ({
-          start: typeof u.start === 'number' ? u.start : undefined,
-          end: typeof u.end === 'number' ? u.end : undefined,
-          text: typeof u.transcript === 'string' ? u.transcript.trim() : '',
-          translation: '',
-          words: normalizeTranscriptWords(u.words),
-        })
-      )
+      .map((u): SegmentInput => ({
+        start: typeof u.start === 'number' ? u.start : undefined,
+        end: typeof u.end === 'number' ? u.end : undefined,
+        text: typeof u.transcript === 'string' ? u.transcript.trim() : '',
+        translation: '',
+        words: normalizeTranscriptWords(u.words),
+      }))
       .filter(segment => Boolean(segment.text));
     return mergeShortSegments(segments);
   }
@@ -691,15 +622,13 @@ function extractSegmentsFromDeepgramResult(result: unknown): TranscriptSegment[]
   if (Array.isArray(paragraphs?.paragraphs)) {
     const allSentences = paragraphs.paragraphs.flatMap(p => p.sentences || []);
     const segments = allSentences
-      .map(
-        (s): SegmentInput => ({
-          start: typeof s.start === 'number' ? s.start : undefined,
-          end: typeof s.end === 'number' ? s.end : undefined,
-          text: typeof s.text === 'string' ? s.text.trim() : '',
-          translation: '',
-          words: normalizeTranscriptWords(s.words),
-        })
-      )
+      .map((s): SegmentInput => ({
+        start: typeof s.start === 'number' ? s.start : undefined,
+        end: typeof s.end === 'number' ? s.end : undefined,
+        text: typeof s.text === 'string' ? s.text.trim() : '',
+        translation: '',
+        words: normalizeTranscriptWords(s.words),
+      }))
       .filter(segment => Boolean(segment.text));
     return mergeShortSegments(segments);
   }
@@ -878,13 +807,14 @@ function looksLikeUntranslatedBatch(
 
 async function translateSegmentTexts(
   baseSegments: Array<{ text: string }>,
-  normalizedTargetLang: SupportedTranslationLanguage | ''
+  normalizedTargetLang: SupportedTranslationLanguage | '',
+  byok?: ByokConfig
 ): Promise<SegmentTranslationResult> {
   if (baseSegments.length === 0 || !normalizedTargetLang) {
     return { translations: [], provider: null };
   }
 
-  const providers = resolveChatProviderConfigs(process.env);
+  const providers = resolveChatProviderConfigs(byok);
   if (providers.length === 0) {
     return { translations: [], provider: null };
   }
@@ -1083,7 +1013,7 @@ Keep the meaning faithful and matches the context of Korean language learning.`,
       if (remainingMs > 0 && missingIndices.length > 0) {
         const directFallbacks = await Promise.all(
           missingIndices.map(({ sourceText, index }) =>
-            translateSingleTextDirect(sourceText, normalizedTargetLang, remainingMs).then(
+            translateSingleTextDirect(sourceText, normalizedTargetLang, remainingMs, byok).then(
               result => ({
                 index,
                 sourceText,
@@ -1133,9 +1063,10 @@ Keep the meaning faithful and matches the context of Korean language learning.`,
 async function translateSingleTextDirect(
   sourceText: string,
   normalizedTargetLang: SupportedTranslationLanguage,
-  timeoutMs = 10_000
+  timeoutMs = 10_000,
+  byok?: ByokConfig
 ): Promise<{ translation: string; provider: ChatProviderConfig | null }> {
-  const providers = resolveChatProviderConfigs(process.env);
+  const providers = resolveChatProviderConfigs(byok);
   if (providers.length === 0) {
     return { translation: '', provider: null };
   }
@@ -1204,80 +1135,9 @@ async function translateSingleTextDirect(
     }
   }
 
-  const remainingMs = deadlineAt - Date.now();
-  if (remainingMs <= 0) {
-    return { translation: '', provider: null };
-  }
-  const emergencyTranslation = await translateSingleTextWithEmergencyFallback(
-    sourceText,
-    normalizedTargetLang,
-    remainingMs
-  );
-  if (emergencyTranslation) {
-    return { translation: emergencyTranslation, provider: null };
-  }
-
+  // No station-funded or unofficial free-translation fallback: without a
+  // working caller key the translation simply stays empty (BYOK).
   return { translation: '', provider: null };
-}
-
-const EMERGENCY_TRANSLATION_TARGET_CODES: Record<SupportedTranslationLanguage, string> = {
-  zh: 'zh-CN',
-  en: 'en',
-  vi: 'vi',
-  mn: 'mn',
-};
-
-async function translateSingleTextWithEmergencyFallback(
-  sourceText: string,
-  normalizedTargetLang: SupportedTranslationLanguage,
-  timeoutMs = 5000
-): Promise<string> {
-  const targetCode = EMERGENCY_TRANSLATION_TARGET_CODES[normalizedTargetLang];
-  const url = new URL('https://translate.googleapis.com/translate_a/single');
-  url.searchParams.set('client', 'gtx');
-  url.searchParams.set('sl', 'ko');
-  url.searchParams.set('tl', targetCode);
-  url.searchParams.set('dt', 't');
-  url.searchParams.set('q', sourceText);
-
-  try {
-    const response = await fetchWithTimeout(
-      url.toString(),
-      {
-        headers: {
-          'User-Agent': 'Mozilla/5.0',
-        },
-      },
-      Math.max(1, Math.min(5000, timeoutMs))
-    );
-    if (!response.ok) {
-      console.warn(`[AI] emergency translation fallback failed with ${response.status}`);
-      return '';
-    }
-
-    const payload = (await response.json()) as unknown;
-    if (!Array.isArray(payload) || !Array.isArray(payload[0])) {
-      return '';
-    }
-
-    const translation = (payload[0] as unknown[])
-      .map(item => (Array.isArray(item) && typeof item[0] === 'string' ? item[0] : ''))
-      .join('')
-      .trim();
-
-    if (!translation) {
-      return '';
-    }
-
-    if (isSuspiciousUntranslatedLine(sourceText, translation, normalizedTargetLang)) {
-      return '';
-    }
-
-    return translation;
-  } catch (error) {
-    console.warn(`[AI] emergency translation fallback error: ${toErrorMessage(error)}`);
-    return '';
-  }
 }
 
 async function cacheTranscriptToSpaces(episodeId: string, segments: TranscriptSegment[]) {
@@ -1315,6 +1175,7 @@ async function translateAndStoreTranscriptIfNeeded(
     episodeId: string;
     baseSegments: TranscriptSegment[];
     language: SupportedTranslationLanguage | '';
+    byok?: ByokConfig;
   }
 ): Promise<SegmentTranslationResult> {
   const language = args.language || '';
@@ -1331,7 +1192,7 @@ async function translateAndStoreTranscriptIfNeeded(
   }
 
   try {
-    const result = await translateSegmentTexts(args.baseSegments, language);
+    const result = await translateSegmentTexts(args.baseSegments, language, args.byok);
     if (result.translations.length > 0) {
       await retryAsync(
         () =>
@@ -1377,15 +1238,25 @@ export const generateTranscript = action({
     language: v.optional(v.string()),
     storageId: v.optional(v.id('_storage')),
     storageIds: v.optional(v.array(v.string())), // Legacy, kept for compatibility but ignored
+    /** Caller's own Deepgram key (BYOK); transcription is billed to it. */
+    deepgramKey: v.optional(v.string()),
+    /** Caller's own chat key (BYOK) for transcript translation. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'generate_transcript');
     console.log('[AI] Starting Deepgram Transcript Generation...');
 
-    // 1. Deepgram Transcription (Transcribe URL directly)
-    const deepgramKey = process.env.DEEPGRAM_API_KEY;
+    // 1. Deepgram Transcription (Transcribe URL directly) with the
+    // caller's own Deepgram key; the site provides no transcription.
+    const deepgramKey = args.deepgramKey?.trim();
     if (!deepgramKey) {
-      return { success: false, error: 'DEEPGRAM_API_KEY not set' };
+      return {
+        success: false,
+        errorCode: BYOK_REQUIRED_CODE,
+        error:
+          '请先填写自己的 Deepgram API key（个人中心 → 设置 → AI API Key）。本站不再提供转录，填写后费用由你的 key 承担。',
+      };
     }
 
     let baseSegments: TranscriptSegment[] = [];
@@ -1438,6 +1309,7 @@ export const generateTranscript = action({
       episodeId: args.episodeId,
       baseSegments,
       language: normalizedTargetLang,
+      byok: args.byok,
     });
     const translations = translationResult.translations;
     const merged =
@@ -1456,71 +1328,17 @@ export const requestTranscript = action({
     episodeId: v.string(),
     language: v.optional(v.string()),
   },
-  handler: async (_ctx, args) => {
-    await guardAiAction(_ctx, 'request_transcript');
-    const deepgramKey = process.env.DEEPGRAM_API_KEY;
-    if (!deepgramKey) {
-      return { success: false, error: 'DEEPGRAM_API_KEY not set' };
-    }
-
-    const baseCallback =
-      process.env.DEEPGRAM_CALLBACK_URL || process.env.CONVEX_SITE_URL || process.env.CONVEX_URL;
-    if (!baseCallback) {
-      return { success: false, error: 'DEEPGRAM_CALLBACK_URL not set' };
-    }
-
-    const normalizedTargetLang = normalizeTargetLanguage(args.language);
-    const callbackBase = baseCallback.includes('/webhook/deepgram')
-      ? baseCallback.replace(/\/$/, '')
-      : `${baseCallback.replace(/\/$/, '')}/webhook/deepgram`;
-    const callbackUrl = `${callbackBase}?episodeId=${encodeURIComponent(args.episodeId)}${
-      normalizedTargetLang ? `&language=${encodeURIComponent(normalizedTargetLang)}` : ''
-    }${
-      process.env.DEEPGRAM_CALLBACK_TOKEN
-        ? `&token=${encodeURIComponent(process.env.DEEPGRAM_CALLBACK_TOKEN)}`
-        : ''
-    }`;
-
-    const deepgramLang = 'ko';
-
-    const dgUrl = new URL('https://api.deepgram.com/v1/listen');
-    dgUrl.searchParams.set('callback', callbackUrl);
-    dgUrl.searchParams.set('model', 'nova-2');
-    dgUrl.searchParams.set('smart_format', 'true');
-    dgUrl.searchParams.set('punctuate', 'true');
-    dgUrl.searchParams.set('paragraphs', 'true');
-    dgUrl.searchParams.set('utterances', 'true');
-    if (deepgramLang) {
-      dgUrl.searchParams.set('language', deepgramLang);
-    }
-
-    const res = await retryAsync(
-      () =>
-        fetchWithTimeout(
-          dgUrl.toString(),
-          {
-            method: 'POST',
-            headers: {
-              Authorization: `Token ${deepgramKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ url: args.audioUrl }),
-          },
-          15000
-        ),
-      { retries: 2, label: 'deepgram_request_transcript' }
-    );
-
-    if (!res.ok) {
-      const errorText = await res.text();
-      return {
-        success: false,
-        error: `Deepgram async request failed (${res.status}): ${errorText}`,
-      };
-    }
-
-    const data = await res.json().catch(() => ({}));
-    return { success: true, requestId: data.request_id || data.id };
+  handler: async (_ctx, _args) => {
+    // Disabled under BYOK: the async Deepgram callback cannot carry the
+    // caller's key (it would have to be stored or put in the callback URL),
+    // and the site no longer funds transcription/translation. Use the
+    // synchronous generateTranscript with your own Deepgram key instead.
+    return {
+      success: false,
+      errorCode: BYOK_REQUIRED_CODE,
+      error:
+        '异步转录已停用：请填写自己的 Deepgram API key 后使用同步转录（个人中心 → 设置 → AI API Key）。',
+    };
   },
 });
 
@@ -1547,22 +1365,9 @@ export const handleDeepgramCallback = action({
       // Store transcript in DB for reliable retrieval.
       await upsertTranscript(ctx, args.episodeId, baseSegments);
 
-      const normalizedTargetLang = normalizeTargetLanguage(args.language);
-      if (normalizedTargetLang) {
-        try {
-          await translateAndStoreTranscriptIfNeeded(ctx, {
-            episodeId: args.episodeId,
-            baseSegments,
-            language: normalizedTargetLang,
-          });
-        } catch (translationError) {
-          console.warn(
-            '[AI] Deepgram callback translation failed:',
-            toErrorMessage(translationError)
-          );
-        }
-      }
-
+      // No translation here: the webhook has no caller key (BYOK) and the
+      // site does not fund it. Translation happens later via getTranscript
+      // with the reader's own key.
       // Best-effort CDN cache (optional)
       await cacheTranscriptToSpaces(args.episodeId, baseSegments);
 
@@ -1579,6 +1384,8 @@ export const getTranscript = action({
     episodeId: v.string(),
     language: v.optional(v.string()),
     skipTranslationGeneration: v.optional(v.boolean()),
+    /** Caller's own chat key (BYOK) if transcript translation must be generated. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args): Promise<{ segments: TranscriptSegment[] | null }> => {
     const record = (await ctx.runQuery(internal.podcastTranscripts.getRecordByEpisode, {
@@ -1642,6 +1449,7 @@ export const getTranscript = action({
         episodeId: args.episodeId,
         baseSegments: record.segments,
         language: normalizedTargetLang,
+        byok: args.byok,
       });
       const translations = translationResult.translations;
       if (translations.length > 0) {
@@ -1671,12 +1479,12 @@ export const getTranscript = action({
 });
 
 export const analyzeText = action({
-  args: { text: v.string() },
+  args: { text: v.string(), byok: v.optional(byokArgValidator) },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'analyze_text');
-    const providers = resolveChatProviderConfigs(process.env);
+    const providers = resolveChatProviderConfigs(args.byok);
     if (providers.length === 0) {
-      console.warn('No AI chat provider configured');
+      console.warn('BYOK_REQUIRED: caller supplied no API key');
       return null;
     }
 
@@ -1719,7 +1527,7 @@ Return a JSON object with a "tokens" key containing an array of:
             ],
             response_format: { type: 'json_object' },
           }),
-        { label: 'analyze_text' }
+        { label: 'analyze_text', byok: args.byok }
       );
       const usage = completion.usage;
       await ctx.runMutation(logUsageMutation, {
@@ -1751,12 +1559,13 @@ export const analyzeSentence = action({
     sentence: v.string(),
     context: v.optional(v.string()),
     language: v.optional(v.string()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'analyze_sentence');
-    const providers = resolveChatProviderConfigs(process.env);
+    const providers = resolveChatProviderConfigs(args.byok);
     if (providers.length === 0) {
-      console.warn('No AI chat provider configured');
+      console.warn('BYOK_REQUIRED: caller supplied no API key');
       return null;
     }
     const responseLanguage = resolveAiOutputLanguage(args.language);
@@ -1795,7 +1604,7 @@ Return a JSON object with:
             ],
             response_format: { type: 'json_object' },
           }),
-        { label: 'analyze_sentence' }
+        { label: 'analyze_sentence', byok: args.byok }
       );
       const usage = completion.usage;
       await ctx.runMutation(logUsageMutation, {
@@ -1833,13 +1642,13 @@ export const grammarTutorChat = action({
         content: v.string(),
       })
     ),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'grammar_tutor_chat');
-    const providers = resolveChatProviderConfigs(process.env);
+    const providers = resolveChatProviderConfigs(args.byok);
     if (providers.length === 0) {
-      console.warn('No AI chat provider configured');
-      return { success: false, error: 'AI chat provider not configured' };
+      return { success: false, errorCode: BYOK_REQUIRED_CODE, error: BYOK_REQUIRED_MESSAGE };
     }
     const responseLanguage = resolveAiOutputLanguage(args.language);
 
@@ -1881,7 +1690,7 @@ Explanation: ${safeExplanation || 'N/A'}`,
               ...normalizedMessages,
             ],
           }),
-        { label: 'grammar_tutor_chat' }
+        { label: 'grammar_tutor_chat', byok: args.byok }
       );
 
       const usage = completion.usage;
@@ -1921,10 +1730,11 @@ export const analyzeQuestion = action({
     passage: v.optional(v.string()),
     contextBox: v.optional(v.string()),
     questionNumber: v.optional(v.number()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'analyze_topik_question');
-    const providers = resolveChatProviderConfigs(process.env);
+    const providers = resolveChatProviderConfigs(args.byok);
     if (providers.length === 0) return null;
     const responseLanguage = resolveAiOutputLanguage(args.language);
     const analysisMode = inferTopikQuestionAnalysisMode(args);
@@ -1980,7 +1790,7 @@ Do not include markdown or extra text.`,
             ],
             response_format: { type: 'json_object' },
           }),
-        { label: 'analyze_topik_question' }
+        { label: 'analyze_topik_question', byok: args.byok }
       );
       const usage = completion.usage;
       await ctx.runMutation(logUsageMutation, {
@@ -2073,6 +1883,7 @@ export const analyzeReadingArticle = action({
     summary: v.optional(v.string()),
     bodyText: v.string(),
     language: v.optional(v.string()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'analyze_reading_article');
@@ -2097,7 +1908,7 @@ export const analyzeReadingArticle = action({
       return cachedResult;
     }
 
-    const providers = resolveChatProviderConfigs(process.env);
+    const providers = resolveChatProviderConfigs(args.byok);
     if (providers.length === 0) {
       return null;
     }
@@ -2166,7 +1977,7 @@ ${lexicalCandidates.join(', ')}
               }),
             { retries: 0, label: `analyze_reading_article_${provider.provider}` }
           ),
-        { label: 'analyze_reading_article' }
+        { label: 'analyze_reading_article', byok: args.byok }
       );
 
       const usage = completion.usage;
@@ -2226,11 +2037,12 @@ export const explainWordFallback = action({
     word: v.string(),
     context: v.optional(v.string()),
     language: v.optional(v.string()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'dictionary_fallback');
     const startedAt = Date.now();
-    const providers = resolveChatProviderConfigs(process.env);
+    const providers = resolveChatProviderConfigs(args.byok);
     if (providers.length === 0) {
       return null;
     }
@@ -2279,7 +2091,7 @@ export const explainWordFallback = action({
               }),
             { retries: 0, label: `explain_word_fallback_${provider.provider}` }
           ),
-        { label: 'explain_word_fallback' }
+        { label: 'explain_word_fallback', byok: args.byok }
       );
 
       const usage = completion.usage;
@@ -2334,6 +2146,7 @@ export const translateReadingParagraphs = action({
     title: v.string(),
     paragraphs: v.array(v.string()),
     language: v.optional(v.string()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const startedAt = Date.now();
@@ -2343,7 +2156,7 @@ export const translateReadingParagraphs = action({
     } catch (error) {
       await logAiFailure(ctx, {
         feature: 'translate_reading_paragraphs',
-        ...getPrimaryChatProviderMetadata(),
+        ...getPrimaryChatProviderMetadata(args.byok),
         startedAt,
         error,
       });
@@ -2374,7 +2187,17 @@ export const translateReadingParagraphs = action({
 
     try {
       const segments = limitedParagraphs.map(text => ({ text }));
-      const translationResult = await translateSegmentTexts(segments, normalizedTargetLang);
+      if (!normalizeByokConfig(args.byok)) {
+        return {
+          translations: limitedParagraphs.map(() => ''),
+          errorCode: BYOK_REQUIRED_CODE,
+        };
+      }
+      const translationResult = await translateSegmentTexts(
+        segments,
+        normalizedTargetLang,
+        args.byok
+      );
       const translations = translationResult.translations;
       const result: ReadingTranslationResult = {
         translations: limitedParagraphs.map((_, index) => translations[index] || ''),
@@ -2405,7 +2228,7 @@ export const translateReadingParagraphs = action({
       await logAiFailure(ctx, {
         userId,
         feature: 'translate_reading_paragraphs',
-        ...getPrimaryChatProviderMetadata(),
+        ...getPrimaryChatProviderMetadata(args.byok),
         startedAt,
         error,
       });
@@ -2509,6 +2332,7 @@ export const generateTopikWritingMaterialFallback = action({
       })
     ),
     language: v.optional(v.string()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args): Promise<TopikWritingMaterialFallbackResult> => {
     const startedAt = Date.now();
@@ -2524,7 +2348,7 @@ export const generateTopikWritingMaterialFallback = action({
     } catch (error) {
       await logAiFailure(ctx, {
         feature: 'topik_writing_material_fallback',
-        ...getPrimaryChatProviderMetadata(),
+        ...getPrimaryChatProviderMetadata(args.byok),
         startedAt,
         error,
       });
@@ -2570,7 +2394,7 @@ Rules:
             ],
             response_format: { type: 'json_object' },
           }),
-        { label: 'topik_writing_material_fallback' }
+        { label: 'topik_writing_material_fallback', byok: args.byok }
       );
 
       const usage = completion.usage;
@@ -2627,7 +2451,7 @@ Rules:
       await logAiFailure(ctx, {
         userId,
         feature: 'topik_writing_material_fallback',
-        ...getPrimaryChatProviderMetadata(),
+        ...getPrimaryChatProviderMetadata(args.byok),
         startedAt,
         error,
       });
@@ -2645,15 +2469,26 @@ export const batchTranslate = action({
   args: {
     texts: v.array(v.string()),
     targetLang: v.string(),
+    byok: v.optional(byokArgValidator),
   },
-  handler: async (ctx, args) => {
+  handler: async (_ctx, args) => {
     const normalizedTargetLang = normalizeTargetLanguage(args.targetLang);
     if (!normalizedTargetLang) {
-      return { translations: [] };
+      return { translations: [] as string[], errorCode: undefined as string | undefined };
+    }
+    if (!normalizeByokConfig(args.byok)) {
+      return { translations: [] as string[], errorCode: BYOK_REQUIRED_CODE as string | undefined };
     }
     const segments = args.texts.map(text => ({ text }));
-    const translationResult = await translateSegmentTexts(segments, normalizedTargetLang);
-    return { translations: translationResult.translations };
+    const translationResult = await translateSegmentTexts(
+      segments,
+      normalizedTargetLang,
+      args.byok
+    );
+    return {
+      translations: translationResult.translations,
+      errorCode: undefined as string | undefined,
+    };
   },
 });
 
@@ -2664,6 +2499,8 @@ export const adminRepairTranscriptTranslation = internalAction({
     chunkSize: v.optional(v.number()),
     startIndex: v.optional(v.number()),
     endIndex: v.optional(v.number()),
+    /** Admin's own chat key (BYOK), passed by whoever runs the repair. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const normalizedTargetLang = normalizeTargetLanguage(args.targetLang);
@@ -2694,7 +2531,7 @@ export const adminRepairTranscriptTranslation = internalAction({
         .slice(index, index + chunkSize)
         .map(segment => ({ text: segment.text }));
 
-      const result = await translateSegmentTexts(chunk, normalizedTargetLang);
+      const result = await translateSegmentTexts(chunk, normalizedTargetLang, args.byok);
       for (let offset = 0; offset < chunk.length; offset += 1) {
         const source = chunk[offset]?.text ?? '';
         let translation = result.translations[offset] ?? '';
@@ -2703,7 +2540,12 @@ export const adminRepairTranscriptTranslation = internalAction({
           !translation.trim() ||
           isSuspiciousUntranslatedLine(source, translation, normalizedTargetLang)
         ) {
-          const directFallback = await translateSingleTextDirect(source, normalizedTargetLang);
+          const directFallback = await translateSingleTextDirect(
+            source,
+            normalizedTargetLang,
+            10_000,
+            args.byok
+          );
           translation = directFallback.translation;
           providerUsed = providerUsed ?? directFallback.provider?.provider ?? null;
         }
@@ -2753,6 +2595,7 @@ export const generateVideoAnalysis = action({
   args: {
     videoUrl: v.string(),
     language: v.optional(v.string()), // Target language for translation (defaults to zh)
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = await guardAiAction(ctx, 'generate_video_analysis');
@@ -2765,11 +2608,12 @@ export const generateVideoAnalysis = action({
 
     // HOWEVER: The "User" didn't explicitly say "fix generateVideoAnalysis", but "Refactor the generateTranscript action".
 
-    // Existing logic is OpenAI-based.
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      return { success: false, error: 'OPENAI_API_KEY not set' };
+    // Whisper + translation run on the caller's own key (BYOK).
+    const byok = normalizeByokConfig(args.byok);
+    if (!byok) {
+      return { success: false, errorCode: BYOK_REQUIRED_CODE, error: BYOK_REQUIRED_MESSAGE };
     }
+    const apiKey = byok.apiKey;
 
     try {
       console.log(`[AI] Fetching video: ${args.videoUrl}`);
@@ -2786,7 +2630,10 @@ export const generateVideoAnalysis = action({
       console.log(`[AI] Transcribing ${file.size} bytes...`);
 
       // 2. Transcribe with Whisper
-      const client = new OpenAI({ apiKey });
+      const client = new OpenAI({
+        apiKey,
+        ...(byok.baseURL ? { baseURL: byok.baseURL } : {}),
+      });
       const transcription = await client.audio.transcriptions.create({
         file,
         model: 'whisper-1',
@@ -2841,7 +2688,7 @@ export const generateVideoAnalysis = action({
               ],
               response_format: { type: 'json_object' },
             }),
-          { label: 'translate_video' }
+          { label: 'translate_video', byok: args.byok }
         );
 
         const usage = completion.usage;
@@ -2882,11 +2729,17 @@ export const generateGrammarQuiz = action({
     summary: v.string(),
     explanation: v.string(),
     examples: v.string(),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (_ctx, args) => {
-    const providers = resolveChatProviderConfigs(process.env);
+    const providers = resolveChatProviderConfigs(args.byok);
     if (providers.length === 0) {
-      return { success: false, error: 'AI chat provider not configured', quizItems: [] };
+      return {
+        success: false,
+        errorCode: BYOK_REQUIRED_CODE,
+        error: BYOK_REQUIRED_MESSAGE,
+        quizItems: [],
+      };
     }
 
     const systemPrompt = `You are a Korean language teaching assistant generating practice quiz items.
@@ -2929,7 +2782,7 @@ Example answer format for Korean sentences:
             response_format: { type: 'json_object' as const },
             temperature: 0.7,
           }),
-        { label: 'generate_grammar_quiz' }
+        { label: 'generate_grammar_quiz', byok: args.byok }
       );
 
       const content = completion.choices[0]?.message?.content;
@@ -2970,10 +2823,12 @@ export const classifyGrammars = action({
         summary: v.string(),
       })
     ),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (_ctx, args) => {
-    const providers = resolveChatProviderConfigs(process.env);
-    if (providers.length === 0) return { success: false, error: 'AI chat provider not configured' };
+    const providers = resolveChatProviderConfigs(args.byok);
+    if (providers.length === 0)
+      return { success: false, errorCode: BYOK_REQUIRED_CODE, error: BYOK_REQUIRED_MESSAGE };
 
     const categories = [
       '1: 猜测与推断 (Speculation)',
@@ -3012,7 +2867,7 @@ ${args.grammars.map(g => `ID: ${g.id} | Title: ${g.title} | Summary: ${g.summary
             messages: [{ role: 'user', content: prompt }],
             response_format: { type: 'json_object' as const },
           }),
-        { label: 'classify_grammars' }
+        { label: 'classify_grammars', byok: args.byok }
       );
 
       const content = completion.choices[0]?.message?.content;
@@ -3179,13 +3034,24 @@ export const adminClassifyTopikBySemantics = action({
         explanation: v.optional(v.string()),
       })
     ),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (_ctx, args) => {
     await requireAdminAction(_ctx);
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) return { success: false, error: 'OPENAI_API_KEY not set', results: [] };
+    const byok = normalizeByokConfig(args.byok);
+    if (!byok) {
+      return {
+        success: false,
+        errorCode: BYOK_REQUIRED_CODE,
+        error: BYOK_REQUIRED_MESSAGE,
+        results: [],
+      };
+    }
 
-    const client = new OpenAI({ apiKey });
+    const client = new OpenAI({
+      apiKey: byok.apiKey,
+      ...(byok.baseURL ? { baseURL: byok.baseURL } : {}),
+    });
     const categoryTexts = TOPIK_CATEGORY_DEFINITIONS.map(
       category =>
         `Category ${category.id}: ${category.zh} / ${category.en}. ${category.description}. Signals: ${category.positiveSignals.join(', ')}`
@@ -3270,7 +3136,7 @@ ${args.items
             response_format: { type: 'json_object' as const },
             temperature: 0.1,
           }),
-        { label: 'admin_classify_topik_semantics' }
+        { label: 'admin_classify_topik_semantics', byok: args.byok }
       );
       const content = completion.choices[0]?.message?.content || '';
       const parsed = JSON.parse(content) as {
@@ -3485,10 +3351,11 @@ export const translateGrammarSections = action({
   args: {
     enContent: v.string(),
     targetLangs: v.array(v.string()),
+    byok: v.optional(byokArgValidator),
   },
-  handler: async (ctx, args) => {
-    const providers = resolveChatProviderConfigs(process.env);
-    if (providers.length === 0) throw new Error('AI chat provider is not configured');
+  handler: async (_ctx, args) => {
+    const providers = resolveChatProviderConfigs(args.byok);
+    if (providers.length === 0) throw byokRequiredError();
 
     const prompt = `You are a professional translator for a Korean learning platform. 
 Translate the following English content into these languages: ${args.targetLangs.join(', ')}.
@@ -3517,7 +3384,7 @@ Return a raw JSON object only:
           ],
           response_format: { type: 'json_object' },
         }),
-      { label: 'translate_grammar_sections' }
+      { label: 'translate_grammar_sections', byok: args.byok }
     );
 
     const content = response.choices[0].message.content;

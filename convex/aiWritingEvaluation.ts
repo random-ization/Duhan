@@ -12,7 +12,13 @@
  *                      (used by the frontend report component).
  */
 
-import { action, internalMutation, internalQuery, query } from './_generated/server';
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  query,
+  type ActionCtx,
+} from './_generated/server';
 import { internal } from './_generated/api';
 import { aiLogger } from './logger';
 import { v } from 'convex/values';
@@ -20,7 +26,38 @@ import { getAuthUserId } from './utils';
 import type { Id } from './_generated/dataModel';
 import { parseJsonObjectFromModelContent, retryAsync } from './aiReliability';
 import { runChatCompletionWithFallback } from './ai/chatClient';
-import { buildFastChatCompletionOptions, resolveChatProviderConfigs } from './aiProviders';
+import {
+  BYOK_REQUIRED_CODE,
+  BYOK_REQUIRED_MESSAGE,
+  buildFastChatCompletionOptions,
+  byokArgValidator,
+  normalizeByokConfig,
+  type ByokConfig,
+} from './aiProviders';
+import { getAuthUserId as getActionAuthUserId } from '@convex-dev/auth/server';
+import { makeFunctionReference } from 'convex/server';
+import type { FunctionReference } from 'convex/server';
+
+const claimEvaluationMutation = makeFunctionReference<
+  'mutation',
+  { sessionId: Id<'topik_writing_sessions'> },
+  boolean
+>('aiWritingEvaluation:claimEvaluation') as unknown as FunctionReference<
+  'mutation',
+  'internal',
+  { sessionId: Id<'topik_writing_sessions'> },
+  boolean
+>;
+const releaseEvaluationMutation = makeFunctionReference<
+  'mutation',
+  { sessionId: Id<'topik_writing_sessions'> },
+  null
+>('aiWritingEvaluation:releaseEvaluation') as unknown as FunctionReference<
+  'mutation',
+  'internal',
+  { sessionId: Id<'topik_writing_sessions'> },
+  null
+>;
 
 // ─── Shared dimension schema ──────────────────────────────────────────────────
 
@@ -157,10 +194,22 @@ export const evaluateSubmission = action({
   args: {
     sessionId: v.id('topik_writing_sessions'),
     language: v.optional(v.string()),
+    /** Caller's own API key (BYOK). Evaluation is billed to it and the key
+     *  is used only for this request — never stored, never scheduled. */
+    byok: v.optional(byokArgValidator),
   },
-  handler: async (ctx, { sessionId, language }) => {
-    // 1. Fetch session — userId comes from the stored session document;
-    //    no need to re-authenticate inside an action (action ctx has no db).
+  handler: async (ctx, { sessionId, language, byok }) => {
+    if (!normalizeByokConfig(byok)) {
+      return {
+        success: false,
+        errorCode: BYOK_REQUIRED_CODE,
+        error: BYOK_REQUIRED_MESSAGE,
+        questionsEvaluated: 0,
+      };
+    }
+    const callerId = (await getActionAuthUserId(ctx).catch(() => null)) as Id<'users'> | null;
+    if (!callerId) throw new Error('UNAUTHORIZED');
+    // 1. Fetch session and verify it belongs to the caller.
     const session = (await ctx.runQuery(internal.aiWritingEvaluation.getSessionInternal, {
       sessionId,
     })) as {
@@ -174,69 +223,120 @@ export const evaluateSubmission = action({
     } | null;
 
     if (!session) throw new Error('Session not found');
-    const userId = session.userId; // trusted: stored at session creation time
-    if (session.status !== 'EVALUATING') {
-      throw new Error(`Session is not in EVALUATING state: ${session.status}`);
+    if (session.userId !== callerId) throw new Error('FORBIDDEN');
+    const userId = session.userId;
+    if (session.status === 'EVALUATED') {
+      return { success: true, questionsEvaluated: 0 };
     }
-
-    // 2. Fetch writing questions for this exam
-    const questions = (await ctx.runQuery(
-      internal.aiWritingEvaluation.getWritingQuestionsInternal,
-      { examId: session.examId }
-    )) as Array<{
-      _id: string;
-      number: number;
-      questionType: string;
-      instruction?: string;
-      contextBox?: string;
-      image?: string;
-      score: number;
-    }>;
-
-    const answers: Record<string, string> = (session.answers as Record<string, string>) ?? {};
-    const hasConfiguredProvider = resolveChatProviderConfigs(process.env).length > 0;
-    const responseLanguage = normalizeAiResponseLanguage(language);
-
-    // 3. Evaluate each question independently.
-    // Run model calls in parallel to cut end-to-end latency for the report.
-    const questionsSorted = [...questions].sort((a, b) => a.number - b.number);
-    const evaluated = await Promise.all(
-      questionsSorted.map(async q => {
-        const answerText = answers[String(q.number)] ?? '';
-
-        if (!hasConfiguredProvider) {
-          // ── MOCK fallback when no AI provider is configured ──
-          return { question: q, result: mockEvaluation(q, answerText, responseLanguage) };
-        }
-
-        try {
-          const result = await callAiProvider(q, answerText, responseLanguage);
-          return { question: q, result };
-        } catch (error) {
-          aiLogger.warn(`AI evaluation failed for Q${q.number}, fallback to mock`, {
-            error: error instanceof Error ? error.message : String(error),
-          });
-          return { question: q, result: mockEvaluation(q, answerText, responseLanguage) };
-        }
-      })
-    );
-
-    // Persist in sorted order so finalization remains deterministic.
-    for (let i = 0; i < evaluated.length; i += 1) {
-      const { question, result } = evaluated[i];
-      await ctx.runMutation(internal.aiWritingEvaluation.saveEvaluation, {
+    // Claim the session so concurrent triggers (report auto-start, retry,
+    // second tab) cannot double-bill the caller's key.
+    const claimed = await ctx.runMutation(claimEvaluationMutation, { sessionId });
+    if (!claimed) {
+      return {
+        success: false,
+        errorCode: 'EVALUATION_ALREADY_RUNNING',
+        error: 'Evaluation is already running.',
+        questionsEvaluated: 0,
+      };
+    }
+    try {
+      return await evaluateClaimedSession(ctx, {
         sessionId,
         userId,
-        questionNumber: question.number,
-        score: result.score,
-        dimensions: result.dimensions,
-        feedbackText: result.feedbackText,
-        correctedText: result.correctedText,
-        isLastQuestion: i === evaluated.length - 1,
+        examId: session.examId,
+        answers: (session.answers as Record<string, string>) ?? {},
+        language,
+        byok,
       });
+    } catch (error) {
+      await ctx.runMutation(releaseEvaluationMutation, { sessionId }).catch(() => undefined);
+      throw error;
     }
+  },
+});
 
-    return { success: true, questionsEvaluated: questionsSorted.length };
+async function evaluateClaimedSession(
+  ctx: ActionCtx,
+  args: {
+    sessionId: Id<'topik_writing_sessions'>;
+    userId: Id<'users'>;
+    examId: Id<'topik_exams'>;
+    answers: Record<string, string>;
+    language?: string;
+    byok?: ByokConfig;
+  }
+) {
+  const { sessionId, userId, language, byok } = args;
+
+  // 2. Fetch writing questions for this exam
+  const questions = (await ctx.runQuery(internal.aiWritingEvaluation.getWritingQuestionsInternal, {
+    examId: args.examId,
+  })) as Array<{
+    _id: string;
+    number: number;
+    questionType: string;
+    instruction?: string;
+    contextBox?: string;
+    image?: string;
+    score: number;
+  }>;
+
+  const answers: Record<string, string> = args.answers;
+  const responseLanguage = normalizeAiResponseLanguage(language);
+
+  // 3. Evaluate each question independently.
+  // Run model calls in parallel to cut end-to-end latency for the report.
+  const questionsSorted = [...questions].sort((a, b) => a.number - b.number);
+  const evaluated = await Promise.all(
+    questionsSorted.map(async q => {
+      const answerText = answers[String(q.number)] ?? '';
+
+      // No mock scoring: if the caller's key/model fails, surface the
+      // error and leave the session EVALUATING so it can be retried,
+      // instead of persisting fabricated scores.
+      const result = await callAiProvider(q, answerText, responseLanguage, byok);
+      return { question: q, result };
+    })
+  );
+
+  // Persist in sorted order so finalization remains deterministic.
+  for (let i = 0; i < evaluated.length; i += 1) {
+    const { question, result } = evaluated[i];
+    await ctx.runMutation(internal.aiWritingEvaluation.saveEvaluation, {
+      sessionId,
+      userId,
+      questionNumber: question.number,
+      score: result.score,
+      dimensions: result.dimensions,
+      feedbackText: result.feedbackText,
+      correctedText: result.correctedText,
+      isLastQuestion: i === evaluated.length - 1,
+    });
+  }
+
+  return { success: true, questionsEvaluated: questionsSorted.length };
+}
+
+// ─── claim/release (double-billing guard) ───────────────────────────────────
+
+export const claimEvaluation = internalMutation({
+  args: { sessionId: v.id('topik_writing_sessions') },
+  handler: async (ctx, { sessionId }) => {
+    const session = await ctx.db.get(sessionId);
+    if (!session || session.status !== 'EVALUATING') return false;
+    await ctx.db.patch(sessionId, { status: 'EVALUATING_RUNNING' });
+    return true;
+  },
+});
+
+export const releaseEvaluation = internalMutation({
+  args: { sessionId: v.id('topik_writing_sessions') },
+  handler: async (ctx, { sessionId }) => {
+    const session = await ctx.db.get(sessionId);
+    if (session?.status === 'EVALUATING_RUNNING') {
+      await ctx.db.patch(sessionId, { status: 'EVALUATING' });
+    }
+    return null;
   },
 });
 
@@ -384,7 +484,8 @@ async function callAiProvider(
     score: number;
   },
   answerText: string,
-  language: SupportedAiResponseLanguage
+  language: SupportedAiResponseLanguage,
+  byok?: ByokConfig
 ): Promise<AiEvalResult> {
   const rubric = getRubricConfig(question);
   const systemPrompt = buildSystemPrompt(question, rubric, language);
@@ -427,6 +528,7 @@ async function callAiProvider(
       label: `writing_eval_q${question.number}`,
       timeoutMs: hasImage ? 20000 : 15000,
       requirements: { vision: hasImage },
+      byok,
     }
   );
   aiLogger.info(`Writing evaluation completed for Q${question.number}`, {
@@ -547,67 +649,4 @@ function buildUserPrompt(
     parts.push('Image prompt: see attached image and include it in scoring.');
   parts.push(`\nLearner answer:\n${answerText || '(No answer)'}`);
   return parts.join('\n\n');
-}
-
-// ─── Mock evaluation (no provider configured) ────────────────────────────────
-
-function getStyleFactorForFillBlank(questionNumber: number, answerText: string): number {
-  const text = answerText.replace(/\s+/g, ' ');
-  const formalEnding = /(습니다|ㅂ니다|입니다|합니다)/;
-  const writtenStyleEnding = /(는다|ㄴ다|다)([.!?]|$)/;
-
-  if (questionNumber === 51) {
-    return formalEnding.test(text) ? 1 : 0.75;
-  }
-  if (questionNumber === 52) {
-    let factor = writtenStyleEnding.test(text) ? 1 : 0.78;
-    if (formalEnding.test(text)) factor *= 0.9;
-    return factor;
-  }
-  return 1;
-}
-
-function mockEvaluation(
-  question: { number: number; questionType: string; score: number },
-  answerText: string,
-  language: SupportedAiResponseLanguage
-): AiEvalResult {
-  const rubric = getRubricConfig(question);
-  const len = answerText.replace(/\s/g, '').length;
-  const lenBase = question.number <= 52 ? 24 : question.number === 53 ? 120 : 220;
-  const basePct = Math.min(1, len / lenBase);
-  const styleFactor = getStyleFactorForFillBlank(question.number, answerText);
-
-  const taskPoints = clampInt(rubric.taskMax * basePct, rubric.taskMax);
-  const structurePoints = clampInt(rubric.structureMax * basePct, rubric.structureMax);
-  const languagePoints = clampInt(rubric.languageMax * basePct * styleFactor, rubric.languageMax);
-  const score = clampInt(taskPoints + structurePoints + languagePoints, rubric.totalMax);
-
-  return {
-    score,
-    dimensions: {
-      taskAccomplishment: toPercent(taskPoints, rubric.taskMax),
-      developmentStructure: toPercent(structurePoints, rubric.structureMax),
-      languageUse: toPercent(languagePoints, rubric.languageMax),
-      wongojiRules:
-        question.questionType !== 'FILL_BLANK' ? clampInt(80 * basePct, 100) : undefined,
-    },
-    feedbackText:
-      language === 'en'
-        ? `(Mock scoring: no AI provider is configured.) Approx. ${len} chars. Scored with Q${question.number} rubric.`
-        : language === 'vi'
-          ? `(Chấm điểm mô phỏng: chưa cấu hình nhà cung cấp AI.) Bài làm khoảng ${len} ký tự. Đã chấm theo thang điểm Câu ${question.number}.`
-          : language === 'mn'
-            ? `(Загвар үнэлгээ: AI үйлчилгээний тохиргоо алга.) Ойролцоогоор ${len} тэмдэгт. ${question.number}-р даалгаврын рубрикаар үнэллээ.`
-            : `（当前为模拟评分，未配置 AI 服务商。）答案约 ${len} 字。评分已按第${question.number}题分项标准执行。`,
-    correctedText:
-      answerText ||
-      (language === 'en'
-        ? '(No answer)'
-        : language === 'vi'
-          ? '(Chưa trả lời)'
-          : language === 'mn'
-            ? '(Хариу оруулаагүй)'
-            : '（未作答）'),
-  };
 }

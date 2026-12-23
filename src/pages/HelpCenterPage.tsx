@@ -12,7 +12,7 @@ import {
   type HelpSectionId,
 } from '../help/helpContent';
 
-const SITE_URL = 'https://koreanstudy.me';
+const SITE_URL = 'https://duhan.vercel.app';
 
 function normalizeSearch(value: string): string {
   return value.trim().toLowerCase();

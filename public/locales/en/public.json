@@ -35,7 +35,7 @@
         "failed": "Failed"
       },
       "title": "EPUB Library Review",
-      "subtitle": "Moderate community EPUB uploads and publish them into the reading library.",
+      "subtitle": "Moderate user EPUB uploads and publish them into the reading library.",
       "filterTitle": "Status Filter",
       "empty": "No books found for this status.",
       "unknownOwner": "Unknown",
@@ -433,7 +433,7 @@
     "notStarted": "Not Started",
     "continueReading": "Continue Reading",
     "unknownSource": "Unknown Source",
-    "levelNum": "{{levelDisplay}}级",
+    "levelNum": "Level {{count}}",
     "tenThousand": "Ten Thousand",
     "hanok": "Hanok",
     "village": "Village",
@@ -513,7 +513,7 @@
   "landing": {
     "seo": {
       "title": "DuHan - Learn Korean Online | Interactive Korean Study Platform",
-      "description": "Master Korean with DuHan's interactive Korean study platform. Study vocabulary, grammar, TOPIK preparation, podcasts, and videos with AI support.",
+      "description": "Master Korean with DuHan's interactive platform. Study vocabulary, grammar, TOPIK preparation, podcasts, and picture-book reading.",
       "keywords": "Korean learning, Korean study, study Korean, learn Korean, Korean language, TOPIK, Korean vocabulary, Korean grammar, Korean courses",
       "featuredGuidesListName": "Featured Korean Learning Guides"
     },
@@ -644,10 +644,10 @@
       "card2Point2Title": "Tap to look up",
       "card2Point2Desc": "Built-in dictionary lookup",
       "card2Cta": "Play this episode",
-      "card3Title": "Video & AI Deep Analysis",
-      "card3Desc": "Learn Korean like scrolling TikTok. Don’t understand the grammar? The AI breaks it down instantly.",
+      "card3Title": "Picture Books & AI Analysis",
+      "card3Desc": "Read picture-book stories sentence by sentence. Stuck on grammar? The AI breaks it down instantly.",
       "card3Tip": "Hover the purple word to see AI analysis",
-      "card3Cta": "Watch AI demo video",
+      "card3Cta": "Start picture-book reading",
       "demo": {
         "pdf": {
           "block1Title": "Modes",
@@ -695,7 +695,7 @@
         "price": "$0",
         "feature1": "15 words / day",
         "feature2": "Basic reading materials",
-        "feature3": "Community support",
+        "feature3": "Progress sync",
         "cta": "Create account"
       },
       "pro": {
@@ -705,7 +705,7 @@
         "period": "/ month (annual discount)",
         "feature1": "Unlimited vocab reviews",
         "feature2": "Full TOPIK mock exams",
-        "feature3": "AI grammar coach (unlimited)",
+        "feature3": "AI grammar coach (bring your own API key)",
         "feature4": "PDF export",
         "cta": "Start 7-day free trial"
       },
@@ -721,12 +721,12 @@
           "feature1": "First 2 units of every course are open",
           "feature2": "Core vocab drills with 20 new saves per day",
           "feature3": "Public sample TOPIK and writing papers",
-          "feature4": "2 full media plays per day and a small daily AI credit"
+          "feature4": "2 full media plays per day; AI features use your own API key"
         },
         "pro": {
           "feature1": "All textbooks, all units, and the full learning path",
           "feature2": "Full TOPIK and writing archive with long-term reports",
-          "feature3": "Unlimited media playback, speed control, and higher AI credits",
+          "feature3": "Unlimited media playback and speed control; AI uses your own API key (no AI credits included)",
           "feature4": "PDF export, analytics, and the full study toolkit"
         },
         "lifetime": {
@@ -754,8 +754,8 @@
           },
           "mediaAi": {
             "label": "Media / AI",
-            "free": "2 plays/day + limited AI credits",
-            "pro": "Unlimited playback + speed + 100 AI credits"
+            "free": "2 plays/day + AI with your own API key",
+            "pro": "Unlimited playback + speed + AI with your own API key"
           }
         },
         "headers": {
@@ -801,7 +801,7 @@
         "features": "Features",
         "loop": "Daily Path",
         "modules": "Modules",
-        "community": "Community",
+        "community": "Picture Books",
         "pricing": "Pricing",
         "faq": "FAQ",
         "login": "Log In",
@@ -829,7 +829,7 @@
           "greet": "Hello, Hae-eun",
           "sub": "Daily path ready · 4 steps, ~22 mins"
         },
-        "eyebrow": "v3.0 Released · New learning path & community",
+        "eyebrow": "v3.0 Released · New learning path & picture books",
         "titleKo": "DuHan",
         "titlePre": "Make Korean ",
         "titleUnderlined": "part of your routine",
@@ -850,13 +850,13 @@
           "t": "TOPIK II",
           "v": "Level 5 · 87%"
         },
-        "sub": "A thoughtfully curated daily learning path connecting vocabulary, grammar, TOPIK, videos, podcasts, reading, and community translation. Powered by the FSRS memory model and paced to the way you learn."
+        "sub": "A curated daily learning path connecting vocabulary, grammar, TOPIK, picture books, podcasts, and reading — powered by the FSRS memory model."
       },
       "logos": {
         "v1": "Immersive Reading in Real Context",
-        "v2": "Listen to Real Audio from Movies & Podcasts",
+        "v2": "Podcast Listening Practice",
         "v3": "Smart Review with FSRS Algorithm",
-        "v4": "Community Translations & Mutual Help",
+        "v4": "Graded Picture-Book Reading",
         "v5": "Sync Progress Across All Platforms"
       },
       "features": {
@@ -881,14 +881,14 @@
           "pill": "/ Avg TOPIK II improvement: 1.4 levels"
         },
         "t6": {
-          "title": "Native Community · Translation",
-          "desc": "Unsure about a translation? Post a bounty and get help from native speakers.",
-          "pill": "/ 1.2k+ active help groups"
+          "title": "Picture Books · Sentence Reading",
+          "desc": "Open a picture book, read sentence by sentence, tap words for meanings and save them as cards.",
+          "pill": "/ Graded picture-book library"
         },
         "t5": {
-          "title": "Movies · Podcasts · Reading Immersive",
+          "title": "Picture Books · Podcasts · Reading",
           "pill": "/ 4,800+ learning materials · Weekly updates",
-          "desc": "K-drama clips, Spotify podcasts, and short news articles—with one-tap transcripts, bilingual subtitles, and instant word-to-card lookup. Turn screen time into study time."
+          "desc": "Picture-book stories, podcasts, and short news articles — sentence highlighting, bilingual text, and tap-to-save words."
         },
         "title": "The All-in-One Korean Learning Toolkit",
         "sub": "From Hangul to TOPIK Level 6, every stage of learning Korean is covered in one place."
@@ -909,7 +909,7 @@
         "s3": {
           "label": "STEP 3 · Commute",
           "title": "Listening Immersion",
-          "desc": "Real podcast or K-Drama clips · Bilingual subtitles · Save words instantly.",
+          "desc": "Real podcasts and picture-book stories · Bilingual text · Save words instantly.",
           "preview": "Podcast 6 mins"
         },
         "s4": {
@@ -946,9 +946,9 @@
         },
         "m3": {
           "title": "Media · Speed Listening",
-          "desc": "Goodbye boring listening drills. Huge library of real podcasts and videos, supporting 0.5x–1.5x speed, synced scripts, and one-tap word saving.",
-          "tag1": "4,800+ Clips",
-          "tag2": "Bilingual Subs",
+          "desc": "Goodbye boring listening drills. A large library of real podcasts with 0.5x–1.5x speed, synced transcripts, and one-tap word saving.",
+          "tag1": "Podcast Library",
+          "tag2": "Synced Transcripts",
           "tag3": "Tap to Save",
           "tag4": "Graded Difficulty",
           "link": "Explore Immersion Module →",
@@ -969,23 +969,23 @@
       },
       "community": {
         "s1": {
-          "l": "Study Mates",
-          "s": "Grow Together"
+          "l": "Graded Books",
+          "s": "Step by Step"
         },
         "s2": {
-          "l": "Public Vocab Books",
-          "s": "Resource Sharing"
+          "l": "Sentence Reading",
+          "s": "Synced Highlight"
         },
         "s3": {
-          "l": "Study Tips",
-          "s": "Experience Sharing"
+          "l": "Tap to Save",
+          "s": "Vocab Review"
         },
         "s4": {
           "l": "Daily Streak",
           "s": "Keep Going"
         },
-        "title": "Don't study alone, go further together.",
-        "sub": "Share vocab cards, exchange prep tips, and witness each other's growth · K-Soft community makes Korean learning less lonely."
+        "title": "Picture-book reading you can stick with",
+        "sub": "Graded picture books, sentence-by-sentence reading, tap-to-save words — make Korean reading a daily habit."
       },
       "pricing": {
         "perMonth": "/ mo",
@@ -1002,16 +1002,16 @@
         "pro": {
           "f1": "<b>Unlimited</b> new words + FSRS review",
           "f2": "All courses + <b>All TOPIK 1-6</b> papers",
-          "f3": "Full media library + <b>Smart scripts</b>",
+          "f3": "Full podcast & picture-book library",
           "f4": "<b>AI writing evaluation</b> + speed listening",
-          "f5": "Unlimited community resources",
+          "f5": "Unlimited graded reading",
           "f6": "Real-time progress sync",
           "title": "Plus Plan",
           "desc": "Unlock all AI features and advanced content.",
           "cta": "Unlock Plus Now"
         },
         "title": "Pick a Plan, Start Learning",
-        "sub": "Join the global community and unlock the full AI Korean experience.",
+        "sub": "Unlock the full AI Korean learning experience.",
         "free": {
           "title": "Free Tier",
           "desc": "Start your journey for free.",
@@ -1019,7 +1019,7 @@
           "f1": "<b>5 new words</b> per day",
           "f2": "<b>30 review cards</b> daily limit",
           "f3": "<b>Basic courses</b> (L1–L2) access",
-          "f4": "Media <b>preview mode</b>",
+          "f4": "Podcast & picture-book preview",
           "f5": "Selected TOPIK papers",
           "f6": "Limited AI feedback",
           "cta": "Get Started for Free"
@@ -1039,11 +1039,11 @@
           "quote": "I used to use Anki but got stressed. DuHan packaged it into 'just these 4 steps,' and I've stuck with it for a year. Passed TOPIK II Level 5!"
         },
         "t2": {
-          "tag1": "Learn with K-Drama",
+          "tag1": "Learn with picture books",
           "tag2": "3 months",
           "name": "Xiao Ke",
           "meta": "University Student",
-          "quote": "No more relying on fansubs. I tap a word, it goes to my cards, I review it the next day — making drama watching the best way to learn."
+          "quote": "Reading picture books no longer means relying on translation. Tap a word, it becomes a card, review it tomorrow."
         },
         "t3": {
           "tag1": "Native TA",
@@ -1080,9 +1080,9 @@
           "head": "Product",
           "l1": "Features",
           "l3": "TOPIK Prep",
-          "l4": "Media & Listening",
+          "l4": "Podcast Listening",
           "l5": "Graded Reading",
-          "l6": "Community"
+          "l6": "Picture Books"
         },
         "col2": {
           "head": "Learn",
@@ -1179,7 +1179,7 @@
           "f1": "Up to 20 new words / day",
           "f2": "Flashcards / Spelling / Multiple choice",
           "f3": "Test Mode: 1 time / day",
-          "f4": "Videos/Podcasts: 2 items / day",
+          "f4": "Podcasts/Picture books: 2 items / day",
           "f5": "Only selected TOPIK past papers"
         }
       },
@@ -1194,7 +1194,7 @@
           "f2": "Unlimited FSRS vocab training",
           "f3": "Full TOPIK past paper library",
           "f4": "Full media library access",
-          "f5": "AI grammar coach (unlimited)"
+          "f5": "AI grammar coach (bring your own API key)"
         }
       },
       "lifetime": {
@@ -1241,11 +1241,12 @@
         "speed": "Listening playback speed"
       },
       "tools": {
-        "media": "Video/Podcast library",
+        "media": "Podcast/Picture-book library",
         "mediaFree": "2 items / day",
         "mediaPro": "Full access",
         "ai": "AI grammar coach",
-        "aiFree": "3 times / day",
+        "aiFree": "Bring your own API key",
+        "aiPro": "Bring your own API key (no AI credits included)",
         "pdf": "PDF export (dictation/vocab)",
         "pdfPro": "All formats"
       }
@@ -1262,7 +1263,7 @@
       },
       "q3": {
         "q": "Does Lifetime include future features?",
-        "a": "Yes. Lifetime includes all future Pro updates, including new courses and AI upgrades."
+        "a": "Yes. Lifetime includes all future Pro updates, including new courses. AI features always run on your own API key and are not included as credits."
       }
     },
     "footer": {
@@ -1883,7 +1884,7 @@
       "hanjaVocab": "Hanja vocab",
       "loginHint": "Sign in to sync your progress across devices.",
       "topik": {
-        "meta": "{{round}} · {{year}}"
+        "meta": "Past papers & mock exams"
       },
       "typing": {
         "testsCount": "{{count}} drills"
@@ -2824,7 +2825,7 @@
       "reviewStatus": "Review status",
       "vocabDueToday": "Vocab due today",
       "minutesAgo": "{{diffMin}}m",
-      "hoursAgo": "${Math.floor(diffMin / 60)}h",
+      "hoursAgo": "{{count}}h ago",
       "modules": {
         "review": "复习",
         "grammar": "语法",
@@ -2852,8 +2853,8 @@
       "reviewCta": "Review",
       "noUpcomingReviews": "No reviews",
       "justNow": "刚刚",
-      "dayJoined": "{{diffDay}}天前",
-      "approxTime": "学习了 {{minutes}} 分钟",
+      "dayJoined": "Joined {{count}} days ago",
+      "approxTime": "~{{count}} min",
       "friendActivity": "学习伙伴",
       "noFriendActivity": "暂无在线伙伴",
       "vocabBook": "Hours",
@@ -2872,7 +2873,7 @@
       "primaryAction": {
         "reviewEyebrow": "复习 · REVIEW",
         "reviewTitle": "{{count}} cards due",
-        "reviewSubtitle": "Est. {{minutes}} min · FSRS Review",
+        "reviewSubtitle": "About {{minutes}} min · FSRS smart review",
         "startReview": "开始复习 →",
         "challengeEyebrow": "今日挑战 · CHALLENGE",
         "continueChallenge": "继续挑战 →",
@@ -4131,7 +4132,11 @@
       "summaryDescription": "Verification state and linked login methods are surfaced before the detailed controls."
     },
     "level": "Level",
-    "dayStreak": "day streak"
+    "dayStreak": "day streak",
+    "notifications": "Notifications",
+    "language": "Language",
+    "subscription": "Subscription",
+    "signOut": "Sign Out"
   },
   "typingLobby": {
     "title": "Duhan Typing",
@@ -4408,7 +4413,7 @@
       "shareDisabled": "Share link disabled",
       "shareDisableFailed": "Unable to disable sharing right now.",
       "title": "Classic Reading",
-      "subtitle": "One rotating Wikipedia spotlight, plus community EPUB uploads with personal drafts and review flow.",
+      "subtitle": "One rotating Wikipedia spotlight, plus your EPUB uploads with personal drafts and review flow.",
       "myUploads": "My Uploads",
       "uploadCta": "Upload EPUB",
       "myUploadsSubtitle": "Drafts, processing jobs, rejected submissions, and published EPUBs.",
@@ -4623,7 +4628,7 @@
       "description": "Strengthen your long-term memory with spaced repetition suited for you.",
       "estimatedTime": "Estimated time: ~{{min}} mins",
       "start": "Start Review",
-      "recommendedToday": "Recommended today: {{recommendedCount}} words"
+      "recommendedToday": "Recommended today: {{count}} words"
     },
     "dashboard": {
       "title": "Daily Review",
@@ -4719,7 +4724,7 @@
     }
   },
   "mediaHub": {
-    "subtitle": "Videos, podcasts and reading"
+    "subtitle": "Podcasts, picture books and reading"
   },
   "time": {
     "now": "Now"
@@ -4799,7 +4804,8 @@
         "profile": "Profile settings"
       },
       "active": "Active",
-      "aiCredits": "AI credits",
+      "aiCredits": "AI API key (your own)",
+      "aiByok": "Your own key",
       "badge": "Subscription management",
       "billingHelp": {
         "body": "Need help with billing, invoices, or payment methods? We can help from support.",
@@ -4812,8 +4818,8 @@
       "enabled": "Enabled",
       "entitlements": {
         "ai": {
-          "body": "Use AI writing review, sentence explanations, and smart study helpers without limits.",
-          "title": "AI study tools"
+          "body": "AI writing review, sentence explanations, and study helpers run on your own API key; your subscription includes no AI credits.",
+          "title": "AI features (your own API key)"
         },
         "course": {
           "body": "Unlock all premium courses, drills, and exam content tied to your plan.",
@@ -4824,7 +4830,7 @@
           "title": "Export tools"
         },
         "media": {
-          "body": "Get full podcasts, video playback controls, and advanced reading media access.",
+          "body": "Get full podcasts, picture-book reading, and advanced reading media access.",
           "title": "Media access"
         }
       },
@@ -4880,7 +4886,7 @@
       "charsUnit": "chars",
       "remainingChars": "{{count}} left",
       "answerArea": "Answer Area",
-      "questionX": "Question {{evaluation.questionNumber}}",
+      "questionX": "Question {{num}}",
       "fillBlank": "Fill in the blank",
       "graphEssay": "Graph essay",
       "opinionEssay": "Opinion essay",
@@ -4897,7 +4903,7 @@
       "saved": "✓ Saved",
       "saveError": "Save Failed",
       "saveIdle": "Auto-save",
-      "mobileHeaderSubtitle": "Question {{activeQuestion}} · {{answeredCount}}/{{questions.length}} answered",
+      "mobileHeaderSubtitle": "Question {{active}} · {{answered}} / {{total}} answered",
       "time": "Time",
       "progress": "Progress",
       "submitButton": "Submit",
@@ -4931,8 +4937,8 @@
       "pending": "Pending",
       "quickChecks": "Quick checks",
       "submittedTitle": "Successfully Submitted!",
-      "submittedDesc": "Answered {{answeredCount}} / {{questions.length}} questions. Waiting for AI evaluation...",
-      "desktopQuestionMeta": "Question {{currentQuestion.number}} · {{currentQuestionTypeLabel}} · {{currentQuestion.score}} pts",
+      "submittedDesc": "Answered {{ans}} / {{total}} questions. Waiting for AI evaluation...",
+      "desktopQuestionMeta": "Question {{num}} · {{type}} · {{score}} pts",
       "collapseImage": "Collapse image",
       "expandImage": "Expand image",
       "examStatus": "Exam status",
@@ -5008,9 +5014,9 @@
     "editQuestion": "Edit question",
     "deleteQuestion": "Delete question",
     "report": "Report",
-    "openAuthorProfile": "View {{question.author.name}}'s profile",
+    "openAuthorProfile": "View {{name}}'s profile",
     "answersZero": "No answers yet",
-    "answers": "{{question.answers.length}} answers",
+    "answers": "{{count}} answers",
     "editQuestionDescription": "Update the title, topic, and details for this question.",
     "saveEdit": "Save changes",
     "deleteQuestionConfirm": "This will remove the full thread from the Q&A board.",

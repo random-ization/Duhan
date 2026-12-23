@@ -26,21 +26,30 @@ describe('resolveCheckoutBaseUrl', () => {
   it('prefers the current app origin when it is allowed', () => {
     expect(
       resolveCheckoutBaseUrl({
-        appOrigin: 'https://koreanstudy.me',
-        fallbackAppUrl: 'https://www.koreanstudy.me',
-        siteUrl: 'https://www.koreanstudy.me',
+        appOrigin: 'https://duhan.vercel.app',
+        fallbackAppUrl: 'https://duhan.vercel.app',
+        siteUrl: 'https://duhan.vercel.app',
       })
-    ).toBe('https://koreanstudy.me');
+    ).toBe('https://duhan.vercel.app');
   });
 
   it('falls back to configured origin when caller origin is not allowed', () => {
     expect(
       resolveCheckoutBaseUrl({
         appOrigin: 'https://evil.example.com',
+        fallbackAppUrl: 'https://duhan.vercel.app',
+        siteUrl: 'https://koreanstudy.me',
+      })
+    ).toBe('https://duhan.vercel.app');
+  });
+  it('rejects the retired koreanstudy.me origin', () => {
+    expect(
+      resolveCheckoutBaseUrl({
+        appOrigin: 'https://koreanstudy.me',
         fallbackAppUrl: 'https://www.koreanstudy.me',
         siteUrl: 'https://koreanstudy.me',
       })
-    ).toBe('https://www.koreanstudy.me');
+    ).toBe('https://duhan.vercel.app');
   });
 });
 

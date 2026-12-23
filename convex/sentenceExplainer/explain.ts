@@ -10,9 +10,13 @@ import type { FunctionReference } from 'convex/server';
 import { createHash } from 'node:crypto';
 import OpenAI from 'openai';
 import {
+  BYOK_REQUIRED_CODE,
   buildFastChatCompletionOptions,
+  byokArgValidator,
+  byokRequiredError,
   isModelAccessError,
   resolveChatProviderConfigs,
+  type ByokConfig,
   type ChatProviderConfig,
 } from '../aiProviders';
 import {
@@ -280,6 +284,7 @@ function resolveErrorCode(error: unknown): string {
   if (message.includes('timeout') || message.includes('exceeded') || message.includes('abort')) {
     return 'TIMEOUT';
   }
+  if (message.includes(BYOK_REQUIRED_CODE.toLowerCase())) return BYOK_REQUIRED_CODE;
   if (message.includes('rate limit')) return 'RATE_LIMIT';
   if (message.includes('unauthorized')) return 'UNAUTHORIZED';
   return 'UNKNOWN';
@@ -325,11 +330,12 @@ async function runChatCompletionWithFallback(
   request: (args: {
     client: OpenAI;
     provider: ChatProviderConfig;
-  }) => Promise<OpenAI.Chat.Completions.ChatCompletion>
+  }) => Promise<OpenAI.Chat.Completions.ChatCompletion>,
+  byok?: ByokConfig
 ) {
-  const providers = resolveChatProviderConfigs(process.env);
+  const providers = resolveChatProviderConfigs(byok);
   if (providers.length === 0) {
-    throw new ConvexError('AI_PROVIDER_NOT_CONFIGURED');
+    throw byokRequiredError();
   }
 
   let lastError: unknown;
@@ -587,6 +593,8 @@ export const explainSentence = action({
     source: v.optional(v.string()),
     sourceRefId: v.optional(v.string()),
     forceRefresh: v.optional(v.boolean()),
+    /** Caller's own API key (BYOK). Cached explanations need no key. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const userId = (await getAuthUserId(ctx)) as Id<'users'> | null;
@@ -716,7 +724,8 @@ Rules:
             retries: 0,
             label: `sentence_explanation_${provider.provider}`,
           }
-        )
+        ),
+        args.byok
       );
 
       const usage = completion.usage;

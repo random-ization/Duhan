@@ -34,8 +34,6 @@ vi.mock('convex/react', () => ({
   useMutation: vi.fn(() => async () => undefined),
 }));
 
-import MediaHubPage from '../../src/pages/MediaHubPage';
-import VideoLibraryPage from '../../src/pages/VideoLibraryPage';
 import { MobileMediaPage } from '../../src/components/mobile/MobileMediaPage';
 
 const useQueryMock = vi.mocked(useQuery);
@@ -59,58 +57,10 @@ describe('Media returnTo flow', () => {
     useMutationMock.mockReturnValue(async () => undefined);
   });
 
-  it.skip('passes returnTo when opening videos and podcasts from media hub', () => {
-    renderWithRouter(<MediaHubPage />, '/media?tab=videos');
 
-    fireEvent.click(screen.getByRole('button', { name: /videos/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/videos?returnTo=%2Fmedia%3Ftab%3Dvideos');
 
-    fireEvent.click(screen.getByRole('button', { name: /podcasts/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/podcasts?returnTo=%2Fmedia%3Ftab%3Dpodcasts');
-  });
 
-  it.skip('uses returnTo for video page back navigation', () => {
-    renderWithRouter(<VideoLibraryPage />, '/videos?returnTo=%2Fmedia%3Ftab%3Dvideos');
 
-    fireEvent.click(screen.getByRole('button', { name: /back/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/media?tab=videos');
-  });
-
-  it.skip('falls back to /media?tab=videos when video returnTo is missing or invalid', () => {
-    renderWithRouter(<VideoLibraryPage />, '/videos?returnTo=https://evil.example.com');
-
-    fireEvent.click(screen.getByRole('button', { name: /back/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/media?tab=videos');
-  });
-
-  it.skip('falls back to /media?tab=videos for protocol-relative returnTo', () => {
-    renderWithRouter(<VideoLibraryPage />, '/videos?returnTo=%2F%2Fevil.example.com');
-
-    fireEvent.click(screen.getByRole('button', { name: /back/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/media?tab=videos');
-  });
-
-  it.skip('preserves the current video library path when opening a video', () => {
-    useQueryMock.mockReturnValue([
-      {
-        _id: 'video-1',
-        title: 'Intro Video',
-        level: 'Beginner',
-        views: 12,
-        createdAt: 0,
-        duration: 120,
-        description: 'Example video',
-        thumbnailUrl: null,
-      },
-    ]);
-
-    renderWithRouter(<VideoLibraryPage />, '/videos?returnTo=%2Fmedia%3Ftab%3Dvideos');
-
-    fireEvent.click(screen.getByRole('button', { name: /intro video/i }));
-    expect(navigateMock).toHaveBeenCalledWith(
-      '/video/video-1?returnTo=%2Fvideos%3FreturnTo%3D%252Fmedia%253Ftab%253Dvideos'
-    );
-  });
 
   it.skip('respects the podcast tab query on mobile media page', async () => {
     useQueryMock

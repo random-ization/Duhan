@@ -28,14 +28,6 @@ const sendExamCountdownMutation = makeFunctionReference<'mutation', EmptyArgs, u
   'notifications:sendExamCountdown'
 ) as unknown as FunctionReference<'mutation', 'internal', EmptyArgs, unknown>;
 
-const sendFriendActivityDigestMutation = makeFunctionReference<'mutation', EmptyArgs, unknown>(
-  'notifications:sendFriendActivityDigest'
-) as unknown as FunctionReference<'mutation', 'internal', EmptyArgs, unknown>;
-
-const leagueSettleIfNeededMutation = makeFunctionReference<'mutation', EmptyArgs, unknown>(
-  'league:settleIfNeeded'
-) as unknown as FunctionReference<'mutation', 'internal', EmptyArgs, unknown>;
-
 const crons = cronJobs();
 
 // Low-frequency baseline polling:
@@ -85,20 +77,8 @@ crons.interval(
   sendExamCountdownMutation,
   {}
 );
-crons.interval(
-  'notifications_send_friend_activity_digest_daily',
-  { minutes: 1440 },
-  sendFriendActivityDigestMutation,
-  {}
-);
+// Friend activity digest cron disabled 2026-12-23 (friends/community offline).
 
-// League settlement (community v2): no-op except on the boundary day where
-// the previous ISO week hasn't been settled yet.
-crons.interval(
-  'league_settle_if_needed_daily',
-  { minutes: 1440 },
-  leagueSettleIfNeededMutation,
-  {}
-);
+// League settlement cron disabled 2026-12-23 (league offline).
 
 export default crons;

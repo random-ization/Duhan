@@ -23,7 +23,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const SITE_URL = 'https://koreanstudy.me';
+const SITE_URL = 'https://duhan.vercel.app';
 const DIST_DIR = join(__dirname, '..', 'dist');
 const HOST = '127.0.0.1';
 const RENDER_WAIT_MS = 20000;

@@ -12,6 +12,7 @@ This project now supports both custom-scheme deep links (`hangyeol://...`) and H
 - `https://www.hangyeol.app/...` (same path set)
 - `https://koreanstudy.me/...` (same path set)
 - `https://www.koreanstudy.me/...` (same path set)
+- `https://duhan.vercel.app/...` (same path set)
 
 ## 2) Asset links file path
 
@@ -21,6 +22,7 @@ The file must be served at:
 - `https://www.hangyeol.app/.well-known/assetlinks.json`
 - `https://koreanstudy.me/.well-known/assetlinks.json`
 - `https://www.koreanstudy.me/.well-known/assetlinks.json`
+- `https://duhan.vercel.app/.well-known/assetlinks.json`
 
 The repo includes:
 

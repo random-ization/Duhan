@@ -13,14 +13,18 @@ import {
 } from './spacesConfig';
 import { getSignatureKey } from './awsSigV4';
 import { ttsLogger } from './logger';
+import {
+  BYOK_REQUIRED_CODE,
+  BYOK_REQUIRED_MESSAGE,
+  byokArgValidator,
+  normalizeByokConfig,
+} from './aiProviders';
 
-// Azure Cognitive Services TTS with S3 caching
-// Caches generated audio in DigitalOcean Spaces to reduce API costs
-
-// Supported Korean voices (Neural):
-// - ko-KR-SunHiNeural (Female, recommended)
-// - ko-KR-InJoonNeural (Male)
-// - ko-KR-HyunsuNeural (Male)
+// BYOK TTS with S3 caching.
+// Already-generated audio is served from cache for free (static content).
+// Generating new audio uses the caller's own OpenAI API key
+// (gpt-4o-mini-tts) — the site provides no TTS and holds no Azure key.
+// Legacy Azure voice ids from the client are mapped to OpenAI voices.
 
 const getCacheQuery = makeFunctionReference<
   'query',
@@ -82,36 +86,32 @@ function generateCacheKey(
   return `tts/${hash}.mp3`;
 }
 
-/**
- * Create SSML for Azure TTS
- */
-function createSSML(
-  text: string,
-  voice: string,
-  rate: string = '0%',
-  pitch: string = '0%'
-): string {
-  const escapedText = text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;');
+const OPENAI_TTS_MODEL = 'gpt-4o-mini-tts';
 
-  let lang = 'en-US';
-  if (voice.startsWith('zh-')) {
-    lang = 'zh-CN';
-  } else if (voice.startsWith('ko-')) {
-    lang = 'ko-KR';
-  }
+const LEGACY_VOICE_TO_OPENAI: Record<string, string> = {
+  'ko-KR-SunHiNeural': 'nova',
+  'ko-KR-YuJinNeural': 'coral',
+  'ko-KR-JiMinNeural': 'shimmer',
+  'ko-KR-SeoHyeonNeural': 'sage',
+  'ko-KR-InJoonNeural': 'onyx',
+  'ko-KR-HyunsuNeural': 'echo',
+  'ko-KR-BongJinNeural': 'ash',
+  'ko-KR-GookMinNeural': 'ballad',
+  'zh-CN-XiaoxiaoNeural': 'nova',
+  'zh-CN-YunxiNeural': 'echo',
+  'zh-CN-YunjianNeural': 'onyx',
+  'zh-CN-XiaoyiNeural': 'coral',
+};
 
-  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}">
-        <voice name="${voice}">
-            <prosody rate="${rate}" pitch="${pitch}">
-                ${escapedText}
-            </prosody>
-        </voice>
-    </speak>`;
+function mapVoiceToOpenAI(voice: string): string {
+  return LEGACY_VOICE_TO_OPENAI[voice] || 'nova';
+}
+
+/** Convert legacy prosody rate like '+10%' / '-20%' to OpenAI speed. */
+function mapRateToSpeed(rate: string): number {
+  const pct = Number.parseFloat(rate);
+  if (!Number.isFinite(pct)) return 1;
+  return Math.min(4, Math.max(0.25, 1 + pct / 100));
 }
 
 /**
@@ -257,10 +257,10 @@ export const speak = action({
     skipCache: v.optional(v.boolean()),
     lowLatency: v.optional(v.boolean()),
     traceId: v.optional(v.string()),
+    /** Caller's own OpenAI API key (BYOK). Only needed on cache miss. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
-    const apiKey = process.env.AZURE_SPEECH_KEY;
-    const region = process.env.AZURE_SPEECH_REGION;
     const requestStartedAt = Date.now();
     const traceId =
       args.traceId || `tts_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -282,17 +282,6 @@ export const speak = action({
       uploadMs,
       schedulerMs,
     });
-
-    if (!apiKey || !region) {
-      ttsLogger.error('Azure Speech credentials not configured');
-      return {
-        success: false,
-        audio: null,
-        url: null,
-        error: 'Azure Speech credentials not configured',
-        timing: buildTiming('config_error'),
-      };
-    }
 
     try {
       const voice = args.voice || 'ko-KR-SunHiNeural';
@@ -351,33 +340,49 @@ export const speak = action({
         }
       }
 
-      // Generate audio via Azure
-      ttsLogger.info('TTS generating: ' + args.text.substring(0, 20));
-      const ssml = createSSML(args.text, voice, rate, pitch);
-      const endpoint = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
+      // Cache miss: generate with the caller's own OpenAI key (BYOK).
+      // Pitch has no OpenAI TTS equivalent and is ignored.
+      const byok = normalizeByokConfig(args.byok);
+      if (!byok) {
+        return {
+          success: false,
+          audio: null,
+          url: null,
+          errorCode: BYOK_REQUIRED_CODE,
+          error: BYOK_REQUIRED_MESSAGE,
+          timing: buildTiming('byok_required'),
+        };
+      }
+      ttsLogger.info('TTS generating (BYOK): ' + args.text.substring(0, 20));
+      const endpoint = `${byok.baseURL || 'https://api.openai.com/v1'}/audio/speech`;
 
       const azureStartedAt = Date.now();
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
-          'Ocp-Apim-Subscription-Key': apiKey,
-          'Content-Type': 'application/ssml+xml',
-          'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+          Authorization: `Bearer ${byok.apiKey}`,
+          'Content-Type': 'application/json',
           'User-Agent': 'DuHan-TTS/1.0',
         },
-        body: ssml,
+        body: JSON.stringify({
+          model: OPENAI_TTS_MODEL,
+          voice: mapVoiceToOpenAI(voice),
+          input: args.text,
+          response_format: 'mp3',
+          speed: mapRateToSpeed(rate),
+        }),
       });
       azureMs = Date.now() - azureStartedAt;
 
       if (!response.ok) {
         const errorText = await response.text();
-        ttsLogger.error('Azure TTS error: ' + response.status, errorText);
+        ttsLogger.error('OpenAI TTS error: ' + response.status, errorText);
         return {
           success: false,
           audio: null,
           url: null,
-          error: `Azure TTS error: ${response.status}`,
-          timing: buildTiming('azure_error'),
+          error: `TTS error: ${response.status}`,
+          timing: buildTiming('tts_error'),
         };
       }
 

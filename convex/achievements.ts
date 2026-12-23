@@ -1,3 +1,6 @@
+// OFFLINE 2026-12-23: getPendingBadges, acknowledgeBadge, getUserGallery converted to internal functions
+// (web UI removed, no Android caller). Logic and tables kept for possible revival.
+// Still public: getAchievementOverview (Android) and syncMyAchievements (Android; now a no-op, see below).
 import { type FunctionReference, makeFunctionReference } from 'convex/server';
 import { v } from 'convex/values';
 import {
@@ -6,6 +9,7 @@ import {
   query,
   type MutationCtx,
   type QueryCtx,
+  internalQuery,
 } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { internal } from './_generated/api';
@@ -419,8 +423,10 @@ export const evaluate = internalMutation({
 export const syncMyAchievements = mutation({
   args: {},
   handler: async ctx => {
-    const userId = await getAuthUserId(ctx);
-    return await evaluateAndUnlock(ctx, userId);
+    // Achievements/XP writes disabled 2026-12-23: keep the public shape for
+    // Android/web callers but no longer evaluate or unlock anything.
+    await getAuthUserId(ctx);
+    return { unlockedCount: 0, unlocked: [] as AchievementBadgeView[] };
   },
 });
 
@@ -453,7 +459,7 @@ export const getAchievementOverview = query({
   },
 });
 
-export const getPendingBadges = query({
+export const getPendingBadges = internalQuery({
   args: {},
   handler: async ctx => {
     const userId = await getOptionalAuthUserId(ctx);
@@ -467,7 +473,7 @@ export const getPendingBadges = query({
   },
 });
 
-export const acknowledgeBadge = mutation({
+export const acknowledgeBadge = internalMutation({
   args: {
     badgeId: v.id('user_badges'),
   },
@@ -486,7 +492,7 @@ export const acknowledgeBadge = mutation({
   },
 });
 
-export const getUserGallery = query({
+export const getUserGallery = internalQuery({
   args: {
     targetUserId: v.optional(v.id('users')),
   },

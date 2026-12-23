@@ -126,7 +126,7 @@ const GrammarDirectorySidebar: React.FC<GrammarDirectorySidebarProps> = ({
       14: t('grammarModule.units.unit14', 'Standards & range'),
       15: t('grammarModule.units.unit15', 'Particles & nuance'),
     };
-    return units[unitId] || `${t('grammarModule.unitLabel', 'Unit')} ${unitId}`;
+    return units[unitId] || t('grammarModule.unitLabel', { count: unitId, defaultValue: `Unit ${unitId}` });
   };
 
   const { unitsMap, unitStats, masteredCount, totalCount } = useMemo(() => {

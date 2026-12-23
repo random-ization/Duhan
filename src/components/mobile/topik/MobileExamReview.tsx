@@ -21,6 +21,7 @@ import { sanitizeStrictHtml } from '../../../utils/sanitize';
 import { useNotebookPicker } from '../../../contexts/NotebookPickerContext';
 import { MobileImmersiveHeader } from '../MobileImmersiveHeader';
 import { KT } from '../ksoft/ksoft';
+import { byokRequiredMessage, getByokArg, hasByokKey, type ByokArg } from '../../../utils/byok';
 
 interface MobileExamReviewProps {
   exam: TopikExam;
@@ -186,6 +187,7 @@ export const MobileExamReview: React.FC<MobileExamReviewProps> = ({
         passage?: string;
         contextBox?: string;
         questionNumber?: number;
+        byok?: ByokArg;
       },
       { success?: boolean; data?: AIAnalysis }
     >('ai:analyzeQuestion')
@@ -205,6 +207,10 @@ export const MobileExamReview: React.FC<MobileExamReviewProps> = ({
 
   const handleAIAnalysis = React.useCallback(async (question: TopikQuestion) => {
     if (aiLoading || aiAnalysis) return;
+    if (!hasByokKey()) {
+      setAiError(byokRequiredMessage(language));
+      return;
+    }
 
     setAiLoading(true);
     setAiError(null);
@@ -222,6 +228,7 @@ export const MobileExamReview: React.FC<MobileExamReviewProps> = ({
         passage: question.passage,
         contextBox: question.contextBox,
         questionNumber: question.number ?? currentQuestionIndex + 1,
+        byok: getByokArg(),
       })) as { success?: boolean; data?: AIAnalysis };
 
       if (result?.success && result.data) {

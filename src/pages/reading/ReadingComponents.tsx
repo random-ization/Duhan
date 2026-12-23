@@ -48,6 +48,7 @@ import {
   ContextualCountBadge,
 } from '../../components/layout/contextualSidebarBlocks';
 import AnnotationToolbar from '../../features/annotation-kit/components/AnnotationToolbar';
+import { getHfTokenArg } from '../../utils/byok';
 
 type SentenceExplanationState = {
   id: Id<'sentence_explanations'>;
@@ -237,7 +238,12 @@ const RelatedArticles: React.FC<{
     if (searchedTitleRef.current === articleTitle) return;
     searchedTitleRef.current = articleTitle;
     let cancelled = false;
-    searchSimilar({ query: articleTitle, sourceTable: 'news_articles', limit: 4 })
+    searchSimilar({
+      query: articleTitle,
+      sourceTable: 'news_articles',
+      limit: 4,
+      hfToken: getHfTokenArg(),
+    })
       .then(res => {
         if (!cancelled) {
           setSearchState({

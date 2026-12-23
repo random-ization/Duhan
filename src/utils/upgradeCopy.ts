@@ -16,8 +16,8 @@ export function getUpgradeBenefitCopy(language: Language): UpgradeBenefitCopy {
       subtitle:
         '免费版帮你起步，完整版让你每周看到明确进步 — 更多词汇、更准确的语法、更高的写作分数。',
       bullets: [
-        'AI 深度解析每一个句子，让阅读时遇到的生词和语法不再是谜',
-        'TOPIK 写作 AI 实时评估 + 错题归档，分数可见提升',
+        'AI 深度解析每一个句子（需自备 API key），让阅读时遇到的生词和语法不再是谜',
+        'TOPIK 写作 AI 实时评估（需自备 API key）+ 错题归档，分数可见提升',
         '间隔重复不限量，掌握的词汇以每周可见的速度增长',
         '个性化弱点分析 + 每周周报，用数据驱动你的学习决策',
       ],
@@ -32,8 +32,8 @@ export function getUpgradeBenefitCopy(language: Language): UpgradeBenefitCopy {
     subtitle:
       'Free gets you started. Full access turns every study session into measurable progress.',
     bullets: [
-      'AI explains every sentence you read — no more guessing at grammar or vocab',
-      'TOPIK writing coach with instant scoring — watch your score improve week by week',
+      'AI explains every sentence you read (with your own API key) — no more guessing at grammar or vocab',
+      'TOPIK writing coach with instant scoring (with your own API key) — watch your score improve week by week',
       'Unlimited spaced repetition — your vocabulary grows at a pace you can see',
       'Personalized weak-point reports — know exactly what to study next',
     ],

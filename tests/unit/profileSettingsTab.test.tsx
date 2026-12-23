@@ -59,6 +59,8 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('../../src/utils/browserStorage', () => ({
+  safeGetLocalStorageItem: vi.fn(() => null),
+  safeRemoveLocalStorageItem: vi.fn(),
   safeSetLocalStorageItem: safeSetLocalStorageItemMock,
 }));
 

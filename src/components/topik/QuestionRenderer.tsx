@@ -8,6 +8,7 @@ import { aRef, NOTE_PAGES } from '../../utils/convexRefs';
 import { appendReturnToPath } from '../../utils/navigation';
 import { Button } from '../ui';
 import { useNotebookPicker } from '../../contexts/NotebookPickerContext';
+import { byokRequiredMessage, getByokArg, hasByokKey, type ByokArg } from '../../utils/byok';
 
 interface QuestionRendererProps {
   question: TopikQuestion;
@@ -845,6 +846,7 @@ const useQuestionReviewActions = ({
         passage?: string;
         contextBox?: string;
         questionNumber?: number;
+        byok?: ByokArg;
       },
       { success?: boolean; data?: AIAnalysis }
     >('ai:analyzeQuestion')
@@ -866,6 +868,10 @@ const useQuestionReviewActions = ({
 
   const handleAIAnalysis = useCallback(async () => {
     if (aiLoading || aiAnalysis) return;
+    if (!hasByokKey()) {
+      setAiError(byokRequiredMessage(language));
+      return;
+    }
 
     setAiLoading(true);
     setAiError(null);
@@ -881,6 +887,7 @@ const useQuestionReviewActions = ({
         passage: question.passage,
         contextBox: question.contextBox,
         questionNumber: question.number ?? questionIndex + 1,
+        byok: getByokArg(),
       })) as { success?: boolean; data?: AIAnalysis };
 
       if (result?.success && result.data) setAiAnalysis(result.data);

@@ -380,7 +380,7 @@ const QuestionPrompt: React.FC<QuestionPromptProps> = ({
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-2 bg-primary text-primary-foreground px-3 py-2 rounded-lg font-black text-sm">
             {t('topikWriting.session.questionX', {
-              questionNumber: question.number,
+              num: question.number,
               defaultValue: `Question ${question.number}`,
             })}
           </div>
@@ -1312,7 +1312,7 @@ const WritingSessionBody: React.FC<{
                   >
                     <div className="text-[13px] font-black">
                       {t('topikWriting.session.questionX', {
-                        questionNumber: question.number,
+                        num: question.number,
                         defaultValue: `Question ${question.number}`,
                       })}
                     </div>

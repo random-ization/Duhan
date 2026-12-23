@@ -8,7 +8,7 @@ import { buildLocalizedPublicRoutes } from '../src/seo/publicRoutesData.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const SITE_URL = 'https://koreanstudy.me';
+const SITE_URL = 'https://duhan.vercel.app';
 const args = new Set(process.argv.slice(2));
 const failOnWarning = args.has('--fail-on-warning');
 const asJson = args.has('--json');

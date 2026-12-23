@@ -97,6 +97,7 @@ const DesktopReadingArticlePage = lazy(() => import('./desktop/DesktopReadingArt
 const MobileReadingArticlePage = lazy(() => import('./mobile/MobileReadingArticlePage'));
 
 import { ReadingArticleSidebar, renderReadingArticleState } from './reading/ReadingComponents';
+import { getByokArg, getHfTokenArg } from '../utils/byok';
 
 const SELECTION_TOOLBAR_DISMISS_SELECTORS = [
   '[data-reading-selection-toolbar]',
@@ -214,9 +215,7 @@ export default function ReadingArticlePage() {
   }, [uiLanguage]);
 
   const article = useQuery(NEWS.getById, getReadingArticleQueryArg(articleId)) as
-    | NewsArticle
-    | null
-    | undefined;
+    NewsArticle | null | undefined;
   const markedArticleIdRef = useRef<string | null>(null);
   const articleResetKeyRef = useRef<string | null>(null);
 
@@ -362,6 +361,7 @@ export default function ReadingArticlePage() {
           summary: articleSummary,
           bodyText: cleanedBodyText,
           language: translationLang,
+          byok: getByokArg(),
         });
         if (cancelled) return;
         setAiAnalysis(result);
@@ -404,6 +404,7 @@ export default function ReadingArticlePage() {
       text: `${article.title} ${(article.summary || '').slice(0, 300)}`,
       sourceTable: 'news_articles',
       sourceId: article._id,
+      hfToken: getHfTokenArg(),
     }).catch(() => undefined);
   }, [article?._id, article?.summary, article?.title, markArticleRead, ensureEmbedding]);
 
@@ -441,6 +442,7 @@ export default function ReadingArticlePage() {
         title: articleTitle,
         paragraphs,
         language: translationLang,
+        byok: getByokArg(),
       })) as ReadingTranslationResult | null;
       if (translationRequestVersionRef.current !== requestVersion) return;
       const next = Array.isArray(result?.translations) ? result.translations : [];
@@ -624,6 +626,7 @@ export default function ReadingArticlePage() {
           word: query,
           context: findContextSentence(cleanedBodyText, query),
           language: translationLang,
+          byok: getByokArg(),
         });
         setDictionaryFallback(result);
       } catch (error) {
@@ -822,6 +825,7 @@ export default function ReadingArticlePage() {
           word: query,
           context: findContextSentence(cleanedBodyText, query),
           language: translationLang,
+          byok: getByokArg(),
         });
 
         if (fallback) {
@@ -873,6 +877,7 @@ export default function ReadingArticlePage() {
         targetLanguage: translationLang,
         source: 'reading_page',
         sourceRefId: articleId,
+        byok: getByokArg(),
       });
       if (result.success && result.explanationId && result.data) {
         setSentenceExplanation({

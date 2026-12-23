@@ -8,7 +8,7 @@ export const PUBLIC_ROUTES = [
     meta: {
       title: 'DuHan - Learn Korean Online | Interactive Korean Learning Platform',
       description:
-        "Master Korean with DuHan's interactive learning platform. Study vocabulary, grammar, TOPIK preparation, podcasts, and videos. Start your Korean learning journey today!",
+        "Master Korean with DuHan's interactive learning platform. Study vocabulary, grammar, TOPIK preparation, podcasts, and picture books. Start your Korean learning journey today!",
       keywords:
         'Korean learning, Korean study, study Korean, learn Korean, Korean language, TOPIK, Korean vocabulary, Korean grammar, Korean courses',
     },
@@ -22,7 +22,7 @@ export const PUBLIC_ROUTES = [
       vi: {
         title: 'DuHan - Học tiếng Hàn trực tuyến | Nền tảng học tương tác',
         description:
-          'Học tiếng Hàn hiệu quả với DuHan. Luyện từ vựng, ngữ pháp, luyện thi TOPIK, podcast và video trong một nền tảng học tập tương tác.',
+          'Học tiếng Hàn hiệu quả với DuHan. Luyện từ vựng, ngữ pháp, luyện thi TOPIK, podcast và truyện tranh trong một nền tảng học tập tương tác.',
         keywords:
           'học tiếng Hàn, học tiếng Hàn online, TOPIK, từ vựng tiếng Hàn, ngữ pháp tiếng Hàn, khóa học tiếng Hàn',
       },
@@ -222,7 +222,7 @@ export const PUBLIC_ROUTES = [
     meta: {
       title: 'Help Center and Feature Guide - DuHan',
       description:
-        'Learn what each DuHan Korean learning feature does, where to start, and how to use courses, vocabulary, grammar, TOPIK, media, notes, and community tools.',
+        'Learn what each DuHan Korean learning feature does, where to start, and how to use courses, vocabulary, grammar, TOPIK, media, notes, and picture-book tools.',
       keywords:
         'DuHan help center, Korean learning app guide, TOPIK help, vocabulary guide, grammar guide, Korean study tools',
       ogImage: '/logo.png',
@@ -231,7 +231,7 @@ export const PUBLIC_ROUTES = [
       zh: {
         title: '帮助与文档中心 - DuHan',
         description:
-          '了解 DuHan 每个韩语学习功能的用途、从哪里开始，以及如何使用课程、词汇、语法、TOPIK、媒体、笔记和社区工具。',
+          '了解 DuHan 每个韩语学习功能的用途、从哪里开始，以及如何使用课程、词汇、语法、TOPIK、媒体、笔记和绘本工具。',
         keywords: 'DuHan 帮助中心, 韩语学习功能指南, TOPIK 帮助, 词汇指南, 语法指南',
       },
       vi: {
@@ -243,7 +243,7 @@ export const PUBLIC_ROUTES = [
       mn: {
         title: 'Тусламж ба функцийн гарын авлага - DuHan',
         description:
-          'DuHan-ийн курс, үгсийн сан, дүрэм, TOPIK, медиа, тэмдэглэл, community хэрэгслүүд юунд хэрэгтэйг болон хаанаас эхлэхийг мэдэж аваарай.',
+          'DuHan-ийн курс, үгсийн сан, дүрэм, TOPIK, медиа, тэмдэглэл, зурагт номын хэрэгслүүд юунд хэрэгтэйг болон хаанаас эхлэхийг мэдэж аваарай.',
         keywords: 'DuHan тусламж, солонгос хэл сурах гарын авлага, TOPIK, үгсийн сан, дүрэм',
       },
     },
@@ -610,13 +610,13 @@ export const PUBLIC_ROUTES = [
     indexable: true,
     meta: {
       title: 'Immersive Korean Listening with Podcasts & Media - DuHan',
-      description: 'Improve your Korean listening with real podcasts and videos. Features 0.5x-1.5x speed control, interactive scripts, and AI transcription.',
-      keywords: 'Korean listening, Korean podcasts, immersive Korean, listening practice, learn Korean through drama',
+      description: 'Improve your Korean listening with real podcasts. Features 0.5x-1.5x speed control, interactive scripts, and AI transcription.',
+      keywords: 'Korean listening, Korean podcasts, immersive Korean, listening practice, learn Korean through podcasts',
     },
     metaByLang: {
       zh: {
         title: '播客与媒体沉浸式韩语听力训练 - DuHan',
-        description: '通过真实播客与视频素材提升韩语听力。支持 0.5x-1.5x 变速控制、交互式脚本与 AI 实时转录。',
+        description: '通过真实播客素材提升韩语听力。支持 0.5x-1.5x 变速控制、交互式逐字稿与 AI 实时转录。',
         keywords: '韩语听力, 韩语播客, 沉浸式学韩语, 听力训练, 看剧学韩语',
       },
     },
@@ -715,9 +715,12 @@ export const resolveLocalizedPublicRoute = (route, lang) => {
   const isLanguageIndexable = indexLanguages.includes(language);
   const localizedMeta = language !== DEFAULT_LANGUAGE ? route.metaByLang?.[language] : undefined;
   const resolvedMeta = localizedMeta ? { ...route.meta, ...localizedMeta } : route.meta;
-  const canonicalLanguage = isLanguageIndexable
-    ? language
-    : indexLanguages[0] || DEFAULT_LANGUAGE;
+  // Non-indexable routes (e.g. /auth) must self-canonicalize to their own
+  // language; only indexable routes fall back to an indexable language.
+  const canonicalLanguage =
+    !route.indexable || isLanguageIndexable
+      ? language
+      : indexLanguages[0] || DEFAULT_LANGUAGE;
   const indexable = Boolean(route.indexable && isLanguageIndexable && !route.noIndex);
 
   return {

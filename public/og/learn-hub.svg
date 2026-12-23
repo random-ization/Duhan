@@ -12,5 +12,5 @@
   <text x="86" y="286" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800">Korean Learning Guides</text>
   <text x="86" y="356" fill="#dbeafe" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="500">TOPIK · Grammar · Vocab · Reading · Pronunciation</text>
   <rect x="86" y="420" width="350" height="64" rx="14" fill="#111827" opacity="0.92" />
-  <text x="114" y="463" fill="#f9fafb" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700">koreanstudy.me/learn</text>
+  <text x="114" y="463" fill="#f9fafb" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700">duhan.vercel.app/learn</text>
 </svg>

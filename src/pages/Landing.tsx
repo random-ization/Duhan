@@ -50,7 +50,7 @@ function getFeaturedGuidesForJsonLd(language: LandingSeoLanguage) {
     return {
       name: meta.title,
       description: meta.description,
-      url: `https://koreanstudy.me${path}`,
+      url: `https://duhan.vercel.app${path}`,
     };
   });
 }
@@ -106,19 +106,19 @@ const LandingJsonLd = ({
             {
               '@type': 'Organization',
               name: 'DuHan',
-              url: 'https://koreanstudy.me',
-              logo: 'https://koreanstudy.me/logo.png',
+              url: 'https://duhan.vercel.app',
+              logo: 'https://duhan.vercel.app/logo.png',
             },
             {
               '@type': 'WebSite',
               name: 'DuHan Korean Learning',
-              url: 'https://koreanstudy.me',
+              url: 'https://duhan.vercel.app',
               inLanguage: language,
               potentialAction: {
                 '@type': 'SearchAction',
                 target: {
                   '@type': 'EntryPoint',
-                  urlTemplate: `https://koreanstudy.me/${language}/learn?q={search_term_string}`,
+                  urlTemplate: `https://duhan.vercel.app/${language}/learn?q={search_term_string}`,
                 },
                 'query-input': 'required name=search_term_string',
               },
@@ -181,7 +181,7 @@ const LandingJsonLd = ({
               provider: {
                 '@type': 'Organization',
                 name: 'DuHan',
-                sameAs: 'https://koreanstudy.me',
+                sameAs: 'https://duhan.vercel.app',
               },
             })),
           ],
@@ -528,7 +528,7 @@ const Hero: React.FC<{
           <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-k-bg2 px-[11px] py-1 text-[11px] font-bold tracking-[0.3px] text-[#3A342E] md:mb-6 md:gap-2 md:px-[13px] md:py-1.5 md:text-[12px]">
             <span className="h-1.5 w-1.5 rounded-full bg-k-crimson" />
             <span className="font-k-serif font-medium text-k-crimson">{decorations.heroNew}</span>
-            {t('landing.v2.hero.eyebrow', { defaultValue: 'v3.0 已发布 · 全新学习路径与社区' })}
+            {t('landing.v2.hero.eyebrow', { defaultValue: 'v3.0 已发布 · 全新学习路径与绘本库' })}
           </span>
           <h1 className="m-0 mb-4 text-[44px] font-extrabold leading-[1.04] tracking-[-1.4px] text-k-ink md:mb-6 md:text-[56px] md:tracking-[-2.5px] lg:text-[72px]">
             <span className="mr-1.5 block font-k-serif text-[56px] font-medium leading-none text-k-crimson md:inline md:text-inherit">
@@ -550,7 +550,7 @@ const Hero: React.FC<{
           <p className="m-0 mb-5 max-w-[540px] text-[15px] leading-[1.55] text-[#3A342E] md:mb-8 md:text-[18px] md:leading-[1.6]">
             {t('landing.v2.hero.sub', {
               defaultValue:
-                '每天一条精心编排的学习路径 · 单词、语法、TOPIK、影视、播客、阅读、社区互译串联 · 基于 FSRS 记忆模型，跟你的学习节奏一起呼吸。',
+                '每天一条精心编排的学习路径 · 单词、语法、TOPIK、绘本、播客、阅读串联 · 基于 FSRS 记忆模型，跟你的学习节奏一起呼吸。',
             })}
           </p>
           <div className="mb-6 flex flex-col gap-[9px] md:mb-8 md:flex-row md:items-center md:gap-3">
@@ -665,7 +665,7 @@ const LogosStrip: React.FC<{ t: (k: string, opts?: Record<string, unknown>) => s
     },
     {
       ko: decorations.logos[1],
-      label: t('landing.v2.logos.v2', { defaultValue: '影视播客原声精听' }),
+      label: t('landing.v2.logos.v2', { defaultValue: '播客原声精听' }),
     },
     {
       ko: decorations.logos[2],
@@ -673,7 +673,7 @@ const LogosStrip: React.FC<{ t: (k: string, opts?: Record<string, unknown>) => s
     },
     {
       ko: decorations.logos[3],
-      label: t('landing.v2.logos.v4', { defaultValue: '母语社区互译共建' }),
+      label: t('landing.v2.logos.v4', { defaultValue: '绘本分级阅读' }),
     },
     {
       ko: decorations.logos[4],
@@ -804,21 +804,21 @@ const FeaturesMosaic: React.FC<{ t: (k: string, opts?: Record<string, unknown>) 
     {
       tone: 'cream',
       kanji: decorations.features[4],
-      title: t('landing.v2.features.t6.title', { defaultValue: '母语社区 · 互译' }),
+      title: t('landing.v2.features.t6.title', { defaultValue: '绘本 · 逐句跟读' }),
       desc: t('landing.v2.features.t6.desc', {
-        defaultValue: '遇到翻译不准？提交悬赏，由母语者为你提供最地道的解释。',
+        defaultValue: '打开一本绘本，逐句跟读，点词查义、生词入卡，轻松积累真实表达。',
       }),
-      pill: t('landing.v2.features.t6.pill', { defaultValue: '/ 1.2k+ 活跃互助组' }),
+      pill: t('landing.v2.features.t6.pill', { defaultValue: '/ 分级绘本库 · 持续更新' }),
       deco: decorations.features[4],
     },
     {
       tone: 'crimson',
       span3: true,
       kanji: decorations.features[5],
-      title: t('landing.v2.features.t5.title', { defaultValue: '影视 · 播客 · 阅读 三栖沉浸' }),
+      title: t('landing.v2.features.t5.title', { defaultValue: '绘本 · 播客 · 阅读 三栖沉浸' }),
       desc: t('landing.v2.features.t5.desc', {
         defaultValue:
-          '韩剧片段、Spotify 播客、新闻短文 — 一键转录、双语字幕、生词点译入卡 · 把追剧变成最香的学习。',
+          '绘本故事、播客、新闻短文 — 逐句高亮、双语对照、生词点译入卡 · 把日常阅读变成最香的学习。',
       }),
       pill: t('landing.v2.features.t5.pill', { defaultValue: '/ 4,800+ 学习素材 · 每周更新' }),
       deco: decorations.features[5],
@@ -958,7 +958,7 @@ const DailyLoop: React.FC<{ t: (k: string, opts?: Record<string, unknown>) => st
       label: t('landing.v2.loop.s3.label', { defaultValue: 'STEP 3 · 通勤' }),
       title: t('landing.v2.loop.s3.title', { defaultValue: '听力沉浸' }),
       desc: t('landing.v2.loop.s3.desc', {
-        defaultValue: '真实播客或韩剧片段 · 双语字幕 · 生词秒收。',
+        defaultValue: '真实播客与绘本故事 · 双语对照 · 生词秒收。',
       }),
       previewKo: decorations.loopPreviews[2],
       preview: t('landing.v2.loop.s3.preview', { defaultValue: '播客 6 分钟' }),
@@ -1153,11 +1153,11 @@ const Modules: React.FC<{ t: (k: string, opts?: Record<string, unknown>) => stri
             title={t('landing.v2.modules.m3.title', { defaultValue: '媒体库 · 精听变速' })}
             desc={t('landing.v2.modules.m3.desc', {
               defaultValue:
-                '告别枯燥听力练习。海量真实播客与视频素材，支持 0.5x–1.5x 无级变速、同步脚本显示与点词入卡，在沉浸中驯服每一个韩语发音。',
+                '告别枯燥听力练习。海量真实播客素材，支持 0.5x–1.5x 无级变速、同步逐字稿显示与点词入卡，在沉浸中驯服每一个韩语发音。',
             })}
             tags={[
-              t('landing.v2.modules.m3.tag1', { defaultValue: '4,800+ 片段' }),
-              t('landing.v2.modules.m3.tag2', { defaultValue: '双语字幕' }),
+              t('landing.v2.modules.m3.tag1', { defaultValue: '海量播客' }),
+              t('landing.v2.modules.m3.tag2', { defaultValue: '同步逐字稿' }),
               t('landing.v2.modules.m3.tag3', { defaultValue: '点词入卡' }),
               t('landing.v2.modules.m3.tag4', { defaultValue: '难度匹配' }),
             ]}
@@ -1364,9 +1364,9 @@ const Pricing: React.FC<{
     {
       html: t('landing.v2.pricing.pro.f2', { defaultValue: '全库课程 + TOPIK <b>1-6 级</b>真题' }),
     },
-    { html: t('landing.v2.pricing.pro.f3', { defaultValue: '影视 / 播客<b>全库 + 智能脚本</b>' }) },
+    { html: t('landing.v2.pricing.pro.f3', { defaultValue: '播客 / 绘本<b>全库 + 智能脚本</b>' }) },
     { html: t('landing.v2.pricing.pro.f4', { defaultValue: '<b>AI 写作诊断</b> + 变速精听' }) },
-    { html: t('landing.v2.pricing.pro.f5', { defaultValue: '社区<b>公开资源</b>无限获取' }) },
+    { html: t('landing.v2.pricing.pro.f5', { defaultValue: '阅读<b>分级内容</b>无限获取' }) },
     { html: t('landing.v2.pricing.pro.f6', { defaultValue: '全端学习进度<b>实时同步</b>' }) },
   ];
 
@@ -1379,7 +1379,7 @@ const Pricing: React.FC<{
           titleKo={decorations.pricingSection[1]}
           title={t('landing.v2.pricing.title', { defaultValue: '选一个，开始学' })}
           sub={t('landing.v2.pricing.sub', {
-            defaultValue: '加入全球学习者社区，解锁完整的 AI 韩语进阶体验',
+            defaultValue: '解锁完整的 AI 韩语进阶体验',
           })}
         />
 
@@ -1410,7 +1410,7 @@ const Pricing: React.FC<{
               },
               {
                 html: t('landing.v2.pricing.free.f4', {
-                  defaultValue: '影视 / 播客<b>预览模式</b>',
+                  defaultValue: '播客 / 绘本<b>预览模式</b>',
                 }),
               },
               {
@@ -1640,12 +1640,12 @@ const Testimonials: React.FC<{ t: (k: string, opts?: Record<string, unknown>) =>
           <TestimonialCard
             tone="cream"
             tags={[
-              t('landing.v2.testimonials.t2.tag1', { defaultValue: '追剧学韩语' }),
+              t('landing.v2.testimonials.t2.tag1', { defaultValue: '绘本学韩语' }),
               t('landing.v2.testimonials.t2.tag2', { defaultValue: '3 个月' }),
             ]}
             quote={t('landing.v2.testimonials.t2.quote', {
               defaultValue:
-                '看 K-Drama 不再只靠字幕组。点哪个词，它就入卡，第二天复习 — 把追剧变成最香的学习。',
+                '读绘本不再只靠翻译。点哪个词，它就入卡，第二天复习 — 把日常阅读变成最香的学习。',
             })}
             avatarCh={decorations.testimonialAvatars[1]}
             avatarBg="#BFE0CF"
@@ -1871,9 +1871,9 @@ const Footer: React.FC<{ t: (k: string, opts?: Record<string, unknown>) => strin
       links: [
         t('landing.v2.footer.col1.l1', { defaultValue: '功能总览' }),
         t('landing.v2.footer.col1.l3', { defaultValue: 'TOPIK 备考' }),
-        t('landing.v2.footer.col1.l4', { defaultValue: '影视听力' }),
+        t('landing.v2.footer.col1.l4', { defaultValue: '播客听力' }),
         t('landing.v2.footer.col1.l5', { defaultValue: '分级阅读' }),
-        t('landing.v2.footer.col1.l6', { defaultValue: '社区' }),
+        t('landing.v2.footer.col1.l6', { defaultValue: '绘本阅读' }),
       ],
     },
     {
@@ -2064,7 +2064,7 @@ export default function Landing() {
   const normalizedLanguage = normalizeLandingSeoLanguage(
     ((i18n.language || 'en').split('-')[0] || 'en').toLowerCase()
   );
-  const canonicalUrl = `https://koreanstudy.me${location.pathname === '/' ? '' : location.pathname}`;
+  const canonicalUrl = `https://duhan.vercel.app${location.pathname === '/' ? '' : location.pathname}`;
 
   const faqItems: LandingFaqItem[] = useMemo(
     () => [

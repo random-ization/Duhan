@@ -34,7 +34,7 @@
         "failed": "Không thành công"
       },
       "title": "Đánh giá thư viện EPUB",
-      "subtitle": "EPUB cộng đồng vừa phải tải lên và xuất bản chúng vào thư viện đọc.",
+      "subtitle": "Duyệt EPUB người dùng tải lên và xuất bản vào thư viện đọc.",
       "filterTitle": "Bộ lọc trạng thái",
       "empty": "Không tìm thấy sách nào cho trạng thái này.",
       "unknownOwner": "Không xác định",
@@ -372,7 +372,7 @@
   "landing": {
     "seo": {
       "title": "DuHan - Học tiếng Hàn trực tuyến | Nền tảng học tương tác",
-      "description": "Học tiếng Hàn hiệu quả với DuHan. Luyện từ vựng, ngữ pháp, luyện thi TOPIK, podcast và video trong một nền tảng học tập tương tác.",
+      "description": "Học tiếng Hàn hiệu quả với DuHan. Luyện từ vựng, ngữ pháp, TOPIK, podcast và đọc truyện tranh.",
       "keywords": "học tiếng Hàn, học tiếng Hàn online, TOPIK, từ vựng tiếng Hàn, ngữ pháp tiếng Hàn, khóa học tiếng Hàn",
       "featuredGuidesListName": "Hướng dẫn học tiếng Hàn nổi bật"
     },
@@ -474,10 +474,10 @@
       "card2Point2Title": "Nhấp để tra từ",
       "card2Point2Desc": "Tra cứu từ điển tích hợp",
       "card2Cta": "Nghe thử tập này",
-      "card3Title": "Video & AI phân tích sâu",
-      "card3Desc": "Học như lướt TikTok. Không hiểu ngữ pháp? AI phân tích tức thì.",
+      "card3Title": "Truyện tranh & AI phân tích sâu",
+      "card3Desc": "Đọc truyện tranh theo từng câu. Không hiểu ngữ pháp? AI phân tích tức thì.",
       "card3Tip": "Thử rê chuột lên từ màu tím",
-      "card3Cta": "Xem video demo AI",
+      "card3Cta": "Đọc truyện tranh",
       "demo": {
         "pdf": {
           "block1Title": "Chế độ",
@@ -525,7 +525,7 @@
         "price": "$0",
         "feature1": "15 từ / ngày",
         "feature2": "Tài liệu đọc cơ bản",
-        "feature3": "Hỗ trợ cộng đồng",
+        "feature3": "Đồng bộ tiến độ",
         "cta": "Tạo tài khoản"
       },
       "pro": {
@@ -535,7 +535,7 @@
         "period": "/ tháng (giảm khi trả năm)",
         "feature1": "Ôn từ vựng không giới hạn",
         "feature2": "Thi thử TOPIK đầy đủ",
-        "feature3": "Gia sư ngữ pháp AI (không giới hạn)",
+        "feature3": "Gia sư ngữ pháp AI (dùng API key của bạn)",
         "feature4": "Xuất PDF",
         "cta": "Dùng thử miễn phí 7 ngày"
       },
@@ -551,12 +551,12 @@
           "feature1": "Mở 2 bài đầu của mỗi khóa để học thử",
           "feature2": "Luyện từ vựng cơ bản, lưu mới tối đa 20 từ/ngày",
           "feature3": "Có đề mẫu TOPIK và viết",
-          "feature4": "Nghe media đầy đủ 2 lượt/ngày, AI Credit 5 điểm/ngày"
+          "feature4": "Nghe media đầy đủ 2 lượt/ngày; tính năng AI dùng API key của bạn"
         },
         "pro": {
           "feature1": "Mở toàn bộ giáo trình, khóa học và bài học",
           "feature2": "Kho đề TOPIK/viết đầy đủ, tổng hợp lỗi và báo cáo dài hạn",
-          "feature3": "Nghe media không giới hạn, hỗ trợ tốc độ, AI Credit 100 điểm/ngày",
+          "feature3": "Nghe media không giới hạn, hỗ trợ tốc độ; AI dùng API key của bạn (không gồm credit AI)",
           "feature4": "Mở toàn bộ công cụ PDF, phân tích lịch sử và học chuyên sâu"
         },
         "lifetime": {
@@ -584,8 +584,8 @@
           },
           "mediaAi": {
             "label": "Phương tiện / AI",
-            "free": "2 lượt phát/ngày + 5 AI Credit",
-            "pro": "Phát không giới hạn + chỉnh tốc độ + 100 AI Credit"
+            "free": "2 lượt phát/ngày + AI bằng API key của bạn",
+            "pro": "Phát không giới hạn + chỉnh tốc độ + AI bằng API key của bạn"
           }
         },
         "headers": {
@@ -649,7 +649,7 @@
       }
     },
     "typingGame": {
-      "title": "Luyen go phim",
+      "title": "Luyện gõ phím",
       "nextSentence": "Cau tiep theo",
       "focusInput": "Tap trung nhap",
       "wpm": "WPM",
@@ -660,7 +660,7 @@
         "features": "Tính năng",
         "loop": "Lộ trình hàng ngày",
         "modules": "Học phần",
-        "community": "Cộng đồng",
+        "community": "Truyện tranh",
         "pricing": "Bảng giá",
         "faq": "Câu hỏi thường gặp",
         "login": "Đăng nhập",
@@ -688,7 +688,7 @@
           "greet": "Xin chào Hae-eun",
           "sub": "Lộ trình hàng ngày đã sẵn sàng · 4 bước, ~22 phút"
         },
-        "eyebrow": "Ra mắt v3.0 · Lộ trình học mới & cộng đồng",
+        "eyebrow": "v3.0 · Lộ trình mới & truyện tranh",
         "titleKo": "DuHan",
         "titlePre": "Make Korean",
         "titleUnderlined": "một phần thói quen của bạn",
@@ -709,13 +709,13 @@
           "t": "Topik II",
           "v": "Cấp 5 · 87%"
         },
-        "sub": "Mỗi ngày một lộ trình học tập được thiết kế tỉ mỉ · kết hợp từ vựng, ngữ pháp, TOPIK, phim ảnh, podcast, bài đọc và dịch thuật cộng đồng · Dựa trên mô hình ghi nhớ FSRS, cùng nhịp thở với tốc độ học tập của bạn."
+        "sub": "Lộ trình học hằng ngày nối từ vựng, ngữ pháp, TOPIK, truyện tranh, podcast và bài đọc — với mô hình ghi nhớ FSRS."
       },
       "logos": {
         "v1": "Đọc sâu trong ngữ cảnh thực tế",
-        "v2": "Nghe âm thanh thực tế từ phim ảnh & podcast",
+        "v2": "Luyện nghe podcast",
         "v3": "Ôn tập thông minh với thuật toán FSRS",
-        "v4": "Dịch thuật cộng đồng & Hỗ trợ lẫn nhau",
+        "v4": "Đọc truyện tranh theo cấp độ",
         "v5": "Đồng bộ tiến trình trên tất cả các nền tảng"
       },
       "features": {
@@ -740,14 +740,14 @@
           "pill": "/ Cải thiện TOPIK II trung bình: 1.4 cấp"
         },
         "t6": {
-          "title": "Cộng đồng bản xứ · Dịch thuật",
-          "desc": "Không chắc chắn về bản dịch? Hãy đặt tiền thưởng để nhận trợ giúp từ người bản xứ.",
-          "pill": "/ Hơn 1.2k nhóm trợ giúp hoạt động"
+          "title": "Truyện tranh · Đọc theo câu",
+          "desc": "Mở truyện tranh, đọc theo câu, chạm để tra nghĩa và lưu từ mới.",
+          "pill": "/ Thư viện truyện tranh theo cấp độ"
         },
         "t5": {
-          "title": "Phim ảnh · Podcast · Đọc hiểu nhập vai",
+          "title": "Truyện tranh · Podcast · Đọc hiểu",
           "pill": "/ Hơn 4.800 tài liệu học tập · Cập nhật hàng tuần",
-          "desc": "Trích đoạn phim Hàn, podcast Spotify, bài báo ngắn — chuyển âm một chạm, phụ đề song ngữ, chạm để dịch từ mới vào thẻ từ · Biến việc cày phim thành cách học thú vị nhất."
+          "desc": "Truyện tranh, podcast, bài báo ngắn — tô sáng theo câu, song ngữ, chạm để lưu từ."
         },
         "title": "Bộ công cụ học tiếng Hàn tất cả trong một",
         "sub": "Từ bảng chữ cái đến TOPIK cấp 6, bao trùm mọi tình huống trong hành trình học tiếng Hàn của bạn — không còn phải chắp vá mười ứng dụng khác nhau."
@@ -768,7 +768,7 @@
         "s3": {
           "label": "BƯỚC 3 · Di chuyển",
           "title": "Lắng nghe",
-          "desc": "Clip podcast hoặc phim Hàn thực tế · Phụ đề song ngữ · Lưu từ vựng tức thì.",
+          "desc": "Podcast và truyện tranh thực tế · Song ngữ · Lưu từ tức thì.",
           "preview": "Podcast 6 phút"
         },
         "s4": {
@@ -805,9 +805,9 @@
         },
         "m3": {
           "title": "Phương tiện · Luyện nghe tốc độ",
-          "desc": "Tạm biệt các bài luyện nghe nhàm chán. Thư viện khổng lồ gồm các podcast và video thực tế, hỗ trợ tốc độ từ 0.5x đến 1.5x, đồng bộ bản chép lời và lưu từ vựng chỉ bằng một chạm.",
-          "tag1": "4.800+ Clip",
-          "tag2": "Phụ đề song ngữ",
+          "desc": "Tạm biệt bài luyện nghe nhàm chán. Thư viện podcast thực tế, tốc độ 0.5x–1.5x, transcript đồng bộ, lưu từ một chạm.",
+          "tag1": "Thư viện podcast",
+          "tag2": "Transcript đồng bộ",
           "tag3": "Nhấn để lưu",
           "tag4": "Độ khó phân cấp",
           "link": "Khám phá Mô-đun Đắm mình →",
@@ -828,23 +828,23 @@
       },
       "community": {
         "s1": {
-          "l": "Bạn học",
-          "s": "Cùng nhau phát triển"
+          "l": "Truyện theo cấp độ",
+          "s": "Từng bước"
         },
         "s2": {
-          "l": "Sổ từ vựng công khai",
-          "s": "Tác vụ chia sẻ tài nguyên"
+          "l": "Đọc theo câu",
+          "s": "Tô sáng đồng bộ"
         },
         "s3": {
-          "l": "Mẹo học tập",
-          "s": "Chia sẻ bài học kinh nghiệm"
+          "l": "Chạm để lưu từ",
+          "s": "Ôn từ vựng"
         },
         "s4": {
           "l": "Chuỗi hàng ngày",
           "s": "Tiếp tục cố gắng"
         },
-        "title": "Đừng học một mình, hãy cùng nhau tiến xa hơn.",
-        "sub": "Chia sẻ thẻ từ vựng, trao đổi mẹo ôn thi và cùng chứng kiến sự trưởng thành của nhau · Cộng đồng K-Soft giúp việc học tiếng Hàn bớt cô đơn hơn."
+        "title": "Đọc truyện tranh, dễ duy trì",
+        "sub": "Truyện tranh theo cấp độ, đọc theo câu, lưu từ mới — biến đọc tiếng Hàn thành thói quen hằng ngày."
       },
       "pricing": {
         "perMonth": "/ tháng",
@@ -861,16 +861,16 @@
         "pro": {
           "f1": "<b>Không giới hạn</b> từ mới + Ôn tập FSRS",
           "f2": "Tất cả khóa học + <b>Tất cả đề thi TOPIK 1-6</b>",
-          "f3": "Thư viện nội dung đầy đủ + <b>Bản chép lời thông minh</b>",
+          "f3": "Toàn bộ podcast & truyện tranh",
           "f4": "<b>Đánh giá viết bằng AI</b> + Luyện nghe tốc độ",
-          "f5": "Không giới hạn tài nguyên cộng đồng",
+          "f5": "Đọc theo cấp độ không giới hạn",
           "f6": "Đồng bộ hóa tiến độ thời gian thực",
           "title": "Gói Plus",
           "desc": "Mở khóa tất cả các tính năng AI và nội dung nâng cao.",
           "cta": "Mở khóa Plus ngay"
         },
         "title": "Chọn một gói và bắt đầu học",
-        "sub": "Tham gia cộng đồng toàn cầu và mở khóa toàn bộ trải nghiệm học tiếng Hàn cùng AI.",
+        "sub": "Mở khóa trải nghiệm học tiếng Hàn AI đầy đủ.",
         "free": {
           "title": "Gói miễn phí",
           "desc": "Bắt đầu hành trình của bạn miễn phí.",
@@ -878,7 +878,7 @@
           "f1": "<b>5 từ mới</b> mỗi ngày",
           "f2": "Giới hạn <b>30 thẻ ôn tập</b> mỗi ngày",
           "f3": "Truy cập <b>khóa học cơ bản</b> (L1–L2)",
-          "f4": "Chế độ <b>xem trước</b> phương tiện",
+          "f4": "Xem trước podcast & truyện tranh",
           "f5": "Đề thi TOPIK đã chọn",
           "f6": "Phản hồi AI bị giới hạn",
           "cta": "Bắt đầu miễn phí"
@@ -898,11 +898,11 @@
           "quote": "Tôi từng dùng Anki nhưng thấy rất áp lực. DuHan đã tinh gọn thành 'chỉ với 4 bước này', và tôi đã kiên trì suốt một năm qua. Tôi đã đỗ TOPIK II Cấp 5!"
         },
         "t2": {
-          "tag1": "Học qua phim K-Drama",
+          "tag1": "Học qua truyện tranh",
           "tag2": "3 tháng",
           "name": "Xiao Ke",
           "meta": "Sinh viên đại học",
-          "quote": "Không còn phải phụ thuộc vào vietsub nữa. Tôi chỉ cần nhấn vào một từ, từ đó sẽ được thêm vào thẻ học, và tôi ôn lại vào ngày hôm sau — biến việc xem phim truyền hình trở thành cách tốt nhất để học tập."
+          "quote": "Đọc truyện tranh không còn phụ thuộc vào bản dịch. Chạm vào từ, từ vào thẻ, hôm sau ôn lại."
         },
         "t3": {
           "tag1": "TA bản xứ",
@@ -939,9 +939,9 @@
           "head": "Sản phẩm",
           "l1": "Tính năng",
           "l3": "Luyện thi TOPIK",
-          "l4": "Phương tiện & Luyện nghe",
+          "l4": "Nghe podcast",
           "l5": "Đọc theo cấp độ",
-          "l6": "Cộng đồng"
+          "l6": "Truyện tranh"
         },
         "col2": {
           "head": "Học",
@@ -1038,7 +1038,7 @@
           "f1": "Tối đa 20 từ mới/ngày",
           "f2": "Flashcard / Chính tả / Trắc nghiệm",
           "f3": "Test Mode: 1 lần/ngày",
-          "f4": "Video/Podcast: 2 mục/ngày",
+          "f4": "Podcast/Truyện tranh: 2 mục/ngày",
           "f5": "Chỉ một phần đề TOPIK chọn lọc"
         }
       },
@@ -1053,7 +1053,7 @@
           "f2": "FSRS không giới hạn",
           "f3": "Kho đề TOPIK đầy đủ",
           "f4": "Truy cập media đầy đủ",
-          "f5": "Gia sư ngữ pháp AI (không giới hạn)"
+          "f5": "Gia sư ngữ pháp AI (dùng API key của bạn)"
         }
       },
       "lifetime": {
@@ -1100,11 +1100,12 @@
         "speed": "Tốc độ nghe"
       },
       "tools": {
-        "media": "Thư viện video/podcast",
+        "media": "Thư viện podcast/truyện tranh",
         "mediaFree": "2 mục/ngày",
         "mediaPro": "Đầy đủ",
         "ai": "AI ngữ pháp",
-        "aiFree": "3 lần/ngày",
+        "aiFree": "Dùng API key của bạn",
+        "aiPro": "Dùng API key của bạn (không gồm credit AI)",
         "pdf": "Xuất PDF",
         "pdfPro": "Mọi định dạng"
       }
@@ -1121,7 +1122,7 @@
       },
       "q3": {
         "q": "Gói trọn đời có bao gồm tính năng tương lai không?",
-        "a": "Có. Gói trọn đời bao gồm mọi cập nhật Pro trong tương lai, kể cả khóa học và nâng cấp AI."
+        "a": "Có. Gói trọn đời bao gồm mọi cập nhật Pro trong tương lai, kể cả khóa học mới. Tính năng AI luôn chạy bằng API key của bạn và không bao gồm credit AI."
       }
     },
     "footer": {
@@ -1436,7 +1437,7 @@
     "notStarted": "Chưa bắt đầu",
     "continueReading": "Tiếp tục đọc",
     "unknownSource": "Nguồn không xác định",
-    "levelNum": "${levelDisplay}级",
+    "levelNum": "Cấp {{count}}",
     "tenThousand": "Mười nghìn",
     "hanok": "Hanok",
     "village": "Ngôi làng",
@@ -1842,7 +1843,7 @@
       "hanjaVocab": "Tu vung Han tu",
       "loginHint": "Dang nhap de dong bo tien do tren moi thiet bi.",
       "topik": {
-        "meta": "Ky {{round}} nam {{year}}"
+        "meta": "Đề thi cũ & thi thử"
       },
       "typing": {
         "testsCount": "{{count}} bai luyen"
@@ -2649,7 +2650,7 @@
     },
     "summary": {
       "title": "Tổng quan học tập",
-      "streak": "Chuỗi {count} ngày",
+      "streak": "Chuỗi {{count}} ngày",
       "progress": "Tiến độ hôm nay",
       "minutes": "phút",
       "due": "Ôn tập",
@@ -2777,8 +2778,8 @@
       "notebook": "So tay",
       "reviewStatus": "Trang thai on tap",
       "vocabDueToday": "Tu can on hom nay",
-      "minutesAgo": "${diffMin}m",
-      "hoursAgo": "${Math.floor(diffMin / 60)}h",
+      "minutesAgo": "{{count}}phút trước",
+      "hoursAgo": "{{count}}giờ trước",
       "modules": {
         "review": "复习",
         "grammar": "语法",
@@ -2786,7 +2787,7 @@
         "topik": "TOPIK"
       },
       "greeting": "Xin chào",
-      "tasksLeftSummary": "还有 ${taskCount} 项任务待完成",
+      "tasksLeftSummary": "Hôm nay còn {{count}} nhiệm vụ",
       "allDone": "Nhiệm vụ hôm nay đã hoàn thành ✓",
       "weeklyGoal": "Mục tiêu hàng tuần",
       "hours": "giờ",
@@ -2806,8 +2807,8 @@
       "reviewCta": "Xem xét lại",
       "noUpcomingReviews": "Chưa có lượt ôn tập",
       "justNow": "刚刚",
-      "dayJoined": "${diffDay}天前",
-      "approxTime": "学习了 ${minutes} 分钟",
+      "dayJoined": "Đã tham gia {{count}} ngày",
+      "approxTime": "Khoảng {{count}} phút",
       "friendActivity": "Bạn học",
       "noFriendActivity": "Hiện chưa có bạn học nào trực tuyến",
       "vocabBook": "Giờ",
@@ -2825,16 +2826,16 @@
       "logout": "Thoát",
       "primaryAction": {
         "reviewEyebrow": "Ôn tập · REVIEW",
-        "reviewTitle": "${dueNow} 张到期卡片",
-        "reviewSubtitle": "预计 ${estMin} 分钟 · FSRS 智能复习",
+        "reviewTitle": "{{count}} thẻ sắp hết hạn",
+        "reviewSubtitle": "Khoảng {{minutes}} phút · Ôn tập FSRS",
         "startReview": "Bắt đầu ôn tập →",
         "challengeEyebrow": "Thử thách hôm nay · CHALLENGE",
         "continueChallenge": "Tiếp tục thử thách →",
         "weakAreaEyebrow": "Cải thiện phần yếu · WEAK AREA",
-        "weakAreaTitle": "${weak.label} · ${weak.score} 分",
+        "weakAreaTitle": "{{label}} · {{score}}%",
         "strengthen": "Luyện tập chuyên đề →",
         "grammarEyebrow": "Tiếp tục học · GRAMMAR",
-        "grammarTitle": "第 ${courseProgress.lastUnitIndex + 1} 单元",
+        "grammarTitle": "Bài {{unit}}",
         "continueLesson": "Tiếp tục học →",
         "podcastEyebrow": "Đắm chìm hôm nay · LISTEN",
         "podcastTitle": "Gợi ý podcast hôm nay",
@@ -3643,7 +3644,7 @@
   },
   "learnerSummary": {
     "title": "Tổng quan học tập",
-    "streak": "Đã học liên tục {count} ngày",
+    "streak": "Đã học liên tục {{count}} ngày",
     "progress": "Tiến độ hôm nay",
     "minutes": "phút",
     "completed": "✨ Đã hoàn thành mục tiêu hôm nay!",
@@ -4066,7 +4067,11 @@
       "summaryDescription": "Xem trạng thái trước, vào điều khiển chi tiết sau, để trang bảo mật không biến thành một đống biểu mẫu."
     },
     "level": "Trình độ",
-    "dayStreak": "ngày liên tiếp"
+    "dayStreak": "ngày liên tiếp",
+    "notifications": "Thông báo",
+    "language": "Ngôn ngữ",
+    "subscription": "Đăng ký",
+    "signOut": "Đăng xuất"
   },
   "topikExamList": {
     "review": "Ôn tập",
@@ -4400,7 +4405,7 @@
       "shareDisabled": "Đã vô hiệu hóa liên kết chia sẻ",
       "shareDisableFailed": "Không thể tắt chia sẻ vào lúc này.",
       "title": "Đọc hiểu cổ điển",
-      "subtitle": "Một tiêu điểm Wikipedia thay đổi luân phiên, cùng tính năng tải lên tệp EPUB cộng đồng với các bản nháp cá nhân và quy trình ôn tập.",
+      "subtitle": "Một tiêu điểm Wikipedia luân phiên, cùng EPUB bạn tải lên với bản nháp và quy trình duyệt.",
       "myUploads": "Tệp tải lên của tôi",
       "uploadCta": "Tải tệp EPUB lên",
       "myUploadsSubtitle": "Bản nháp, tác vụ đang xử lý, bài nộp bị từ chối và tệp EPUB đã xuất bản.",
@@ -4615,7 +4620,7 @@
       "description": "Củng cố trí nhớ dài hạn với phương pháp lặp lại ngắt quãng phù hợp với bạn.",
       "estimatedTime": "Thời gian dự kiến: ~{{min}} phút",
       "start": "Bắt Đầu Ôn",
-      "recommendedToday": "Recommended today: ${recommendedCount} words"
+      "recommendedToday": "Hôm nay đề xuất: {{count}} từ"
     },
     "dashboard": {
       "title": "Ôn Tập Hàng Ngày",
@@ -4711,7 +4716,7 @@
     }
   },
   "mediaHub": {
-    "subtitle": "Video, podcast và bài đọc"
+    "subtitle": "Podcast, truyện tranh và bài đọc"
   },
   "relativeTime": {
     "daysAgo": "{{count}} ngày trước",
@@ -4799,7 +4804,8 @@
         "profile": "Cai dat ho so"
       },
       "active": "Dang hoat dong",
-      "aiCredits": "Tin dung AI",
+      "aiCredits": "API key AI (của bạn)",
+      "aiByok": "Key của bạn",
       "badge": "Quan ly goi dang ky",
       "billingHelp": {
         "body": "Can ho tro ve hoa don, chung tu hoac phuong thuc thanh toan? Chung toi se giup ban.",
@@ -4812,8 +4818,8 @@
       "enabled": "Da bat",
       "entitlements": {
         "ai": {
-          "body": "Su dung khong gioi han cham bai viet AI, giai thich cau va tro ly hoc tap thong minh.",
-          "title": "Cong cu hoc AI"
+          "body": "Chấm bài viết AI, giải thích câu và trợ lý học tập chạy bằng API key của bạn; gói đăng ký không gồm credit AI.",
+          "title": "Tính năng AI (API key của bạn)"
         },
         "course": {
           "body": "Mo khoa tat ca khoa hoc cao cap, bai luyen va noi dung ky thi theo goi cua ban.",
@@ -4824,7 +4830,7 @@
           "title": "Cong cu xuat file"
         },
         "media": {
-          "body": "Mo khoa podcast day du, dieu khien phat video va quyen truy cap doc nang cao.",
+          "body": "Mở khóa podcast đầy đủ, đọc truyện tranh và quyền truy cập đọc nâng cao.",
           "title": "Quyen loi media"
         }
       },
@@ -4880,7 +4886,7 @@
       "charsUnit": "ký tự",
       "remainingChars": "còn lại {{count}}",
       "answerArea": "Vùng trả lời",
-      "questionX": "Question ${evaluation.questionNumber}",
+      "questionX": "Câu {{num}}",
       "fillBlank": "Điền vào chỗ trống",
       "graphEssay": "Viết bài luận biểu đồ",
       "opinionEssay": "Bài luận nêu ý kiến",
@@ -4897,19 +4903,19 @@
       "saved": "✓ Đã lưu",
       "saveError": "Lưu thất bại",
       "saveIdle": "Tự động lưu",
-      "mobileHeaderSubtitle": "Question ${activeQuestion} · ${answeredCount}/${questions.length} answered",
+      "mobileHeaderSubtitle": "Câu hỏi {{active}} · Đã trả lời {{answered}} / {{total}}",
       "time": "Thời gian",
       "progress": "Tiến độ",
       "submitButton": "Nộp",
       "submitConfirmTitle": "Nộp bài thi?",
-      "submitConfirmDesc": "Answered ${answeredCount}/${totalQuestions} questions. You cannot change your answers after submitting.",
+      "submitConfirmDesc": "Đã làm {{ans}} / {{total}} câu. Sau khi nộp sẽ không thể sửa đáp án.",
       "continueForm": "Tiếp tục",
       "submitting": "Đang nộp...",
       "confirmSubmit": "Xác nhận nộp bài",
       "exitConfirmTitle": "Thoát kỳ thi?",
       "exitConfirmDesc": "Xác nhận thoát",
       "exiting": "Đang thoát...",
-      "maxLength": "Max ${maxLength} chars",
+      "maxLength": "Tối đa {{count}} ký tự",
       "wongojiAnswer": "Đáp án Wongoji",
       "desktopReminderAutosave": "Bản nháp tự động lưu khi làm bài. Trạng thái lưu ở tiêu đề và thanh bên là chế độ chỉ đọc.",
       "desktopReminderFlow": "Câu 51-52 chấm điểm cao cho việc hoàn thành ngắn gọn. Câu 53-54 chấm điểm cao cho cấu trúc và sự mạch lạc.",
@@ -4931,8 +4937,8 @@
       "pending": "Đang chờ",
       "quickChecks": "Kiểm tra nhanh",
       "submittedTitle": "Đã nộp thành công!",
-      "submittedDesc": "Answered ${answeredCount} / ${questions.length} questions. Waiting for AI evaluation...",
-      "desktopQuestionMeta": "Question ${currentQuestion.number} · ${currentQuestionTypeLabel} · ${currentQuestion.score} pts",
+      "submittedDesc": "Đã làm {{ans}} / {{total}} câu. Đang chờ AI chấm điểm...",
+      "desktopQuestionMeta": "Câu {{num}} · {{type}} · {{score}} điểm",
       "collapseImage": "Thu gọn ảnh",
       "expandImage": "Mở rộng ảnh",
       "examStatus": "Trạng thái kỳ thi",
@@ -4952,7 +4958,7 @@
       "retriggering": "Đang thử lại...",
       "retriggerCooldown": "Thử lại sau {{count}} giây",
       "retrigger": "Đánh giá lại",
-      "maxScore": "Max ${maxScore}",
+      "maxScore": "Tối đa {{score}}",
       "scoreLabel": "Điểm số:",
       "dimScores": "Điểm số theo tiêu chí",
       "originalText": "Câu trả lời gốc của bạn",
@@ -5008,9 +5014,9 @@
     "editQuestion": "Chỉnh sửa câu hỏi",
     "deleteQuestion": "Xóa câu hỏi",
     "report": "Báo cáo",
-    "openAuthorProfile": "View ${question.author.name}'s profile",
+    "openAuthorProfile": "Xem hồ sơ của {{name}}",
     "answersZero": "Chưa có câu trả lời",
-    "answers": "${question.answers.length} answers",
+    "answers": "{{count}} câu trả lời",
     "editQuestionDescription": "Cập nhật tiêu đề, chủ đề và thông tin chi tiết cho câu hỏi này.",
     "saveEdit": "Lưu thay đổi",
     "deleteQuestionConfirm": "Hành động này sẽ xóa toàn bộ luồng hỏi đáp khỏi bảng Hỏi & Đáp.",

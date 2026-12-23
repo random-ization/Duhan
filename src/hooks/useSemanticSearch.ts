@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAction } from 'convex/react';
 import { EMBEDDINGS, type EmbeddingSearchResult } from '../utils/convexRefs';
+import { getHfTokenArg } from '../utils/byok';
 
 export type SemanticSearchState = {
   results: EmbeddingSearchResult[];
@@ -51,7 +52,7 @@ export function useSemanticSearch(
       setError(null);
 
       timerRef.current = setTimeout(() => {
-        searchSimilar({ query: trimmed, sourceTable, limit })
+        searchSimilar({ query: trimmed, sourceTable, limit, hfToken: getHfTokenArg() })
           .then(res => {
             if (gen !== abortRef.current) return; // stale
             setResults(res);

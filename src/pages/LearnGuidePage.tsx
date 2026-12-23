@@ -14,7 +14,7 @@ import {
 } from '../seo/learnGuides';
 import { useCurrentLanguage } from '../hooks/useLocalizedNavigate';
 
-const SITE_URL = 'https://koreanstudy.me';
+const SITE_URL = 'https://duhan.vercel.app';
 
 const PAGE_COPY = {
   en: {

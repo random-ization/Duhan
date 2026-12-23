@@ -13,7 +13,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const SITE_URL = 'https://koreanstudy.me';
+const SITE_URL = 'https://duhan.vercel.app';
 
 // Generate sitemap.xml
 function generateSitemap() {

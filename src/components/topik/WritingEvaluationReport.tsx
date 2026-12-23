@@ -9,7 +9,7 @@
  */
 
 import React, { useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useAction, useQuery } from 'convex/react';
 import { Award, BookOpen, CheckCircle2, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -17,6 +17,8 @@ import { Button } from '../ui';
 import { api } from '../../../convex/_generated/api';
 import type { Id } from '../../../convex/_generated/dataModel';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { aRef, type ByokArg } from '../../utils/convexRefs';
+import { byokRequiredMessage, getByokArg, hasByokKey, isByokRequiredError } from '../../utils/byok';
 import { MobileImmersiveHeader } from '../mobile/MobileImmersiveHeader';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -260,7 +262,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           <div className="min-w-0">
             <div className={cn('font-black text-foreground', isMobile ? 'text-sm' : '')}>
               {t('topikWriting.session.questionX', {
-                questionNumber: evaluation.questionNumber,
+                num: evaluation.questionNumber,
                 defaultValue: `Question ${evaluation.questionNumber}`,
               })}
             </div>
@@ -400,7 +402,15 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
   const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
   const result = useQuery(api.aiWritingEvaluation.getEvaluations, { sessionId });
-  const retriggerEvaluation = useMutation(api.topikWriting.submitSession);
+  // BYOK: grading is triggered from the client with the user's own key.
+  // The server never schedules it (scheduler args would persist the key).
+  const evaluateSubmission = useAction(
+    aRef<
+      { sessionId: Id<'topik_writing_sessions'>; language?: string; byok?: ByokArg },
+      { success: boolean; errorCode?: string; error?: string; questionsEvaluated: number }
+    >('aiWritingEvaluation:evaluateSubmission')
+  );
+  const autoEvaluateStartedRef = React.useRef(false);
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [retryCooldownUntil, setRetryCooldownUntil] = useState(0);
@@ -414,6 +424,44 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
     }, 1000);
     return () => globalThis.window.clearInterval(timer);
   }, [retryCooldownUntil]);
+
+  const sessionStatus = result?.session?.status;
+  React.useEffect(() => {
+    if (sessionStatus !== 'EVALUATING' || autoEvaluateStartedRef.current) return;
+    if (!hasByokKey()) {
+      setRetryError(byokRequiredMessage(i18n.language));
+      return;
+    }
+    autoEvaluateStartedRef.current = true;
+    setRetrying(true);
+    void evaluateSubmission({ sessionId, language: i18n.language, byok: getByokArg() })
+      .then(res => {
+        if (!res.success && res.errorCode !== 'EVALUATION_ALREADY_RUNNING') {
+          setRetryError(
+            res.errorCode === 'BYOK_REQUIRED'
+              ? byokRequiredMessage(i18n.language)
+              : res.error ||
+                  t('topikWriting.report.retryFailed', {
+                    defaultValue: 'Retry failed. Please try again later.',
+                  })
+          );
+          autoEvaluateStartedRef.current = false;
+        }
+      })
+      .catch((error: unknown) => {
+        setRetryError(
+          isByokRequiredError(error)
+            ? byokRequiredMessage(i18n.language)
+            : error instanceof Error
+              ? error.message
+              : t('topikWriting.report.retryFailed', {
+                  defaultValue: 'Retry failed. Please try again later.',
+                })
+        );
+        autoEvaluateStartedRef.current = false;
+      })
+      .finally(() => setRetrying(false));
+  }, [sessionStatus, evaluateSubmission, sessionId, i18n.language, t]);
 
   // ── Loading ──────────────────────────────────────────────────────────────
   if (result === undefined) {
@@ -506,21 +554,36 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
   const sessionAnswers = (session.answers as Record<string, string> | undefined) ?? {};
 
   // ── Still evaluating ─────────────────────────────────────────────────────
-  if (session.status === 'EVALUATING') {
+  if (session.status === 'EVALUATING' || session.status === 'EVALUATING_RUNNING') {
     const evaluatingContent = (
       <EvaluatingScreen
         onRetry={() => {
           if (retryCooldownSeconds > 0) return;
+          if (!hasByokKey()) {
+            setRetryError(byokRequiredMessage(i18n.language));
+            return;
+          }
           setRetrying(true);
           setRetryError(null);
-          void retriggerEvaluation({ sessionId, language: i18n.language })
-            .then(() => {
+          void evaluateSubmission({ sessionId, language: i18n.language, byok: getByokArg() })
+            .then(res => {
               setRetryCooldownUntil(Date.now() + 8000);
               setRetryNow(Date.now());
+              if (!res.success && res.errorCode !== 'EVALUATION_ALREADY_RUNNING') {
+                setRetryError(
+                  res.errorCode === 'BYOK_REQUIRED'
+                    ? byokRequiredMessage(i18n.language)
+                    : res.error ||
+                        t('topikWriting.report.retryFailed', {
+                          defaultValue: 'Retry failed. Please try again later.',
+                        })
+                );
+              }
             })
             .catch((error: unknown) => {
-              const msg =
-                error instanceof Error
+              const msg = isByokRequiredError(error)
+                ? byokRequiredMessage(i18n.language)
+                : error instanceof Error
                   ? error.message
                   : t('topikWriting.report.retryFailed', {
                       defaultValue: 'Retry failed. Please try again later.',
@@ -652,7 +715,7 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
                 score={e.score}
                 maxScore={QUESTION_MAX_SCORES[e.questionNumber] ?? 50}
                 label={t('topikWriting.session.questionX', {
-                  questionNumber: e.questionNumber,
+                  num: e.questionNumber,
                   defaultValue: `Question ${e.questionNumber}`,
                 })}
                 compact={isMobile}

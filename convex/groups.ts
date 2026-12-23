@@ -1,3 +1,6 @@
+// OFFLINE 2026-12-23: create, listMine, getDetail, invite, respondInvite, leave, listIncomingInvites, getWeeklyLeaderboard, getRecentActivity converted to internal functions
+// (web UI removed, no Android caller). Logic and tables kept for possible revival.
+// Still public: none — no web/Android caller remains.
 /**
  * Study groups MVP (community v2).
  *
@@ -13,8 +16,7 @@
 import { ConvexError, v } from 'convex/values';
 import { type FunctionReference, makeFunctionReference } from 'convex/server';
 import type { Doc, Id } from './_generated/dataModel';
-import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
-import { internal } from './_generated/api';
+import { type MutationCtx, type QueryCtx, internalMutation, internalQuery } from './_generated/server';
 import { getAuthUserId, getOptionalAuthUserId } from './utils';
 import { buildGroupAcceptedCopy, buildGroupInviteCopy, resolveNotificationLanguage } from './notificationCopy';
 import { getCurrentWeekIdentifier } from './xp';
@@ -185,7 +187,7 @@ async function buildGroupDto(
   };
 }
 
-export const create = mutation({
+export const create = internalMutation({
   args: {
     name: v.string(),
     description: v.optional(v.string()),
@@ -217,12 +219,12 @@ export const create = mutation({
       role: 'owner',
       joinedAt: now,
     });
-    await ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId });
+    // Achievements/XP writes are disabled (2026-12-23): evaluateUserAchievements no longer triggered here.
     return { groupId };
   },
 });
 
-export const listMine = query({
+export const listMine = internalQuery({
   args: {},
   handler: async (ctx): Promise<StudyGroupDto[]> => {
     const userId = await getOptionalAuthUserId(ctx);
@@ -247,7 +249,7 @@ export const listMine = query({
   },
 });
 
-export const getDetail = query({
+export const getDetail = internalQuery({
   args: {
     groupId: v.id('study_groups'),
   },
@@ -294,7 +296,7 @@ export const getDetail = query({
   },
 });
 
-export const invite = mutation({
+export const invite = internalMutation({
   args: {
     groupId: v.id('study_groups'),
     targetUserId: v.id('users'),
@@ -362,7 +364,7 @@ export const invite = mutation({
   },
 });
 
-export const respondInvite = mutation({
+export const respondInvite = internalMutation({
   args: {
     inviteId: v.id('study_group_invites'),
     action: v.union(v.literal('accept'), v.literal('decline')),
@@ -410,7 +412,7 @@ export const respondInvite = mutation({
       await ctx.db.patch(group._id, { memberCount: group.memberCount + 1 });
     }
     await ctx.db.patch(invite._id, { status: 'accepted', respondedAt: Date.now() });
-    await ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId });
+    // Achievements/XP writes are disabled (2026-12-23): evaluateUserAchievements no longer triggered here.
 
     const accepterName = await loadUserName(ctx, userId);
     const inviterLanguage = await resolveNotificationLanguage(ctx, invite.inviterId);
@@ -432,7 +434,7 @@ export const respondInvite = mutation({
   },
 });
 
-export const leave = mutation({
+export const leave = internalMutation({
   args: {
     groupId: v.id('study_groups'),
   },
@@ -452,7 +454,7 @@ export const leave = mutation({
   },
 });
 
-export const listIncomingInvites = query({
+export const listIncomingInvites = internalQuery({
   args: {},
   handler: async (ctx): Promise<StudyGroupInviteDto[]> => {
     const userId = await getOptionalAuthUserId(ctx);
@@ -486,7 +488,7 @@ export const listIncomingInvites = query({
   },
 });
 
-export const getWeeklyLeaderboard = query({
+export const getWeeklyLeaderboard = internalQuery({
   args: {
     groupId: v.id('study_groups'),
   },
@@ -539,7 +541,7 @@ export const getWeeklyLeaderboard = query({
   },
 });
 
-export const getRecentActivity = query({
+export const getRecentActivity = internalQuery({
   args: {
     groupId: v.id('study_groups'),
     limit: v.optional(v.number()),

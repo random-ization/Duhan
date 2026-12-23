@@ -4,6 +4,7 @@ import { BookOpen, Plus, Loader2 } from 'lucide-react';
 import { NoArgs, aRef, mRef, qRef } from '../../utils/convexRefs';
 import { UnitListItem } from './UnitListItem';
 import { ReadingEditor, UnitContent } from './ReadingEditor';
+import { getByokArg, type ByokArg } from '../../utils/byok';
 
 interface Institute {
   _id: string; // Convex ID
@@ -95,7 +96,9 @@ export const ReadingContentManager: React.FC = () => {
     >('units:save')
   );
   const analyzeTextAction = useAction(
-    aRef<{ text: string }, { tokenCount: number; tokens: unknown }>('ai:analyzeText')
+    aRef<{ text: string; byok?: ByokArg }, { tokenCount: number; tokens: unknown }>(
+      'ai:analyzeText'
+    )
   );
 
   // ========================================
@@ -171,10 +174,10 @@ export const ReadingContentManager: React.FC = () => {
       // But here we want "Save and Analyze" behavior.
       // Let's optimisticly analyze if missing.
       if (!analysisData && editingUnit.readingText) {
-        const result = (await analyzeTextAction({ text: editingUnit.readingText })) as
-          | { tokens: unknown; tokenCount: number }
-          | null
-          | undefined;
+        const result = (await analyzeTextAction({
+          text: editingUnit.readingText,
+          byok: getByokArg(),
+        })) as { tokens: unknown; tokenCount: number } | null | undefined;
         if (result) {
           analysisData = result.tokens;
         }
@@ -213,10 +216,10 @@ export const ReadingContentManager: React.FC = () => {
     if (!editingUnit?.readingText) return;
     setAnalyzing(true);
     try {
-      const result = (await analyzeTextAction({ text: editingUnit.readingText })) as
-        | { tokens: unknown; tokenCount: number }
-        | null
-        | undefined;
+      const result = (await analyzeTextAction({
+        text: editingUnit.readingText,
+        byok: getByokArg(),
+      })) as { tokens: unknown; tokenCount: number } | null | undefined;
       if (result) {
         alert(`AI 分析完成！生成 ${result.tokenCount} 个词形映射。请点击保存以应用。`);
         setEditingUnit(prev =>

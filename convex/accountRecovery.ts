@@ -167,7 +167,7 @@ function buildAppUrl(): string {
     process.env.VITE_APP_URL ||
     process.env.APP_URL ||
     process.env.SITE_URL ||
-    'http://localhost:3000'
+    'https://duhan.vercel.app'
   );
 }
 
@@ -191,12 +191,12 @@ async function sendRecoveryEmail(args: {
   const from = process.env.RESEND_FROM_EMAIL?.trim() || process.env.EMAIL_FROM?.trim();
 
   if (!apiKey || !from) {
-    authLogger.warn(`Email provider not configured. To=${args.to}`);
-    return;
+    authLogger.error(`Email provider not configured. To=${args.to}`);
+    throw new ConvexError('EMAIL_SEND_FAILED');
   }
 
   const resend = new Resend(apiKey);
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from,
     to: args.to,
     subject: args.subject,
@@ -214,6 +214,12 @@ async function sendRecoveryEmail(args: {
       </div>
     `,
   });
+  if (error) {
+    authLogger.error(
+      `Resend failed to send recovery email. To=${args.to} name=${error.name} message=${error.message}`
+    );
+    throw new ConvexError('EMAIL_SEND_FAILED');
+  }
 }
 
 async function createOneTimeToken(

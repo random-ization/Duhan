@@ -1,3 +1,6 @@
+// OFFLINE 2026-12-23: getWeeklyTop, getWeeklyOverview, getLeaderboardSnapshot converted to internal functions
+// (web UI removed, no Android caller). Logic and tables kept for possible revival.
+// Still public: getMyRank (Android still calls it).
 /**
  * Weekly leaderboard queries (D3).
  *
@@ -21,7 +24,7 @@
  * beyond the product's current active-user count.
  */
 
-import { query, type QueryCtx } from './_generated/server';
+import { query, type QueryCtx, internalQuery } from './_generated/server';
 import { v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import { getOptionalAuthUserId } from './utils';
@@ -166,7 +169,7 @@ function neighbourSliceIndex(visibleRanked: RankedRow[], viewerId: Id<'users'> |
   return visibleRanked.findIndex(({ row }) => row.userId === viewerId);
 }
 
-export const getWeeklyTop = query({
+export const getWeeklyTop = internalQuery({
   args: {
     limit: v.optional(v.number()),
   },
@@ -222,7 +225,7 @@ export const getMyRank = query({
   },
 });
 
-export const getWeeklyOverview = query({
+export const getWeeklyOverview = internalQuery({
   args: {},
   handler: async (ctx): Promise<WeeklyOverview> => {
     const weekIdentifier = getCurrentWeekIdentifier();
@@ -247,7 +250,7 @@ export const getWeeklyOverview = query({
  * from one scan + one user-doc batch, instead of fanning out into three
  * separate `useQuery` calls that each re-scan the table.
  */
-export const getLeaderboardSnapshot = query({
+export const getLeaderboardSnapshot = internalQuery({
   args: {
     topLimit: v.optional(v.number()),
   },

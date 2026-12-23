@@ -31,6 +31,7 @@ import {
 } from '../utils/readingSession';
 import { KT } from '../components/mobile/ksoft/ksoft';
 import { DesignChip } from '../components/desktop/ui/DesignChip';
+import { byokRequiredMessage, getByokArg } from '../utils/byok';
 
 type BookPageQuery = {
   book: PictureBook;
@@ -60,6 +61,9 @@ function isPictureBookTranslationDailyLimitError(error: unknown) {
 
 function toPictureBookTranslationError(error: unknown, t: ReturnType<typeof useTranslation>['t']) {
   const raw = error instanceof Error ? error.message : String(error);
+  if (raw.includes('BYOK_REQUIRED')) {
+    return byokRequiredMessage();
+  }
   if (isPictureBookTranslationDailyLimitError(error)) {
     return t('pictureBookReader.translationDailyLimit', {
       defaultValue: "You've reached today's AI translation limit. Try again tomorrow.",
@@ -79,6 +83,9 @@ function toPictureBookTranslationErrorFromCode(
   errorCode: string | undefined,
   t: ReturnType<typeof useTranslation>['t']
 ) {
+  if (errorCode === 'BYOK_REQUIRED') {
+    return byokRequiredMessage();
+  }
   if (isPictureBookTranslationDailyLimitCode(errorCode)) {
     return t('pictureBookReader.translationDailyLimit', {
       defaultValue: "You've reached today's AI translation limit. Try again tomorrow.",
@@ -260,9 +267,7 @@ function PictureBookReaderPageContent({ slug }: { slug?: string }) {
   );
 
   const book = useQuery(READING_BOOKS.getBookBySlug, slug ? { slug } : 'skip') as
-    | PictureBook
-    | null
-    | undefined;
+    PictureBook | null | undefined;
   const effectivePageIndex =
     book && book.pageCount > 0 ? Math.min(Math.max(pageIndex, 0), book.pageCount - 1) : pageIndex;
   const pageData = useQuery(
@@ -310,6 +315,7 @@ function PictureBookReaderPageContent({ slug }: { slug?: string }) {
           title: displayBook?.title ?? 'Picture Book',
           paragraphs: sentences,
           language: 'zh',
+          byok: getByokArg(),
         });
 
         if (result?.translations) {

@@ -1,6 +1,9 @@
+// OFFLINE 2026-12-23: getViewer, getCommunityFeed, createPost, addComment, getComments, cleanupFakeData converted to internal functions
+// (web UI removed, no Android caller). Logic and tables kept for possible revival.
+// Still public: likeActivity, unlikeActivity, getRecentFriendActivity (Android still calls them).
 import { ConvexError, v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
-import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { mutation, query, type MutationCtx, type QueryCtx, internalMutation, internalQuery } from './_generated/server';
 import { getAuthUserId, getOptionalAuthUserId } from './utils';
 
 const FEED_EVENT_NAMES = new Set([
@@ -263,7 +266,7 @@ async function fetchCommunityFeed(ctx: QueryCtx, limit: number, filter: string):
   return hydrated.filter(Boolean) as CommunityActivityDto[];
 }
 
-export const getViewer = query({
+export const getViewer = internalQuery({
   args: {},
   handler: async (ctx) => {
     const userId = await getOptionalAuthUserId(ctx);
@@ -278,7 +281,7 @@ export const getViewer = query({
   }
 });
 
-export const getCommunityFeed = query({
+export const getCommunityFeed = internalQuery({
   args: {
     limit: v.optional(v.number()),
     filter: v.optional(v.union(v.literal('all'), v.literal('following'), v.literal('milestones'), v.literal('qa'), v.literal('resources'))),
@@ -290,7 +293,7 @@ export const getCommunityFeed = query({
   }
 });
 
-export const createPost = mutation({
+export const createPost = internalMutation({
   args: {
     content: v.string(),
     type: v.optional(v.union(v.literal('all'), v.literal('following'), v.literal('milestones'), v.literal('qa'), v.literal('resources'))),
@@ -383,7 +386,7 @@ export const unlikeActivity = mutation({
   },
 });
 
-export const addComment = mutation({
+export const addComment = internalMutation({
   args: {
     postId: v.id('community_posts'),
     content: v.string(),
@@ -400,7 +403,7 @@ export const addComment = mutation({
   }
 });
 
-export const getComments = query({
+export const getComments = internalQuery({
   args: {
     postId: v.id('community_posts'),
   },
@@ -437,7 +440,7 @@ export const getRecentFriendActivity = query({
   },
 });
 
-export const cleanupFakeData = mutation({
+export const cleanupFakeData = internalMutation({
   args: {},
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);

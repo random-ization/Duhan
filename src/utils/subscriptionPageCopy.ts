@@ -66,10 +66,10 @@ export function getSubscriptionPageCopy(language: string): SubscriptionPageCopy 
         {
           title: '\u5a92\u4f53、AI \u4e0e\u5bfc\u51fa',
           description:
-            '\u9ad8\u6210\u672c\u529f\u80fd\u7edf\u4e00\u653e\u5230\u4ed8\u8d39\u5c42，\u4f46\u514d\u8d39\u7528\u6237\u4ecd\u7136\u80fd\u5148\u4f53\u9a8c\u6838\u5fc3\u6d41\u7a0b。',
+            '媒体与导出归付费层；AI 功能不分档位，Free 与 Pro 都使用你自己的 API key。',
           bullets: [
             '\u5a92\u4f53\u5e93\u53ef\u6d4f\u89c8\u5168\u90e8\u5217\u8868，\u4f46\u5b8c\u6574\u64ad\u653e\u9650 2 \u4e2a/\u5929，\u4ec5 1.0x',
-            '\u7edf\u4e00 AI Credit：Free 5 \u70b9/\u5929，Pro / Lifetime 100 \u70b9/\u5929',
+            'AI 功能需自备 API key：本站不提供 AI 额度，订阅也不含 AI 额度',
             'PDF \u5bfc\u51fa、\u957f\u671f\u5386\u53f2\u548c\u805a\u5408\u5206\u6790\u4ec5\u5bf9\u4ed8\u8d39\u7528\u6237\u5f00\u653e',
           ],
         },
@@ -100,8 +100,8 @@ export function getSubscriptionPageCopy(language: string): SubscriptionPageCopy 
         },
         {
           label: 'AI \u80fd\u529b',
-          free: '\u7edf\u4e00 AI Credit 5 \u70b9/\u5929',
-          paid: '\u7edf\u4e00 AI Credit 100 \u70b9/\u5929',
+          free: '需自备 API key',
+          paid: '需自备 API key（不含 AI 额度）',
         },
         {
           label: '\u5bfc\u51fa\u4e0e\u5206\u6790',
@@ -141,10 +141,10 @@ export function getSubscriptionPageCopy(language: string): SubscriptionPageCopy 
       {
         title: 'Media, AI, and export',
         description:
-          'Higher-cost features are reserved for paid plans, but the free tier still lets users try the core workflow.',
+          'Media and export are paid-plan features. AI is not tiered: Free and Pro both use your own API key.',
         bullets: [
           'The media library is browsable, but full playback is limited to 2 items per day at 1.0x',
-          'Unified AI credits: Free gets 5 per day, Pro / Lifetime get 100 per day',
+          'AI features need your own API key: this site provides no AI credits, and subscriptions include none',
           'PDF export and long-term analytics are part of the full study plan',
         ],
       },
@@ -174,8 +174,8 @@ export function getSubscriptionPageCopy(language: string): SubscriptionPageCopy 
       },
       {
         label: 'AI features',
-        free: '5 AI credits/day',
-        paid: '100 AI credits/day',
+        free: 'Bring your own API key',
+        paid: 'Bring your own API key (no AI credits included)',
       },
       {
         label: 'Export and analytics',

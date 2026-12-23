@@ -5,8 +5,17 @@ import { KT } from '../mobile/ksoft/ksoft';
 
 export function DesktopLeaderboardWidget() {
   const { t } = useTranslation();
-  const top = useQuery(LEADERBOARD.getWeeklyTop, { limit: 5 });
+  // leaderboard:getWeeklyTop was taken offline (internal-only); the public
+  // getMyRank query returns my entry plus neighbouring ranked learners.
   const myRank = useQuery(LEADERBOARD.getMyRank, {});
+  const top =
+    myRank === undefined
+      ? undefined
+      : myRank.neighbours.length > 0
+        ? myRank.neighbours
+        : myRank.myEntry
+          ? [myRank.myEntry]
+          : [];
 
   return (
     <section

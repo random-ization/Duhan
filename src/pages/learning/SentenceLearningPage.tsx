@@ -29,6 +29,7 @@ import {
 } from '../../utils/convexRefs';
 import { notify } from '../../utils/notify';
 import { useLocalizedNavigate } from '../../hooks/useLocalizedNavigate';
+import { getByokArg } from '../../utils/byok';
 
 type RouteParams = {
   sentenceId?: string;
@@ -265,6 +266,7 @@ const SentenceLearningPage: React.FC = () => {
         source: 'content_import',
         sourceRefId: sentenceId,
         forceRefresh,
+        byok: getByokArg(),
       });
       if (!result.success || !result.data || !result.explanationId) {
         notify.error('句子解析失败，请重试');

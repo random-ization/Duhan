@@ -7,7 +7,9 @@
  *
  * Model: multilingual-e5-large (1024 dims, truncated to 384)
  * - Excellent Korean/Chinese/English cross-lingual performance
- * - Works on HF free-tier Inference API (feature-extraction pipeline)
+ * - BYOK: runs on the caller's own HuggingFace token, passed per request
+ *   and never stored. The site holds no HF_TOKEN. Without a token,
+ *   search returns no results and embedding creation is skipped.
  * - 384-dim truncation preserves >95% retrieval quality
  *
  * Use cases:
@@ -22,6 +24,7 @@ import { action, query, internalMutation, internalQuery } from './_generated/ser
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
+import { byokRequiredError } from './aiProviders';
 
 // ── Config ──────────────────────────────────────────────
 
@@ -128,10 +131,12 @@ export const embedText = action({
     text: v.string(),
     sourceTable: v.string(),
     sourceId: v.string(),
+    /** Caller's own HuggingFace token (BYOK). */
+    hfToken: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<{ embeddingId: string; cached: boolean }> => {
-    const hfToken = process.env.HF_TOKEN;
-    if (!hfToken) throw new Error('HF_TOKEN not configured');
+    const hfToken = args.hfToken?.trim();
+    if (!hfToken) throw byokRequiredError();
 
     const textHash = simpleHash(args.text);
 
@@ -168,10 +173,12 @@ export const embedBatch = action({
         sourceId: v.string(),
       })
     ),
+    /** Caller's own HuggingFace token (BYOK). */
+    hfToken: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<{ embedded: number; skipped: number }> => {
-    const hfToken = process.env.HF_TOKEN;
-    if (!hfToken) throw new Error('HF_TOKEN not configured');
+    const hfToken = args.hfToken?.trim();
+    if (!hfToken) throw byokRequiredError();
 
     if (args.items.length === 0) return { embedded: 0, skipped: 0 };
 
@@ -229,6 +236,8 @@ export const searchSimilar = action({
     query: v.string(),
     sourceTable: v.optional(v.string()),
     limit: v.optional(v.number()),
+    /** Caller's own HuggingFace token (BYOK). */
+    hfToken: v.optional(v.string()),
   },
   handler: async (
     ctx,
@@ -242,8 +251,8 @@ export const searchSimilar = action({
       text: string;
     }>
   > => {
-    const hfToken = process.env.HF_TOKEN;
-    if (!hfToken) throw new Error('HF_TOKEN not configured');
+    const hfToken = args.hfToken?.trim();
+    if (!hfToken) return []; // BYOK: no token, no semantic search
 
     const queryVector = await fetchEmbedding(args.query, hfToken);
     const limit = Math.min(args.limit ?? 10, 50);
@@ -288,10 +297,12 @@ export const ensureEmbedding = action({
     text: v.string(),
     sourceTable: v.string(),
     sourceId: v.string(),
+    /** Caller's own HuggingFace token (BYOK). */
+    hfToken: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<{ status: 'exists' | 'created' | 'skipped' }> => {
-    const hfToken = process.env.HF_TOKEN;
-    if (!hfToken) return { status: 'skipped' }; // gracefully skip if no token
+    const hfToken = args.hfToken?.trim();
+    if (!hfToken) return { status: 'skipped' }; // BYOK: gracefully skip if no token
 
     // Truncate very long texts to first 512 chars for embedding
     const text = args.text.slice(0, 512);
@@ -328,10 +339,12 @@ export const checkSimilarity = action({
   args: {
     textA: v.string(),
     textB: v.string(),
+    /** Caller's own HuggingFace token (BYOK). */
+    hfToken: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
-    const hfToken = process.env.HF_TOKEN;
-    if (!hfToken) throw new Error('HF_TOKEN not configured');
+  handler: async (_ctx, args) => {
+    const hfToken = args.hfToken?.trim();
+    if (!hfToken) throw byokRequiredError();
 
     const [vecA, vecB] = await fetchEmbeddingsBatch([args.textA, args.textB], hfToken);
 

@@ -37,6 +37,7 @@ import { lazy, Suspense } from 'react';
 import { ContentSkeleton } from '../common';
 import { useGlobalSettings } from '../../hooks/useGlobalSettings';
 import { cn } from '../../lib/utils';
+import { getByokArg, getDeepgramKeyArg, type ByokArg } from '../../utils/byok';
 
 const DesktopPodcastPlayerPage = lazy(() => import('../../pages/desktop/DesktopPodcastPlayerPage'));
 
@@ -67,6 +68,8 @@ type GenerateTranscriptArgs = {
   audioUrl: string;
   episodeId: string;
   language?: string;
+  deepgramKey?: string;
+  byok?: ByokArg;
 };
 
 type GenerateTranscriptResult = {
@@ -78,6 +81,7 @@ type GenerateTranscriptResult = {
 type GetTranscriptArgs = {
   episodeId: string;
   language?: string;
+  byok?: ByokArg;
 };
 
 type GetTranscriptResult = {
@@ -1104,7 +1108,7 @@ export const PodcastPlayerModule: React.FC<PodcastPlayerModuleProps> = ({
       setTranscriptLoading(true);
       setTranscriptError(null);
       try {
-        const db = await getTranscript({ episodeId: epId, language });
+        const db = await getTranscript({ episodeId: epId, language, byok: getByokArg() });
         if (transcriptRequestVersionRef.current !== requestVersion) return;
         const existingSegments = db.segments;
         if (Array.isArray(existingSegments) && existingSegments.length > 0) {
@@ -1115,6 +1119,8 @@ export const PodcastPlayerModule: React.FC<PodcastPlayerModuleProps> = ({
             audioUrl: episode.audioUrl,
             episodeId: epId,
             language,
+            deepgramKey: getDeepgramKeyArg(),
+            byok: getByokArg(),
           });
           if (transcriptRequestVersionRef.current !== requestVersion) return;
           if (res.success && res.data?.segments) {

@@ -1,10 +1,8 @@
 export type CheckoutPlan = 'MONTHLY' | 'QUARTERLY' | 'SEMIANNUAL' | 'ANNUAL' | 'LIFETIME';
 
-const DEFAULT_CHECKOUT_ORIGIN = 'http://localhost:3000';
+const DEFAULT_CHECKOUT_ORIGIN = 'https://duhan.vercel.app';
 
 export const ALLOWED_CHECKOUT_ORIGINS = new Set<string>([
-  'https://koreanstudy.me',
-  'https://www.koreanstudy.me',
   'https://duhan.vercel.app',
   'http://localhost:3000',
   'http://localhost:5173',

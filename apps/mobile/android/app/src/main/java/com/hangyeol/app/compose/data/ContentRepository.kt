@@ -1164,7 +1164,7 @@ open class InMemoryContentRepository : ContentRepository {
     delay(1500)
     return VocabBookExportResult(
       success = true,
-      url = "https://koreanstudy.me/demo/vocab-book-A4.pdf",
+      url = "https://duhan.vercel.app/demo/vocab-book-A4.pdf",
     )
   }
 

@@ -27,6 +27,7 @@ import type { ImportedContentSentenceRecord } from '../../../convex/importedCont
 import { IMPORTED_CONTENT, READING_PROGRESS } from '../../utils/convexRefs';
 import type { ImportedContentUrlImportResult } from '../../../convex/contentImport/shared';
 import { clsx } from 'clsx';
+import { getByokArg } from '../../utils/byok';
 
 type ImportMode = 'text' | 'url';
 type SentenceQueueFilter = 'all' | 'pending' | 'saved';
@@ -97,6 +98,7 @@ const TextImportPage: React.FC = () => {
         const result: ImportedContentUrlImportResult = await importFromUrl({
           url: sourceUrl.trim(),
           customTitle: title.trim() || undefined,
+          byok: getByokArg(),
         });
 
         if (!result.success) {

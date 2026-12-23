@@ -13,7 +13,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const SITE_URL = 'https://koreanstudy.me';
+const SITE_URL = 'https://duhan.vercel.app';
 const OUTPUT_PATH = join(__dirname, '..', 'docs', 'SEO_OUTREACH_PLAYBOOK.md');
 const GUIDE_ROUTES = PUBLIC_ROUTES.filter(
   (route) => route.path.startsWith('/learn/') && route.path !== '/learn'

@@ -6,8 +6,8 @@
  */
 
 import OpenAI from 'openai';
-import type { ChatProviderConfig, ChatProviderRequirements } from '../aiProviders';
-import { resolveChatProviderConfigs } from '../aiProviders';
+import type { ByokConfig, ChatProviderConfig, ChatProviderRequirements } from '../aiProviders';
+import { byokRequiredError, resolveChatProviderConfigs } from '../aiProviders';
 import { runWithAbortableDeadline } from '../aiReliability';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -51,11 +51,17 @@ export function createChatClient(
  */
 export async function runChatCompletionWithFallback<T extends ChatCompletionLike>(
   request: (args: { client: OpenAI; provider: ChatProviderConfig }) => Promise<T>,
-  options?: { label?: string; timeoutMs?: number; requirements?: ChatProviderRequirements }
+  options?: {
+    label?: string;
+    timeoutMs?: number;
+    requirements?: ChatProviderRequirements;
+    /** Caller's own API key (BYOK). Without it no AI call is made. */
+    byok?: ByokConfig;
+  }
 ): Promise<ChatCompletionWithProvider<T>> {
-  const providers = resolveChatProviderConfigs(process.env, options?.requirements);
+  const providers = resolveChatProviderConfigs(options?.byok, options?.requirements);
   if (providers.length === 0) {
-    throw new Error('No AI chat provider configured');
+    throw byokRequiredError();
   }
 
   let lastError: unknown;

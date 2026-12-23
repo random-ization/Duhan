@@ -1,4 +1,7 @@
-import { mutation, query } from './_generated/server';
+// OFFLINE 2026-12-23: getProgress converted to internal functions
+// (web UI removed, no Android caller). Logic and tables kept for possible revival.
+// Still public: list, get, saveProgress (Android) and listAdmin, create, update, remove (routed admin VideoManager, admin-guarded).
+import { mutation, query, internalQuery } from './_generated/server';
 import { ConvexError, v } from 'convex/values';
 import { getAuthUserId, requireAdmin } from './utils';
 import {
@@ -302,7 +305,7 @@ export const saveProgress = mutation({
   },
 });
 
-export const getProgress = query({
+export const getProgress = internalQuery({
   args: { videoId: v.id('videos') },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);

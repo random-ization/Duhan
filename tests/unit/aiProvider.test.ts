@@ -2,83 +2,60 @@ import { describe, expect, it } from 'vitest';
 import {
   buildFastChatCompletionOptions,
   isModelAccessError,
+  normalizeByokBaseURL,
   resolveChatProviderConfigs,
 } from '../../convex/aiProviders';
 
-describe('resolveChatProviderConfigs', () => {
-  it('prefers MIMO and keeps OpenAI as fallback when both are configured', () => {
-    const configs = resolveChatProviderConfigs({
-      MIMO_API_KEY: 'mimo-key',
-      MIMO_API_BASE_URL: 'https://mimo.example/v1',
-      MIMO_CHAT_MODEL: 'mimo-custom',
-      OPENAI_API_KEY: 'openai-key',
-      OPENAI_CHAT_MODEL: 'gpt-4.1-mini',
-    });
+describe('resolveChatProviderConfigs (BYOK)', () => {
+  it('returns no provider when the caller supplies no key', () => {
+    expect(resolveChatProviderConfigs(undefined)).toEqual([]);
+    expect(resolveChatProviderConfigs(null)).toEqual([]);
+    expect(resolveChatProviderConfigs({ apiKey: '   ' })).toEqual([]);
+  });
 
-    expect(configs).toEqual([
-      {
-        provider: 'mimo',
-        apiKey: 'mimo-key',
-        baseURL: 'https://mimo.example/v1',
-        model: 'mimo-custom',
-      },
-      {
-        provider: 'openai',
-        apiKey: 'openai-key',
-        model: 'gpt-4.1-mini',
-      },
+  it('uses OpenAI defaults with only a caller key', () => {
+    expect(resolveChatProviderConfigs({ apiKey: 'sk-user' })).toEqual([
+      { provider: 'byok', apiKey: 'sk-user', model: 'gpt-4o-mini' },
     ]);
   });
 
-  it('uses OpenAI defaults when only OpenAI is configured', () => {
-    const configs = resolveChatProviderConfigs({
-      OPENAI_API_KEY: 'openai-key',
-    });
-
-    expect(configs).toEqual([
+  it('honours caller base URL and model (e.g. Xiaomi Mimo)', () => {
+    expect(
+      resolveChatProviderConfigs({
+        apiKey: 'mimo-user',
+        baseURL: 'https://api.xiaomimimo.com/v1/',
+        model: 'mimo-v2.5',
+      })
+    ).toEqual([
       {
-        provider: 'openai',
-        apiKey: 'openai-key',
-        model: 'gpt-4o-mini',
-      },
-    ]);
-  });
-
-  it('uses MIMO defaults when only MIMO is configured', () => {
-    const configs = resolveChatProviderConfigs({
-      MIMO_API_KEY: 'mimo-key',
-    });
-
-    expect(configs).toEqual([
-      {
-        provider: 'mimo',
-        apiKey: 'mimo-key',
+        provider: 'byok',
+        apiKey: 'mimo-user',
         baseURL: 'https://api.xiaomimimo.com/v1',
         model: 'mimo-v2.5',
       },
     ]);
   });
 
-  it('selects the multimodal MIMO model when vision is required', () => {
-    const configs = resolveChatProviderConfigs({ MIMO_API_KEY: 'mimo-key' }, { vision: true });
-
-    expect(configs[0]).toMatchObject({ provider: 'mimo', model: 'mimo-v2.5' });
+  it('rejects non-https and private base URLs (SSRF guard)', () => {
+    expect(() => normalizeByokBaseURL('http://api.openai.com/v1')).toThrow();
+    expect(() => normalizeByokBaseURL('https://localhost/v1')).toThrow();
+    expect(() => normalizeByokBaseURL('https://169.254.169.254/latest')).toThrow();
+    expect(() => normalizeByokBaseURL('https://192.168.1.1/v1')).toThrow();
+    expect(normalizeByokBaseURL('')).toBeUndefined();
+    expect(normalizeByokBaseURL('https://api.openai.com/v1')).toBe('https://api.openai.com/v1');
   });
 });
 
 describe('buildFastChatCompletionOptions', () => {
-  it('disables MIMO thinking and clamps the output budget', () => {
+  it('disables Mimo thinking and clamps the output budget', () => {
     expect(
-      buildFastChatCompletionOptions(
-        { provider: 'mimo', apiKey: 'key', model: 'mimo-v2.5' },
-        900
-      )
+      buildFastChatCompletionOptions({ provider: 'byok', apiKey: 'key', model: 'mimo-v2.5' }, 900)
     ).toEqual({ max_completion_tokens: 900, thinking: { type: 'disabled' } });
   });
 
-  it('does not send MIMO-only options to OpenAI', () => {
+  it('does not send Mimo-only options to OpenAI models', () => {
     expect(
-      buildFastChatCompletionOptions({ provider: 'openai', apiKey: 'key', model: 'gpt-4o-mini' }, 32)
+      buildFastChatCompletionOptions({ provider: 'byok', apiKey: 'key', model: 'gpt-4o-mini' }, 32)
     ).toEqual({ max_completion_tokens: 64 });
   });
 });

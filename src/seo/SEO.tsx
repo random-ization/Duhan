@@ -45,7 +45,7 @@ export const SEO: React.FC<SEOProps> = ({
   const currentLanguage = lang && isValidLanguage(lang) ? lang : i18n.language || DEFAULT_LANGUAGE;
   const routeSeo = getRouteSeoConfig(location.pathname);
 
-  const siteUrl = 'https://koreanstudy.me';
+  const siteUrl = 'https://duhan.vercel.app';
 
   const normalizedCanonicalPath =
     routeSeo.canonicalPath === '/' ? '/' : routeSeo.canonicalPath.replace(/\/+$/, '');

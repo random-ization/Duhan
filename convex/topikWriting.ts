@@ -3,9 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import { getAuthUserId, requireAdmin } from './utils';
 import type { Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
-import { api } from './_generated/api';
 import {
-  consumeDailyFeatureUsage,
   evaluateTopikExamAccess,
   getViewerEntitlementSnapshot,
   resolveEntitlementPlan,
@@ -495,7 +493,7 @@ export const submitSession = mutation({
     sessionId: v.id('topik_writing_sessions'),
     language: v.optional(v.string()),
   },
-  handler: async (ctx, { sessionId, language }) => {
+  handler: async (ctx, { sessionId, language: _language }) => {
     const userId = await getAuthUserId(ctx);
     const now = Date.now();
 
@@ -507,11 +505,10 @@ export const submitSession = mutation({
       return { submitted: true, alreadySubmitted: true };
     }
     if (session.status === 'EVALUATING') {
-      // Self-heal: if evaluation worker failed previously, allow retrigger.
-      await ctx.scheduler.runAfter(0, api.aiWritingEvaluation.evaluateSubmission, {
-        sessionId,
-        language,
-      });
+      // BYOK: evaluation is triggered by the client calling
+      // aiWritingEvaluation.evaluateSubmission with the user's own key.
+      // It is never scheduled server-side (scheduler args would persist
+      // the key), so there is nothing to retrigger here.
       return { submitted: true, alreadySubmitted: true };
     }
 
@@ -528,32 +525,11 @@ export const submitSession = mutation({
       });
     }
 
-    const entitlementSnapshot = await getViewerEntitlementSnapshot(ctx, userId);
-    const creditResult = await consumeDailyFeatureUsage(ctx, {
-      userId,
-      plan: entitlementSnapshot.plan,
-      feature: 'ai_credits_daily',
-      amount: 2,
-      resourceKey: `topik_writing:${sessionId}`,
-      dedupeByResource: true,
-      upgradeSource: 'ai_limit',
-    });
-    if (!creditResult.allowed) {
-      throw new ConvexError({
-        code: 'DAILY_LIMIT_REACHED',
-        feature: 'ai_credits_daily',
-        upgradeSource: 'ai_limit',
-        remaining: creditResult.remaining,
-      });
-    }
-
+    // No station AI credit is consumed: grading runs on the user's own
+    // API key (BYOK), triggered by the client after submit.
     await ctx.db.patch(sessionId, {
       status: 'EVALUATING',
       completedAt: now,
-    });
-    await ctx.scheduler.runAfter(0, api.aiWritingEvaluation.evaluateSubmission, {
-      sessionId,
-      language,
     });
 
     return { submitted: true, alreadySubmitted: false };

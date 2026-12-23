@@ -210,8 +210,6 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
         ...(envOrigins
           ? envOrigins.split(',').map(origin => origin.trim())
           : [
-              'https://koreanstudy.me',
-              'https://www.koreanstudy.me',
               'http://localhost:5173',
               'http://localhost:3000',
             ]),

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAction } from 'convex/react';
 import { aRef } from '../utils/convexRefs';
 import { safeGetLocalStorageItem, safeSetLocalStorageItem } from '../utils/browserStorage';
+import { byokRequiredMessage, getByokArg, type ByokArg } from '../utils/byok';
 
 type SpeakActionArgs = {
   text: string;
@@ -11,6 +12,7 @@ type SpeakActionArgs = {
   skipCache?: boolean;
   lowLatency?: boolean;
   traceId?: string;
+  byok?: ByokArg;
 };
 
 type SpeakTiming = {
@@ -31,6 +33,7 @@ type SpeakActionResult = {
   audio?: string;
   format?: string;
   error?: string;
+  errorCode?: string;
   cached?: boolean;
   source?: string;
   timing?: SpeakTiming;
@@ -384,6 +387,7 @@ export const useTTS = () => {
             skipCache,
             lowLatency: true,
             traceId,
+            byok: getByokArg(),
           });
 
         const playFromResult = async (result: SpeakActionResult) => {
@@ -432,7 +436,10 @@ export const useTTS = () => {
             error: result.error || 'TTS service unavailable',
           });
           return failCurrentRequest({
-            message: result.error || 'TTS service unavailable',
+            message:
+              result.errorCode === 'BYOK_REQUIRED'
+                ? byokRequiredMessage()
+                : result.error || 'TTS service unavailable',
             myRequestId,
             requestIdRef,
             setError,
@@ -457,7 +464,10 @@ export const useTTS = () => {
             error: result.error || 'TTS service unavailable',
           });
           return failCurrentRequest({
-            message: result.error || 'TTS service unavailable',
+            message:
+              result.errorCode === 'BYOK_REQUIRED'
+                ? byokRequiredMessage()
+                : result.error || 'TTS service unavailable',
             myRequestId,
             requestIdRef,
             setError,

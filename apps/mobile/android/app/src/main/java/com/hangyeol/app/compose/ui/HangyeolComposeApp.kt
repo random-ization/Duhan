@@ -381,6 +381,7 @@ private val SupportedAuthAppLinkHosts =
     "www.hangyeol.app",
     "koreanstudy.me",
     "www.koreanstudy.me",
+    "duhan.vercel.app",
   )
 
 private val SupportedAuthLocalePrefixes = setOf("en", "zh", "vi", "mn")

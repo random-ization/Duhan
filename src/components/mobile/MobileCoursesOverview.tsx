@@ -339,7 +339,6 @@ const MobileCoursesOverview: React.FC = () => {
 
   const grammarUnitTitleMap = useMemo(() => {
     const map = new Map<number, string>();
-    const defaultUnitLabel = t('grammarModule.unitLabel', { defaultValue: 'Unit' });
     const fallbackTitles: Record<number, string> = {
       1: t('grammarModule.units.unit1', { defaultValue: 'Speculation & inference' }),
       2: t('grammarModule.units.unit2', { defaultValue: 'Contrast & shifts' }),
@@ -385,7 +384,10 @@ const MobileCoursesOverview: React.FC = () => {
         continue;
       }
       if (!map.has(unitNumber)) {
-        map.set(unitNumber, `${defaultUnitLabel} ${unitNumber}`);
+        map.set(
+          unitNumber,
+          t('grammarModule.unitLabel', { count: unitNumber, defaultValue: `Unit ${unitNumber}` })
+        );
       }
     }
 

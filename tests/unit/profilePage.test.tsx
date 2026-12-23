@@ -143,10 +143,6 @@ vi.mock('../../src/pages/profile/tabs/ProfileSettingsTab', () => ({
   ProfileSettingsTab: () => <div>settings-tab</div>,
 }));
 
-vi.mock('../../src/components/profile/AchievementGallery', () => ({
-  AchievementGallery: () => <div>achievement-gallery</div>,
-}));
-
 vi.mock('../../src/components/mobile/MobileProfilePage', () => ({
   MobileProfilePage: () => <div>mobile-profile-page</div>,
 }));

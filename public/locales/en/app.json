@@ -2,7 +2,7 @@
   "readingDiscovery": {
     "library": {
       "title": "Classic Reading",
-      "subtitle": "One rotating Wikipedia spotlight, plus your private EPUB uploads, drafts, and share entry points.",
+      "subtitle": "One rotating Wikipedia spotlight, plus your EPUB uploads with personal drafts and review flow.",
       "privateLabel": "Private EPUB Library",
       "privateTitle": "Visible only to you, with share links for invited readers",
       "privateLogin": "Sign in to see your private EPUB library and create share links.",
@@ -174,7 +174,7 @@
   "admin": {
     "epubReview": {
       "title": "EPUB Library Review",
-      "subtitle": "Moderate community EPUB uploads and publish them into the reading library.",
+      "subtitle": "Moderate user EPUB uploads and publish them into the reading library.",
       "filterTitle": "Status Filter",
       "empty": "No books found for this status.",
       "unknownOwner": "Unknown",
@@ -295,7 +295,7 @@
       "minutesAgo": "{{count}}m ago",
       "hoursAgo": "{{count}}h ago",
       "justNow": "Just now",
-      "dayJoined": "Days joined",
+      "dayJoined": "Joined {{count}} days ago",
       "level": "Level",
       "myResources": "My Resources",
       "vocabBook": "Vocab Book",
@@ -332,7 +332,7 @@
       "exploreLabel": "Immersive Hub",
       "exploreTitle": "Recommended Channels",
       "mainActions": "Study Station",
-      "quickMediaSubtitle": "Switch to podcasts, videos, and reading content anytime.",
+      "quickMediaSubtitle": "Switch to podcasts, picture books, and reading anytime.",
       "quickNotebookSubtitle": "Review errors and bridge knowledge gaps.",
       "quickPracticeSubtitle": "Typing practice, notebook drills, and targeted exercise.",
       "quickReviewSubtitle": "Clear due vocab and keep muscle memory sharp.",
@@ -704,7 +704,7 @@
         "features": "Features",
         "loop": "Daily Path",
         "modules": "Modules",
-        "community": "Community",
+        "community": "Picture Books",
         "pricing": "Pricing",
         "faq": "FAQ",
         "login": "Log In",
@@ -732,7 +732,7 @@
           "greet": "Hello, Hae-eun",
           "sub": "Daily path ready · 4 steps, ~22 mins"
         },
-        "eyebrow": "v3.0 Released · New learning path & community",
+        "eyebrow": "v3.0 Released · New learning path & picture books",
         "titleKo": "DuHan",
         "titlePre": "Make Korean ",
         "titleUnderlined": "part of your routine",
@@ -753,13 +753,13 @@
           "t": "TOPIK II",
           "v": "Level 5 · 87%"
         },
-        "sub": "A thoughtfully curated daily learning path connecting vocabulary, grammar, TOPIK, videos, podcasts, reading, and community translation. Powered by the FSRS memory model and paced to the way you learn."
+        "sub": "A curated daily learning path connecting vocabulary, grammar, TOPIK, picture books, podcasts, and reading — powered by the FSRS memory model."
       },
       "logos": {
         "v1": "Immersive Reading in Real Context",
-        "v2": "Listen to Real Audio from Movies & Podcasts",
+        "v2": "Podcast Listening Practice",
         "v3": "Smart Review with FSRS Algorithm",
-        "v4": "Community Translations & Mutual Help",
+        "v4": "Graded Picture-Book Reading",
         "v5": "Sync Progress Across All Platforms"
       },
       "features": {
@@ -784,14 +784,14 @@
           "pill": "/ Avg TOPIK II improvement: 1.4 levels"
         },
         "t6": {
-          "title": "Native Community · Translation",
-          "desc": "Unsure about a translation? Post a bounty and get help from native speakers.",
-          "pill": "/ 1.2k+ active help groups"
+          "title": "Picture Books · Sentence Reading",
+          "desc": "Open a picture book, read sentence by sentence, tap words for meanings and save them as cards.",
+          "pill": "/ Graded picture-book library"
         },
         "t5": {
-          "title": "Movies · Podcasts · Reading Immersive",
+          "title": "Picture Books · Podcasts · Reading",
           "pill": "/ 4,800+ learning materials · Weekly updates",
-          "desc": "K-drama clips, Spotify podcasts, and short news articles—with one-tap transcripts, bilingual subtitles, and instant word-to-card lookup. Turn screen time into study time."
+          "desc": "Picture-book stories, podcasts, and short news articles — sentence highlighting, bilingual text, and tap-to-save words."
         },
         "title": "The All-in-One Korean Learning Toolkit",
         "sub": "From Hangul to TOPIK Level 6, every stage of learning Korean is covered in one place."
@@ -812,7 +812,7 @@
         "s3": {
           "label": "STEP 3 · Commute",
           "title": "Listening Immersion",
-          "desc": "Real podcast or K-Drama clips · Bilingual subtitles · Save words instantly.",
+          "desc": "Real podcasts and picture-book stories · Bilingual text · Save words instantly.",
           "preview": "Podcast 6 mins"
         },
         "s4": {
@@ -849,9 +849,9 @@
         },
         "m3": {
           "title": "Media · Speed Listening",
-          "desc": "Goodbye boring listening drills. Huge library of real podcasts and videos, supporting 0.5x–1.5x speed, synced scripts, and one-tap word saving.",
-          "tag1": "4,800+ Clips",
-          "tag2": "Bilingual Subs",
+          "desc": "Goodbye boring listening drills. A large library of real podcasts with 0.5x–1.5x speed, synced transcripts, and one-tap word saving.",
+          "tag1": "Podcast Library",
+          "tag2": "Synced Transcripts",
           "tag3": "Tap to Save",
           "tag4": "Graded Difficulty",
           "link": "Explore Immersion Module →",
@@ -872,23 +872,23 @@
       },
       "community": {
         "s1": {
-          "l": "Study Mates",
-          "s": "Grow Together"
+          "l": "Graded Books",
+          "s": "Step by Step"
         },
         "s2": {
-          "l": "Public Vocab Books",
-          "s": "Resource Sharing"
+          "l": "Sentence Reading",
+          "s": "Synced Highlight"
         },
         "s3": {
-          "l": "Study Tips",
-          "s": "Experience Sharing"
+          "l": "Tap to Save",
+          "s": "Vocab Review"
         },
         "s4": {
           "l": "Daily Streak",
           "s": "Keep Going"
         },
-        "title": "Don't study alone, go further together.",
-        "sub": "Share vocab cards, exchange prep tips, and witness each other's growth · K-Soft community makes Korean learning less lonely."
+        "title": "Picture-book reading you can stick with",
+        "sub": "Graded picture books, sentence-by-sentence reading, tap-to-save words — make Korean reading a daily habit."
       },
       "pricing": {
         "perMonth": "/ mo",
@@ -905,16 +905,16 @@
         "pro": {
           "f1": "<b>Unlimited</b> new words + FSRS review",
           "f2": "All courses + <b>All TOPIK 1-6</b> papers",
-          "f3": "Full media library + <b>Smart scripts</b>",
+          "f3": "Full podcast & picture-book library",
           "f4": "<b>AI writing evaluation</b> + speed listening",
-          "f5": "Unlimited community resources",
+          "f5": "Unlimited graded reading",
           "f6": "Real-time progress sync",
           "title": "Plus Plan",
           "desc": "Unlock all AI features and advanced content.",
           "cta": "Unlock Plus Now"
         },
         "title": "Pick a Plan, Start Learning",
-        "sub": "Join the global community and unlock the full AI Korean experience.",
+        "sub": "Unlock the full AI Korean learning experience.",
         "free": {
           "title": "Free Tier",
           "desc": "Start your journey for free.",
@@ -922,7 +922,7 @@
           "f1": "<b>5 new words</b> per day",
           "f2": "<b>30 review cards</b> daily limit",
           "f3": "<b>Basic courses</b> (L1–L2) access",
-          "f4": "Media <b>preview mode</b>",
+          "f4": "Podcast & picture-book preview",
           "f5": "Selected TOPIK papers",
           "f6": "Limited AI feedback",
           "cta": "Get Started for Free"
@@ -942,11 +942,11 @@
           "quote": "I used to use Anki but got stressed. DuHan packaged it into 'just these 4 steps,' and I've stuck with it for a year. Passed TOPIK II Level 5!"
         },
         "t2": {
-          "tag1": "Learn with K-Drama",
+          "tag1": "Learn with picture books",
           "tag2": "3 months",
           "name": "Xiao Ke",
           "meta": "University Student",
-          "quote": "No more relying on fansubs. I tap a word, it goes to my cards, I review it the next day — making drama watching the best way to learn."
+          "quote": "Reading picture books no longer means relying on translation. Tap a word, it becomes a card, review it tomorrow."
         },
         "t3": {
           "tag1": "Native TA",
@@ -983,9 +983,9 @@
           "head": "Product",
           "l1": "Features",
           "l3": "TOPIK Prep",
-          "l4": "Media & Listening",
+          "l4": "Podcast Listening",
           "l5": "Graded Reading",
-          "l6": "Community"
+          "l6": "Picture Books"
         },
         "col2": {
           "head": "Learn",

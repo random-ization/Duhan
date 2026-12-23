@@ -80,4 +80,4 @@ Disallow: /mn/reset-password
 Disallow: /mn/payment/
 
 # Sitemap
-Sitemap: https://koreanstudy.me/sitemap.xml
+Sitemap: https://duhan.vercel.app/sitemap.xml

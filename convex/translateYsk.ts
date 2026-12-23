@@ -7,14 +7,40 @@ import OpenAI from 'openai';
 import { type Id } from './_generated/dataModel';
 import { type FunctionReference } from 'convex/server';
 import { createLogger } from './logger';
-import { buildFastChatCompletionOptions, resolveChatProviderConfigs } from './aiProviders';
+import {
+  buildFastChatCompletionOptions,
+  byokArgValidator,
+  byokRequiredError,
+  resolveChatProviderConfigs,
+  type ByokConfig,
+} from './aiProviders';
+import { getAuthUserId as getActionAuthUserId } from '@convex-dev/auth/server';
 
 const log = createLogger('TRANSLATE');
 
-function createTranslationClient() {
-  const provider = resolveChatProviderConfigs(process.env)[0];
+/**
+ * Content-localization tools are admin-only and run on the admin's own
+ * API key (BYOK); the site provides no AI. Previously these actions were
+ * publicly callable against the station key.
+ */
+async function requireAdminAction(ctx: {
+  runQuery: (ref: never, args: Record<string, never>) => Promise<unknown>;
+}): Promise<void> {
+  const userId = await getActionAuthUserId(ctx as never).catch(() => null);
+  if (!userId) throw new Error('UNAUTHORIZED');
+  const viewer = (await ctx.runQuery(api.users.viewer as never, {})) as {
+    _id?: string;
+    role?: string;
+  } | null;
+  if (!viewer || viewer._id !== userId || viewer.role !== 'ADMIN') {
+    throw new Error('FORBIDDEN');
+  }
+}
+
+function createTranslationClient(byok?: ByokConfig) {
+  const provider = resolveChatProviderConfigs(byok)[0];
   if (!provider) {
-    throw new Error('No AI chat provider is configured on Convex');
+    throw byokRequiredError();
   }
   return {
     client: new OpenAI({
@@ -383,8 +409,10 @@ export const run = action({
   args: {
     courseId: v.optional(v.string()),
     batchSize: v.optional(v.number()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
+    await requireAdminAction(ctx);
     const courseId = args.courseId ?? 'ysk-1';
     const limit = args.batchSize ?? 100;
 
@@ -399,7 +427,7 @@ export const run = action({
       return { success: true, message: 'No items to translate' };
     }
 
-    const { client: openai, model, requestOptions } = createTranslationClient();
+    const { client: openai, model, requestOptions } = createTranslationClient(args.byok);
     const CHUNK_SIZE = 25;
     const updates = [];
 
@@ -554,8 +582,10 @@ export const runVocabLocalization = action({
   args: {
     courseId: v.optional(v.string()),
     batchSize: v.optional(v.number()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
+    await requireAdminAction(ctx);
     const courseId = args.courseId ?? 'ysk-2';
     const limit = Math.max(1, Math.min(500, args.batchSize ?? 150));
 
@@ -568,7 +598,7 @@ export const runVocabLocalization = action({
       return { success: true, courseId, processed: 0, updated: 0, hasMore: false };
     }
 
-    const { client: openai, model, requestOptions } = createTranslationClient();
+    const { client: openai, model, requestOptions } = createTranslationClient(args.byok);
     const updates: Array<{
       appearanceId: Id<'vocabulary_appearances'>;
       wordId: Id<'words'>;
@@ -672,8 +702,10 @@ export const runUnitLocalization = action({
     offset: v.optional(v.number()),
     batchSize: v.optional(v.number()),
     dryRun: v.optional(v.boolean()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
+    await requireAdminAction(ctx);
     const courseId = args.courseId ?? 'ysk-2';
     const offset = Math.max(0, args.offset ?? 0);
     const limit = Math.max(1, Math.min(10, args.batchSize ?? 4));
@@ -699,7 +731,7 @@ export const runUnitLocalization = action({
       };
     }
 
-    const { client: openai, model, requestOptions } = createTranslationClient();
+    const { client: openai, model, requestOptions } = createTranslationClient(args.byok);
     const updates: Array<{
       id: Id<'textbook_units'>;
       translation: string;
@@ -784,8 +816,10 @@ export const runGrammarLocalization = action({
     offset: v.optional(v.number()),
     batchSize: v.optional(v.number()),
     dryRun: v.optional(v.boolean()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
+    await requireAdminAction(ctx);
     const courseId = args.courseId ?? 'ysk-2';
     const offset = Math.max(0, args.offset ?? 0);
     const limit = Math.max(1, Math.min(8, args.batchSize ?? 3));
@@ -811,7 +845,7 @@ export const runGrammarLocalization = action({
       };
     }
 
-    const { client: openai, model, requestOptions } = createTranslationClient();
+    const { client: openai, model, requestOptions } = createTranslationClient(args.byok);
     const updates: Array<{
       id: Id<'grammar_points'>;
       summary: string;
@@ -988,8 +1022,9 @@ export const getItemsToReview = query({
 
 // Re-translate explicitly all items with strict prompt
 export const runFix = action({
-  args: { offset: v.optional(v.number()) },
+  args: { offset: v.optional(v.number()), byok: v.optional(byokArgValidator) },
   handler: async (ctx, args) => {
+    await requireAdminAction(ctx);
     const items = await ctx.runQuery(translateYskInternal.getItemsToReview);
     const offset = args.offset || 0;
     const chunk = items.slice(offset, offset + 30);
@@ -1000,7 +1035,7 @@ export const runFix = action({
       return { success: true, totalUpdated: 0, hasMore: false };
     }
 
-    const { client: openai, model, requestOptions } = createTranslationClient();
+    const { client: openai, model, requestOptions } = createTranslationClient(args.byok);
     let totalUpdated = 0;
 
     const requestPayload = chunk.map((item: ReviewItem) => ({
@@ -1125,19 +1160,22 @@ export const getBadTranslations = query({
 });
 
 export const fixSemantics = action({
-  args: { offset: v.optional(v.number()) },
+  args: { offset: v.optional(v.number()), byok: v.optional(byokArgValidator) },
   handler: async (ctx, args) => {
+    await requireAdminAction(ctx);
     const items = await ctx.runQuery(translateYskInternal.getItemsToReview);
     const offset = args.offset || 0;
     const chunk = items.slice(offset, offset + 30);
 
-    log.info(`Fixing semantics chunk offset ${offset} (${chunk.length} items) out of ${items.length}`);
+    log.info(
+      `Fixing semantics chunk offset ${offset} (${chunk.length} items) out of ${items.length}`
+    );
 
     if (chunk.length === 0) {
       return { success: true, totalUpdated: 0, hasMore: false };
     }
 
-    const { client: openai, model, requestOptions } = createTranslationClient();
+    const { client: openai, model, requestOptions } = createTranslationClient(args.byok);
     let totalUpdated = 0;
 
     const requestPayload = chunk.map((item: ReviewItem) => ({
@@ -1528,9 +1566,11 @@ export const backfillListeningTranslations = action({
     languages: v.optional(v.array(v.string())),
     unitIndex: v.optional(v.number()),
     dryRun: v.optional(v.boolean()),
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
-    const { client: openai, model, requestOptions } = createTranslationClient();
+    await requireAdminAction(ctx);
+    const { client: openai, model, requestOptions } = createTranslationClient(args.byok);
 
     const requestedLanguageSet = new Set(
       (args.languages || ['zh'])
@@ -1692,4 +1732,3 @@ export const updateVocabExamplesFinal = mutation({
     return count;
   },
 });
-

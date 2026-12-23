@@ -1,8 +1,10 @@
+// OFFLINE 2026-12-23: searchUsers, listFriends, listIncomingRequests, listOutgoingRequests, sendRequest, cancelRequest, removeFriend converted to internal functions
+// (web UI removed, no Android caller). Logic and tables kept for possible revival.
+// Still public: getMyShareLink, regenerateMyFriendCode, getMyFriendSummary, sendRequestByCode, respondRequest (Android still calls them).
 import { ConvexError, v } from 'convex/values';
 import { type FunctionReference, makeFunctionReference } from 'convex/server';
 import type { Doc, Id } from './_generated/dataModel';
-import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
-import { internal } from './_generated/api';
+import { mutation, query, type MutationCtx, type QueryCtx, internalMutation, internalQuery } from './_generated/server';
 import { getAuthUserId, getOptionalAuthUserId } from './utils';
 import {
   buildBecameFriendsCopy,
@@ -132,7 +134,7 @@ function isShareLanguage(value: string): value is ShareLanguage {
 }
 
 function resolveAppBaseUrl(): string {
-  const candidates = [process.env.VITE_APP_URL, process.env.SITE_URL, 'http://localhost:5173'];
+  const candidates = [process.env.VITE_APP_URL, process.env.SITE_URL, 'https://duhan.vercel.app'];
   for (const candidate of candidates) {
     const trimmed = candidate?.trim();
     if (!trimmed) continue;
@@ -143,7 +145,7 @@ function resolveAppBaseUrl(): string {
       continue;
     }
   }
-  return 'http://localhost:5173';
+  return 'https://duhan.vercel.app';
 }
 
 async function resolveShareLanguage(
@@ -241,7 +243,7 @@ function canExposeByVisibility(visibility: ProfileVisibility, relation: Friendsh
   return true;
 }
 
-export const searchUsers = query({
+export const searchUsers = internalQuery({
   args: {
     query: v.string(),
     limit: v.optional(v.number()),
@@ -467,10 +469,7 @@ export const sendRequestByCode = mutation({
       const inviterName = await loadActorName(ctx, viewerId);
       if (reverse) {
         // Reverse exists → this completes the bidirectional friendship.
-        await Promise.all([
-          ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId: viewerId }),
-          ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId: target._id }),
-        ]);
+        // Achievements/XP writes are disabled (2026-12-23): evaluateUserAchievements no longer triggered here.
         const language = await resolveNotificationLanguage(ctx, target._id);
         const copy = buildBecameFriendsCopy({ language, friendName: inviterName });
         await scheduleNotification(ctx, {
@@ -552,7 +551,7 @@ function toFriendRequestDto(user: Doc<'users'>, requestedAt: number): FriendRequ
   };
 }
 
-export const listFriends = query({
+export const listFriends = internalQuery({
   args: {},
   handler: async (ctx): Promise<FriendProfileDto[]> => {
     const viewerId = await getOptionalAuthUserId(ctx);
@@ -597,7 +596,7 @@ export const listFriends = query({
   },
 });
 
-export const listIncomingRequests = query({
+export const listIncomingRequests = internalQuery({
   args: {},
   handler: async (ctx): Promise<FriendRequestDto[]> => {
     const viewerId = await getOptionalAuthUserId(ctx);
@@ -629,7 +628,7 @@ export const listIncomingRequests = query({
   },
 });
 
-export const listOutgoingRequests = query({
+export const listOutgoingRequests = internalQuery({
   args: {},
   handler: async (ctx): Promise<FriendRequestDto[]> => {
     const viewerId = await getOptionalAuthUserId(ctx);
@@ -661,7 +660,7 @@ export const listOutgoingRequests = query({
   },
 });
 
-export const sendRequest = mutation({
+export const sendRequest = internalMutation({
   args: {
     targetUserId: v.id('users'),
   },
@@ -690,10 +689,7 @@ export const sendRequest = mutation({
 
     const inviterName = await loadActorName(ctx, viewerId);
     if (reverse) {
-      await Promise.all([
-        ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId: viewerId }),
-        ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId: args.targetUserId }),
-      ]);
+      // Achievements/XP writes are disabled (2026-12-23): evaluateUserAchievements no longer triggered here.
       const language = await resolveNotificationLanguage(ctx, args.targetUserId);
       const copy = buildBecameFriendsCopy({ language, friendName: inviterName });
       await scheduleNotification(ctx, {
@@ -747,10 +743,7 @@ export const respondRequest = mutation({
           createdAt: Date.now(),
         });
       }
-      await Promise.all([
-        ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId: viewerId }),
-        ctx.runMutation(internal.achievements.evaluateUserAchievements, { userId: args.targetUserId }),
-      ]);
+      // Achievements/XP writes are disabled (2026-12-23): evaluateUserAchievements no longer triggered here.
       const accepterName = await loadActorName(ctx, viewerId);
       const language = await resolveNotificationLanguage(ctx, args.targetUserId);
       const copy = buildFriendAcceptedCopy({ language, accepterName });
@@ -771,7 +764,7 @@ export const respondRequest = mutation({
   },
 });
 
-export const cancelRequest = mutation({
+export const cancelRequest = internalMutation({
   args: {
     targetUserId: v.id('users'),
   },
@@ -786,7 +779,7 @@ export const cancelRequest = mutation({
   },
 });
 
-export const removeFriend = mutation({
+export const removeFriend = internalMutation({
   args: {
     targetUserId: v.id('users'),
   },

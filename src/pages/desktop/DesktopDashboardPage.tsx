@@ -24,7 +24,6 @@ import type {
   DailyTaskItemDto,
   DailyTaskKind,
 } from '../../../convex/dailyTask/shared';
-import { UserTier, SubscriptionType } from '../../types';
 
 // 格式化学习时长
 function formatStudyHours(minutes: number): string {
@@ -528,17 +527,17 @@ function LearnerSnapshotCard({
   user,
   stats,
   userLevel,
+  isPremium,
   daysJoined,
   t,
 }: {
   user: ReturnType<typeof useAuth>['user'];
   stats: LearnerStatsDto | undefined;
   userLevel: number;
+  isPremium: boolean;
   daysJoined: number;
   t: TFunction;
 }) {
-  const isPremium =
-    user?.subscriptionType === SubscriptionType.MONTHLY || user?.tier === UserTier.PREMIUM;
   return (
     <DesktopCard pad={18}>
       <div className="flex items-center gap-3">
@@ -743,7 +742,7 @@ function EssentialActionsCard({
       k: '記',
       title: '笔记本',
       detail:
-        noteCount === undefined ? t('common.loading', 'Loading...') : `${noteCount} 条学习记录`,
+        noteCount === undefined ? '记录学习笔记与错因' : `${noteCount} 条学习记录`,
       path: '/notebook',
       tone: 'butter',
     },
@@ -882,7 +881,7 @@ function WeeklyActivityCard({ stats, t }: { stats: LearnerStatsDto | undefined; 
 }
 
 export default function DesktopDashboardPage() {
-  const { user } = useAuth();
+  const { user, viewerAccess } = useAuth();
   const { t, i18n } = useTranslation('public');
   const navigate = useLocalizedNavigate();
   const dashboardLanguage = i18n.language || 'en';
@@ -893,7 +892,7 @@ export default function DesktopDashboardPage() {
   const stats = useQuery(qRef<Record<string, never>, LearnerStatsDto>('userStats:getStats'));
 
   // 获取笔记统计数据
-  const noteFacets = useQuery(NOTE_PAGES.listFacets, {});
+  const noteFacets = useQuery(NOTE_PAGES.listNotebooks, user ? {} : 'skip');
 
   // 获取今日任务计划
   const dailyTaskPlan = useQuery(
@@ -925,13 +924,8 @@ export default function DesktopDashboardPage() {
     return Math.max(1, Math.floor((now - user.joinDate) / 86400000));
   }, [user?.joinDate, now]);
 
-  // 用户等级计算
-  const userLevel = useMemo(() => {
-    const totalMinutes = stats?.totalMinutes ?? 0;
-    const hours = totalMinutes / 60;
-    // 简单等级算法：每 10 小时升一级
-    return Math.max(1, Math.floor(hours / 10) + 1);
-  }, [stats?.totalMinutes]);
+  // 等级与侧栏/个人资料统一：使用能力评估的 TOPIK 预估等级
+  const userLevel = abilityScores?.estimatedTopikLevel ?? 1;
 
   const content = (
     <div>
@@ -966,7 +960,7 @@ export default function DesktopDashboardPage() {
         />
         <EssentialActionsCard
           stats={stats}
-          noteCount={noteFacets?.total}
+          noteCount={noteFacets?.totals.notes}
           navigate={navigate}
           t={t}
         />
@@ -980,6 +974,7 @@ export default function DesktopDashboardPage() {
         user={user}
         stats={stats}
         userLevel={userLevel}
+        isPremium={Boolean(viewerAccess?.isPremium)}
         daysJoined={daysJoined}
         t={t}
       />

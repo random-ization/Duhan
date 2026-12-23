@@ -10,14 +10,7 @@ export function assertProductionRuntimeEnv() {
   // Bypass if SITE_URL is missing or contains localhost/convex.site
   // Also bypass if critical keys are missing or placeholders (indicates dev/setup phase)
   const siteUrl = process.env.SITE_URL;
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (
-    !siteUrl ||
-    siteUrl.includes('localhost') ||
-    siteUrl.includes('.convex.site') ||
-    !openaiKey ||
-    openaiKey.includes('your-openai-api-key')
-  ) {
+  if (!siteUrl || siteUrl.includes('localhost') || siteUrl.includes('.convex.site')) {
     validated = true;
     return;
   }
@@ -32,21 +25,13 @@ export function assertProductionRuntimeEnv() {
   requireKey('SITE_URL');
   requireKey('VITE_APP_URL');
 
-  // AI
-  requireKey('OPENAI_API_KEY');
+  // AI is BYOK: users supply their own API key per request, so no station
+  // AI key (OPENAI_API_KEY / MIMO_API_KEY / DEEPGRAM_API_KEY / AZURE_SPEECH_*
+  // / HF_TOKEN) is required or read at runtime.
 
   // Email
   requireKey('RESEND_API_KEY');
   requireKey('EMAIL_FROM');
-
-  // Deepgram webhook auth requirements
-  requireKey('DEEPGRAM_API_KEY');
-  if (
-    !hasValue(process.env.DEEPGRAM_API_KEY_ID) &&
-    !hasValue(process.env.DEEPGRAM_CALLBACK_TOKEN)
-  ) {
-    missing.push('DEEPGRAM_API_KEY_ID or DEEPGRAM_CALLBACK_TOKEN');
-  }
 
   // Payments
   const hasLemon =

@@ -6,7 +6,8 @@ import { DesktopCard } from '../../components/desktop/ui/DesktopCard';
 import { HanjaSeal } from '../../components/desktop/ui/HanjaSeal';
 import { DesignChip } from '../../components/desktop/ui/DesignChip';
 import { notify } from '../../utils/notify';
-import { DAILY_TASK, TOPIK_COACH } from '../../utils/convexRefs';
+import { DAILY_TASK, TOPIK_COACH, aRef, type ByokArg } from '../../utils/convexRefs';
+import { byokRequiredMessage, getByokArg, hasByokKey, isByokRequiredError } from '../../utils/byok';
 import { resolveSafeReturnTo } from '../../utils/navigation';
 import {
   ArrowLeft,
@@ -109,7 +110,18 @@ const TopikWritingCoachPage: React.FC = () => {
         : '返回 TOPIK';
   const todayTaskId = searchParams.get('flow') === 'today' ? searchParams.get('taskId') : null;
 
-  const evaluateAction = useAction(api.topikWritingCoach.evaluateWritingCoach);
+  const evaluateAction = useAction(
+    aRef<
+      {
+        taskType: string;
+        prompt: string;
+        userAnswer: string;
+        language?: string;
+        byok?: ByokArg;
+      },
+      WritingCoachFeedback
+    >('topikWritingCoach:evaluateWritingCoach')
+  );
   const saveAttemptMutation = useMutation(api.topikWritingCoach.saveWritingCoachAttempt);
 
   // TOPIK Coach queries
@@ -159,6 +171,10 @@ const TopikWritingCoachPage: React.FC = () => {
       notify.info('请选择题型并输入你的回答');
       return;
     }
+    if (!hasByokKey()) {
+      notify.info(byokRequiredMessage());
+      return;
+    }
 
     setIsEvaluating(true);
     setFeedback(null);
@@ -169,6 +185,7 @@ const TopikWritingCoachPage: React.FC = () => {
         prompt: prompt || `TOPIK II 第 ${selectedTask} 题练习`,
         userAnswer: answer,
         language: 'zh',
+        byok: getByokArg(),
       });
 
       setFeedback(result);
@@ -199,7 +216,7 @@ const TopikWritingCoachPage: React.FC = () => {
       notify.success('AI 评估已完成');
     } catch (error) {
       console.error(error);
-      notify.error('评估失败，请重试');
+      notify.error(isByokRequiredError(error) ? byokRequiredMessage() : '评估失败，请重试');
     } finally {
       setIsEvaluating(false);
     }

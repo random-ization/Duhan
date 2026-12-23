@@ -14,7 +14,6 @@ import { TopikManager } from '../../components/admin/TopikManager';
 import { UserManagement } from '../../components/admin/UserManagement';
 import { AdminDashboard } from '../../components/admin/AdminDashboard';
 import LegalDocumentEditor from '../../components/admin/LegalDocumentEditor';
-import VideoManager from '../../components/admin/VideoManager';
 import { EpubReviewPanel } from '../../components/admin/EpubReviewPanel';
 // PodcastManager was removed during revert; use inline placeholder until re-implemented
 const PodcastManager: React.FC = () => (
@@ -36,7 +35,6 @@ import {
   Users,
   Headphones,
   FileText,
-  Video,
   Activity,
   BookOpen,
   Type,
@@ -158,7 +156,6 @@ type AdminTab =
   | 'institute'
   | 'topik'
   | 'legal'
-  | 'video'
   | 'podcast'
   | 'diagnostics'
   | 'typing';
@@ -201,7 +198,6 @@ const AdminPage: React.FC = () => {
     { id: 'vocab', label: '词汇', icon: Database },
     { id: 'topik', label: 'TOPIK', icon: ClipboardCheck },
     { id: 'legal', label: '法律', icon: FileText },
-    { id: 'video', label: '视频', icon: Video },
     { id: 'podcast', label: '播客', icon: Podcast },
     { id: 'diagnostics', label: '诊断', icon: Activity },
     { id: 'typing', label: '打字', icon: Type },
@@ -227,8 +223,6 @@ const AdminPage: React.FC = () => {
         return <TopikTab />;
       case 'legal':
         return <LegalDocumentEditor />;
-      case 'video':
-        return <VideoManager />;
       case 'podcast':
         return <PodcastManager />;
       case 'typing':

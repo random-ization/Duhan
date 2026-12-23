@@ -3,6 +3,7 @@ import { getFunctionName } from 'convex/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DAILY_TASK, TOPIK_COACH } from '../../src/utils/convexRefs';
+import { saveByokSettings } from '../../src/utils/byok';
 
 const useActionMock = vi.fn();
 const useMutationMock = vi.fn();
@@ -44,6 +45,14 @@ const { default: TopikWritingCoachPage } =
 describe('TopikWritingCoachPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // BYOK: evaluation is gated on the user having filled in their own API key.
+    saveByokSettings({
+      apiKey: 'sk-test',
+      baseURL: '',
+      model: '',
+      deepgramKey: '',
+      hfToken: '',
+    });
     scheduleTopikRewriteTaskMock.mockResolvedValue({ tasks: [] });
     updateTaskCompletionMock.mockResolvedValue({ tasks: [] });
     evaluateWritingMock.mockResolvedValue({
@@ -347,6 +356,9 @@ describe('TopikWritingCoachPage', () => {
         currentCount: 1,
       });
     });
+    expect(evaluateWritingMock).toHaveBeenCalledWith(
+      expect.objectContaining({ byok: { apiKey: 'sk-test' } })
+    );
   });
 
   it('prefills the retry form when opened from a scheduled rewrite task', async () => {

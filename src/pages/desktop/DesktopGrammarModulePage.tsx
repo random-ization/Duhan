@@ -27,6 +27,7 @@ import { sanitizeGrammarDisplayText } from '../../utils/grammarDisplaySanitizer'
 import { getLocalizedContent } from '../../utils/languageUtils';
 import { AI } from '../../utils/convexRefs';
 import { buildDesktopGrammarDisplayModel } from './desktopGrammarDisplayModel';
+import { getByokArg } from '../../utils/byok';
 
 // 红眼模式包装器
 export function RedEyeBlock({
@@ -347,6 +348,7 @@ function DesktopAiPracticeDialog({
         grammarExplanation,
         language,
         messages: conversationHistory,
+        byok: getByokArg(),
       });
       const reply =
         response?.success && response.reply ? response.reply : '暂时无法完成检查，请稍后再试。';

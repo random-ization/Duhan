@@ -221,9 +221,10 @@ export default function DesktopReadingDiscoveryPage() {
                         })}
                     </DesignChip>
                     <span className="text-[12px] font-bold text-k-sub flex items-center gap-1.5">
-                      <Clock size={14} /> {featured.readingMinutes || 5}{' '}
+                      <Clock size={14} />{' '}
                       {t('readingDiscovery.pictureBooks.readingMinutes', {
-                        defaultValue: 'min read',
+                        count: featured.readingMinutes || 5,
+                        defaultValue: '{{count}} min read',
                       })}
                     </span>
                   </div>

@@ -13,6 +13,7 @@ import {
 } from '../../utils/grammarDisplaySanitizer';
 import { getLocalizedContent } from '../../utils/languageUtils';
 import { Button, Card, CardContent, CardHeader, Input } from '../ui';
+import { byokRequiredMessage, getByokArg, hasByokKey, type ByokArg } from '../../utils/byok';
 
 type ChatRole = 'assistant' | 'user';
 type ChatMessage = {
@@ -146,8 +147,9 @@ const GrammarAuxiliaryPane: React.FC<GrammarAuxiliaryPaneProps> = ({
         grammarExplanation?: string;
         language?: string;
         messages: { role: 'assistant' | 'user'; content: string }[];
+        byok?: ByokArg;
       },
-      { success?: boolean; reply?: string; error?: string } | null
+      { success?: boolean; reply?: string; error?: string; errorCode?: string } | null
     >('ai:grammarTutorChat')
   );
 
@@ -231,14 +233,17 @@ const GrammarAuxiliaryPane: React.FC<GrammarAuxiliaryPaneProps> = ({
         grammarExplanation: localizedExplanation,
         language: i18n.language,
         messages: conversationHistory,
+        byok: getByokArg(),
       });
 
       const reply =
         response?.success && response.reply
           ? response.reply
-          : t('grammarModule.aiTutorError', {
-              defaultValue: 'Sorry, I cannot answer right now. Please try again later.',
-            });
+          : response?.errorCode === 'BYOK_REQUIRED' || !hasByokKey()
+            ? byokRequiredMessage(i18n.language)
+            : t('grammarModule.aiTutorError', {
+                defaultValue: 'Sorry, I cannot answer right now. Please try again later.',
+              });
 
       setMessages(prev =>
         prev.map(message =>

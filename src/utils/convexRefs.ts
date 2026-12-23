@@ -55,6 +55,9 @@ import type { DueReviewItem } from '../../convex/fsrsReview';
 
 export type NoArgs = Record<string, never>;
 
+/** Caller's own API key (BYOK), sent per AI request and never stored. */
+export type ByokArg = { apiKey: string; baseURL?: string; model?: string };
+
 import { qRef, mRef, aRef } from './convexRefs/base';
 export { qRef, mRef, aRef };
 
@@ -111,8 +114,9 @@ export const AI = {
       grammarExplanation?: string;
       language?: string;
       messages: Array<{ role: 'assistant' | 'user'; content: string }>;
+      byok?: ByokArg;
     },
-    { success?: boolean; reply?: string; error?: string } | null
+    { success?: boolean; reply?: string; error?: string; errorCode?: string } | null
   >('ai:grammarTutorChat'),
   analyzeReadingArticle: aRef<
     {
@@ -120,6 +124,7 @@ export const AI = {
       summary?: string;
       bodyText: string;
       language?: string;
+      byok?: ByokArg;
     },
     {
       summary: string;
@@ -132,6 +137,7 @@ export const AI = {
       word: string;
       context?: string;
       language?: string;
+      byok?: ByokArg;
     },
     {
       word: string;
@@ -146,6 +152,7 @@ export const AI = {
       title: string;
       paragraphs: string[];
       language?: string;
+      byok?: ByokArg;
     },
     {
       translations: string[];
@@ -161,6 +168,7 @@ export const AI = {
         summary?: string;
         explanation?: string;
       }>;
+      byok?: ByokArg;
     },
     {
       success: boolean;
@@ -216,6 +224,7 @@ export const IMPORTED_CONTENT = {
     {
       url: string;
       customTitle?: string;
+      byok?: ByokArg;
     },
     ImportedContentUrlImportResult
   >('contentImport:importFromUrl'),
@@ -332,6 +341,7 @@ export const SENTENCE_EXPLAINER = {
       source?: string;
       sourceRefId?: string;
       forceRefresh?: boolean;
+      byok?: ByokArg;
     },
     SentenceExplanationResult
   >('sentenceExplainer/explain:explainSentence'),
@@ -1164,42 +1174,16 @@ export const NEWS = {
 
 import type { CommunityActivityDto } from '../../convex/community';
 import type {
-  FriendSearchItemDto,
   FriendShareLinkDto,
   FriendSummaryDto,
   SendByCodeResult,
-  FriendProfileDto,
-  FriendRequestDto,
-  SendRequestResult,
   RespondRequestResult,
 } from '../../convex/friends';
-import type {
-  StudyGroupDto,
-  StudyGroupDetailDto,
-  StudyGroupInviteDto,
-  GroupLeaderboardEntry,
-  GroupActivityDto,
-} from '../../convex/groups';
 import type { LeagueMetaDto, LeagueEntryDto } from '../../convex/league';
 export const COMMUNITY = {
-  getViewer: qRef<NoArgs, { _id: Id<'users'>; name?: string; avatar: string | null } | null>(
-    'community:getViewer'
-  ),
-  getCommunityFeed: qRef<{ limit?: number; filter?: string }, CommunityActivityDto[]>(
-    'community:getCommunityFeed'
-  ),
   getRecentFriendActivity: qRef<{ limit?: number }, CommunityActivityDto[]>(
     'community:getRecentFriendActivity'
   ),
-  createPost: mRef<
-    {
-      content: string;
-      type?: 'all' | 'following' | 'milestones' | 'qa' | 'resources';
-      images?: string[];
-      attachment?: { type: string; id: string; title: string; description?: string };
-    },
-    string
-  >('community:createPost'),
   likeActivity: mRef<
     { activityId: string; kind: 'event' | 'post' },
     { liked: boolean; likeCount: number }
@@ -1208,21 +1192,6 @@ export const COMMUNITY = {
     { activityId: string; kind: 'event' | 'post' },
     { liked: boolean; likeCount: number }
   >('community:unlikeActivity'),
-  addComment: mRef<{ postId: Id<'community_posts'>; content: string }, Id<'community_comments'>>(
-    'community:addComment'
-  ),
-  getComments: qRef<
-    { postId: Id<'community_posts'> },
-    Array<{
-      _id: Id<'community_comments'>;
-      postId: Id<'community_posts'>;
-      userId: Id<'users'>;
-      content: string;
-      createdAt: number;
-      userName: string;
-      userAvatar: string | null;
-    }>
-  >('community:getComments'),
 };
 
 // --- Q&A Forum ---
@@ -1311,54 +1280,17 @@ export const USER_PROFILE = {
 export const FRIENDS = {
   getMyShareLink: qRef<NoArgs, FriendShareLinkDto>('friends:getMyShareLink'),
   getMyFriendSummary: qRef<NoArgs, FriendSummaryDto>('friends:getMyFriendSummary'),
-  searchUsers: qRef<{ query: string; limit?: number }, FriendSearchItemDto[]>(
-    'friends:searchUsers'
-  ),
   sendRequestByCode: mRef<{ code: string }, SendByCodeResult>('friends:sendRequestByCode'),
   regenerateMyFriendCode: mRef<NoArgs, FriendShareLinkDto>('friends:regenerateMyFriendCode'),
-  listFriends: qRef<NoArgs, FriendProfileDto[]>('friends:listFriends'),
-  listIncomingRequests: qRef<NoArgs, FriendRequestDto[]>('friends:listIncomingRequests'),
-  listOutgoingRequests: qRef<NoArgs, FriendRequestDto[]>('friends:listOutgoingRequests'),
-  sendRequest: mRef<{ targetUserId: Id<'users'> }, SendRequestResult>('friends:sendRequest'),
   respondRequest: mRef<
     { targetUserId: Id<'users'>; action: 'accept' | 'decline' },
     RespondRequestResult
   >('friends:respondRequest'),
-  cancelRequest: mRef<{ targetUserId: Id<'users'> }, { ok: boolean }>('friends:cancelRequest'),
-  removeFriend: mRef<{ targetUserId: Id<'users'> }, { ok: boolean }>('friends:removeFriend'),
-};
-
-export const GROUPS = {
-  listMine: qRef<NoArgs, StudyGroupDto[]>('groups:listMine'),
-  getDetail: qRef<{ groupId: Id<'study_groups'> }, StudyGroupDetailDto | null>('groups:getDetail'),
-  listIncomingInvites: qRef<NoArgs, StudyGroupInviteDto[]>('groups:listIncomingInvites'),
-  getWeeklyLeaderboard: qRef<{ groupId: Id<'study_groups'> }, GroupLeaderboardEntry[]>(
-    'groups:getWeeklyLeaderboard'
-  ),
-  getRecentActivity: qRef<{ groupId: Id<'study_groups'>; limit?: number }, GroupActivityDto[]>(
-    'groups:getRecentActivity'
-  ),
-  create: mRef<{ name: string; description?: string }, { groupId: Id<'study_groups'> }>(
-    'groups:create'
-  ),
-  invite: mRef<
-    { groupId: Id<'study_groups'>; targetUserId: Id<'users'> },
-    {
-      inviteId: Id<'study_group_invites'> | null;
-      status: 'sent' | 'already_member' | 'already_invited';
-    }
-  >('groups:invite'),
-  respondInvite: mRef<
-    { inviteId: Id<'study_group_invites'>; action: 'accept' | 'decline' },
-    { status: 'accepted' | 'declined' | 'not_found' | 'group_full' }
-  >('groups:respondInvite'),
-  leave: mRef<{ groupId: Id<'study_groups'> }, { ok: boolean }>('groups:leave'),
 };
 
 export const LEAGUE = {
   getMyLeagueMeta: qRef<NoArgs, LeagueMetaDto | null>('league:getMyLeagueMeta'),
   getMyLeagueBoard: qRef<{ limit?: number }, LeagueEntryDto[]>('league:getMyLeagueBoard'),
-  bootstrapMyMembership: mRef<NoArgs, { created: boolean }>('league:bootstrapMyMembership'),
 };
 
 import type { DailyChallengeClaimResult, DailyChallengeDto } from '../../convex/dailyChallenges';
@@ -1396,12 +1328,7 @@ import type {
   CrossDimensionWeakPoint,
 } from '../../convex/weakPoints';
 import type { NotificationDto, NotificationPreferencesDto } from '../../convex/notifications';
-import type {
-  LeaderboardEntry,
-  LeaderboardSnapshot,
-  MyRankResult,
-  WeeklyOverview,
-} from '../../convex/leaderboard';
+import type { MyRankResult } from '../../convex/leaderboard';
 import type { PartnershipDto, ActivePartnershipDto } from '../../convex/partnerships';
 import type { SearchAllResult } from '../../convex/search';
 
@@ -1651,16 +1578,7 @@ export const NOTIFICATIONS = {
 };
 
 export const LEADERBOARD = {
-  getWeeklyTop: qRef<{ limit?: number }, LeaderboardEntry[]>('leaderboard:getWeeklyTop'),
   getMyRank: qRef<NoArgs, MyRankResult>('leaderboard:getMyRank'),
-  getWeeklyOverview: qRef<NoArgs, WeeklyOverview>('leaderboard:getWeeklyOverview'),
-  /**
-   * Prefer this on pages that need top + my-rank + overview at the same time —
-   * it runs a single scan + single user batch instead of 3 separate ones.
-   */
-  getSnapshot: qRef<{ topLimit?: number }, LeaderboardSnapshot>(
-    'leaderboard:getLeaderboardSnapshot'
-  ),
 };
 
 export const SEARCH = {
@@ -2280,22 +2198,25 @@ export type EmbeddingStats = {
 
 export const EMBEDDINGS = {
   embedText: aRef<
-    { text: string; sourceTable: string; sourceId: string },
+    { text: string; sourceTable: string; sourceId: string; hfToken?: string },
     { embeddingId: string; cached: boolean }
   >('embeddings:embedText'),
   embedBatch: aRef<
-    { items: Array<{ text: string; sourceTable: string; sourceId: string }> },
+    {
+      items: Array<{ text: string; sourceTable: string; sourceId: string }>;
+      hfToken?: string;
+    },
     { embedded: number; skipped: number }
   >('embeddings:embedBatch'),
   ensureEmbedding: aRef<
-    { text: string; sourceTable: string; sourceId: string },
+    { text: string; sourceTable: string; sourceId: string; hfToken?: string },
     { status: 'exists' | 'created' | 'skipped' }
   >('embeddings:ensureEmbedding'),
   searchSimilar: aRef<
-    { query: string; sourceTable?: string; limit?: number },
+    { query: string; sourceTable?: string; limit?: number; hfToken?: string },
     EmbeddingSearchResult[]
   >('embeddings:searchSimilar'),
-  checkSimilarity: aRef<{ textA: string; textB: string }, { similarity: number }>(
+  checkSimilarity: aRef<{ textA: string; textB: string; hfToken?: string }, { similarity: number }>(
     'embeddings:checkSimilarity'
   ),
   getBySource: qRef<{ sourceTable: string; sourceId: string }, unknown | null>(

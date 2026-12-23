@@ -40,7 +40,7 @@
         "failed": "失败"
       },
       "title": "EPUB 书库审核",
-      "subtitle": "审核社区上传的 EPUB，并将通过的内容发布到阅读书库。",
+      "subtitle": "审核用户上传的 EPUB，并将符合要求的内容发布到阅读书库。",
       "filterTitle": "状态筛选",
       "empty": "当前状态下没有书籍。",
       "unknownOwner": "未知",
@@ -438,7 +438,7 @@
     "notStarted": "未开始",
     "continueReading": "继续阅读",
     "unknownSource": "未知来源",
-    "levelNum": "{{levelDisplay}}级",
+    "levelNum": "{{count}}级",
     "tenThousand": "万",
     "hanok": "韩屋",
     "village": "村庄",
@@ -518,7 +518,7 @@
   "landing": {
     "seo": {
       "title": "DuHan - 在线学习韩语 | 交互式韩语学习平台",
-      "description": "通过 DuHan 交互式平台高效学习韩语。系统化学习词汇、语法、TOPIK 备考、播客与视频内容，让韩语学习更高效。",
+      "description": "通过 DuHan 交互式平台高效学习韩语。系统化学习词汇、语法、TOPIK 备考、播客与绘本阅读，让韩语学习更高效。",
       "keywords": "韩语学习, 在线学韩语, TOPIK, 韩语词汇, 韩语语法, 韩国语学习, 韩语课程",
       "featuredGuidesListName": "精选韩语学习指南"
     },
@@ -649,10 +649,10 @@
       "card2Point2Title": "点击查词",
       "card2Point2Desc": "内置 Naver 词典",
       "card2Cta": "试听这一集",
-      "card3Title": "视频 & AI 深度解析",
-      "card3Desc": "像刷 TikTok 一样学韩语。遇到不懂的语法？AI 老师为你实时拆解。",
+      "card3Title": "绘本 & AI 深度解析",
+      "card3Desc": "逐句跟读绘本故事。遇到不懂的语法？AI 老师为你实时拆解。",
       "card3Tip": "试试将鼠标悬停在紫色单词上",
-      "card3Cta": "观看 AI 演示视频",
+      "card3Cta": "开始绘本阅读",
       "demo": {
         "pdf": {
           "block1Title": "模式支持",
@@ -700,7 +700,7 @@
         "price": "$0",
         "feature1": "每日 15 个单词",
         "feature2": "基础阅读材料",
-        "feature3": "社区支持",
+        "feature3": "学习进度同步",
         "cta": "注册账号"
       },
       "pro": {
@@ -710,7 +710,7 @@
         "period": "/ 月 (年付更优惠)",
         "feature1": "无限量 单词记忆",
         "feature2": "全套 TOPIK 真题模考",
-        "feature3": "AI 语法私教 (无限次)",
+        "feature3": "AI 语法私教（需自备 API key）",
         "feature4": "PDF 导出功能",
         "cta": "开始 7 天免费试用"
       },
@@ -726,12 +726,12 @@
           "feature1": "每门课前 2 单元可学，先判断课程是否适合你",
           "feature2": "单词基础练习可用，新增入库 20 个/天",
           "feature3": "TOPIK / 写作开放公开样本卷",
-          "feature4": "媒体每日完整播放 2 个，AI Credit 5 点/天"
+          "feature4": "媒体每日完整播放 2 个；AI 功能需自备 API key"
         },
         "pro": {
           "feature1": "全部教材、全部课程、全部单元完整开放",
           "feature2": "全部 TOPIK / 写作真题、错题聚合与长期报告",
-          "feature3": "媒体无限播放，支持倍速，AI Credit 100 点/天",
+          "feature3": "媒体无限播放，支持倍速；AI 需自备 API key（不含 AI 额度）",
           "feature4": "PDF 导出、历史分析、深度学习工具全部开放"
         },
         "lifetime": {
@@ -759,8 +759,8 @@
           },
           "mediaAi": {
             "label": "媒体 / AI",
-            "free": "2 次播放/天 + 5 AI Credit",
-            "pro": "无限播放 + 倍速 + 100 AI Credit"
+            "free": "2 次播放/天 + AI 需自备 API key",
+            "pro": "无限播放 + 倍速 + AI 需自备 API key"
           }
         },
         "headers": {
@@ -806,7 +806,7 @@
         "features": "功能",
         "loop": "每日路径",
         "modules": "学习模块",
-        "community": "社区",
+        "community": "绘本阅读",
         "pricing": "会员",
         "faq": "常见问题",
         "login": "登录",
@@ -834,7 +834,7 @@
           "greet": "你好，河恩",
           "sub": "今日学习已就绪 · 4 步约 22 分钟"
         },
-        "eyebrow": "v3.0 已发布 · 全新学习路径与社区",
+        "eyebrow": "v3.0 已发布 · 全新学习路径与绘本库",
         "titleKo": "讀韓",
         "titlePre": "让韩语 ",
         "titleUnderlined": "变成日常",
@@ -855,13 +855,13 @@
           "t": "5 级 · 87%",
           "v": "5 级 · 87%"
         },
-        "sub": "每天一条精心编排的学习路径 · 单词、语法、TOPIK、影视、播客、阅读、社区互译串联 · 基于 FSRS 记忆模型，跟你的学习节奏一起呼吸。"
+        "sub": "每天一条精心编排的学习路径 · 单词、语法、TOPIK、绘本、播客、阅读串联 · 基于 FSRS 记忆模型，跟你的学习节奏一起呼吸。"
       },
       "logos": {
         "v1": "真实语境沉浸阅读",
-        "v2": "影视播客原声精听",
+        "v2": "播客原声精听",
         "v3": "FSRS 算法智能复习",
-        "v4": "母语社区互译共建",
+        "v4": "绘本分级阅读",
         "v5": "全平台学习进度同步"
       },
       "features": {
@@ -886,14 +886,14 @@
           "pill": "/ TOPIK II 平均提升 1.4 级"
         },
         "t6": {
-          "title": "母语社区 · 互译",
-          "desc": "遇到翻译不准？提交悬赏，由母语者为你提供最地道的解释。",
-          "pill": "/ 1.2k+ 活跃互助组"
+          "title": "绘本 · 逐句跟读",
+          "desc": "打开一本绘本，逐句跟读，点词查义、生词入卡，轻松积累真实表达。",
+          "pill": "/ 分级绘本库 · 持续更新"
         },
         "t5": {
-          "title": "影视 · 播客 · 阅读 三栖沉浸",
+          "title": "绘本 · 播客 · 阅读 三栖沉浸",
           "pill": "/ 4,800+ 学习素材 · 每周更新",
-          "desc": "韩剧片段、Spotify 播客、新闻短文 — 一键转录、双语字幕、生词点译入卡 · 把追剧变成最香的学习。"
+          "desc": "绘本故事、播客、新闻短文 — 逐句高亮、双语对照、生词点译入卡 · 把日常阅读变成最香的学习。"
         },
         "title": "一站式的韩语学习工具箱",
         "sub": "从五十音到 TOPIK 6 级，覆盖你学韩语过程中的每一个场景 — 不再东拼西凑十个 App。"
@@ -914,7 +914,7 @@
         "s3": {
           "label": "STEP 3 · 通勤",
           "title": "听力沉浸",
-          "desc": "真实播客或韩剧片段 · 双语字幕 · 生词秒收。",
+          "desc": "真实播客与绘本故事 · 双语对照 · 生词即时入卡。",
           "preview": "播客 6 分钟"
         },
         "s4": {
@@ -951,9 +951,9 @@
         },
         "m3": {
           "title": "媒体库 · 精听变速",
-          "desc": "告别枯燥听力练习。海量真实播客与视频素材，支持 0.5x–1.5x 无级变速、同步脚本显示与点词入卡，在沉浸中驯服每一个韩语发音。",
-          "tag1": "4,800+ 片段",
-          "tag2": "双语字幕",
+          "desc": "告别枯燥听力练习。海量真实播客素材，支持 0.5x–1.5x 无级变速、同步脚本显示与点词入卡，在沉浸中驯服每一个韩语发音。",
+          "tag1": "海量播客",
+          "tag2": "同步逐字稿",
           "tag3": "点词入卡",
           "tag4": "难度匹配",
           "link": "了解沉浸模块 →",
@@ -974,23 +974,23 @@
       },
       "community": {
         "s1": {
-          "l": "学习伙伴",
-          "s": "共同进阶"
+          "l": "分级绘本",
+          "s": "循序渐进"
         },
         "s2": {
-          "l": "公开词汇本",
-          "s": "资源共享"
+          "l": "逐句跟读",
+          "s": "同步高亮"
         },
         "s3": {
-          "l": "学习心得",
-          "s": "经验沉淀"
+          "l": "点词入卡",
+          "s": "生词复习"
         },
         "s4": {
           "l": "坚持天数",
           "s": "续写里程"
         },
-        "title": "不一个人学，更走得远",
-        "sub": "共享词汇卡片、交流备考心得、见证彼此成长 · K-Soft 社区让韩语学习不再孤单"
+        "title": "绘本阅读，轻松坚持",
+        "sub": "分级绘本、逐句跟读、点词入卡 · 让韩语阅读成为每天的小习惯"
       },
       "pricing": {
         "perMonth": "/ 月",
@@ -1007,16 +1007,16 @@
         "pro": {
           "f1": "<b>无限</b>新词 + 科学复习 (FSRS)",
           "f2": "全库课程 + TOPIK <b>1-6 级</b>真题",
-          "f3": "影视 / 播客<b>全库 + 智能脚本</b>",
+          "f3": "播客 / 绘本<b>全库 + 智能脚本</b>",
           "f4": "<b>AI 写作诊断</b> + 变速精听",
-          "f5": "社区<b>公开资源</b>无限获取",
+          "f5": "阅读<b>分级内容</b>无限获取",
           "f6": "全端学习进度<b>实时同步</b>",
           "title": "正式版 · Plus",
           "desc": "进阶首选 · 全方位解锁 AI 学习黑科技",
           "cta": "立即开启全能模式"
         },
         "title": "选一个，开始学",
-        "sub": "加入全球学习者社区，解锁完整的 AI 韩语进阶体验",
+        "sub": "解锁完整的 AI 韩语进阶体验",
         "free": {
           "title": "免费版 · Free",
           "desc": "入门之选 · 开启你的韩语进阶之旅",
@@ -1024,7 +1024,7 @@
           "f1": "<b>每日 5 个</b>新学单词",
           "f2": "<b>每日 30 张</b>复习上限",
           "f3": "<b>基础课程</b> (L1–L2) 体验",
-          "f4": "影视 / 播客<b>预览模式</b>",
+          "f4": "播客 / 绘本<b>预览模式</b>",
           "f5": "TOPIK 历年真题",
           "f6": "AI 写作诊断",
           "cta": "免费开始"
@@ -1044,11 +1044,11 @@
           "quote": "之前用 Anki 自己堆卡，每次复习都焦虑。Duhan 把它包装成「今天就这四步」，神奇地我居然坚持了一年。备考时连续 47 天没断卡，TOPIK II 直接 5 级。"
         },
         "t2": {
-          "tag1": "追剧学韩语",
+          "tag1": "绘本学韩语",
           "tag2": "3 个月",
           "name": "小柯",
           "meta": "大三学生",
-          "quote": "看 K-Drama 不再只靠字幕组。点哪个词，它就入卡，第二天复习 — 把追剧变成最香的学习。"
+          "quote": "读绘本不再只靠翻译。点哪个词，它就入卡，第二天复习 — 把日常阅读变成最香的学习。"
         },
         "t3": {
           "tag1": "母语者助教",
@@ -1085,9 +1085,9 @@
           "head": "产品",
           "l1": "功能总览",
           "l3": "TOPIK 备考",
-          "l4": "影视听力",
+          "l4": "播客听力",
           "l5": "分级阅读",
-          "l6": "社区"
+          "l6": "绘本阅读"
         },
         "col2": {
           "head": "学习",
@@ -1184,7 +1184,7 @@
           "f1": "每日限学 20 个单词",
           "f2": "开放闪卡/拼写/多选模式",
           "f3": "单词模考 (Test Mode) 每日 1 次",
-          "f4": "视频/播客每日限看 2 篇",
+          "f4": "播客/绘本每日限看 2 篇",
           "f5": "仅部分精选 TOPIK 真题"
         }
       },
@@ -1199,7 +1199,7 @@
           "f2": "无限量 新词记忆 (FSRS)",
           "f3": "完整历年 TOPIK 真题库",
           "f4": "全量 媒体库访问权限",
-          "f5": "AI 语法私教 (无限提问)"
+          "f5": "AI 语法私教（需自备 API key）"
         }
       },
       "lifetime": {
@@ -1246,11 +1246,12 @@
         "speed": "听力倍速播放"
       },
       "tools": {
-        "media": "视频/播客资源库",
+        "media": "播客/绘本资源库",
         "mediaFree": "每日试看 2 篇",
         "mediaPro": "完整媒体库访问",
         "ai": "AI 语法私教",
-        "aiFree": "每日 3 次体验",
+        "aiFree": "需自备 API key",
+        "aiPro": "需自备 API key（不含 AI 额度）",
         "pdf": "PDF 导出 (默写/生词)",
         "pdfPro": "全格式导出"
       }
@@ -1267,7 +1268,7 @@
       },
       "q3": {
         "q": "终身会员包含未来的功能吗？",
-        "a": "是的！购买终身版 (Lifetime) 后，您将免费获得 DuHan 未来发布的所有 Pro 功能更新，包括新的课程、新的 AI 模型升级等。"
+        "a": "是的！购买终身版 (Lifetime) 后，您将免费获得 DuHan 未来发布的所有 Pro 功能更新，包括新的课程等。AI 功能始终使用您自己的 API key，不包含 AI 额度。"
       }
     },
     "footer": {
@@ -1883,7 +1884,7 @@
       "hanjaVocab": "汉字词汇",
       "loginHint": "登录后可在多设备同步学习进度。",
       "topik": {
-        "meta": "{{year}} 年 第 {{round}} 回"
+        "meta": "历年真题与模考"
       },
       "typing": {
         "testsCount": "{{count}} 组练习"
@@ -2860,8 +2861,8 @@
       "reviewCta": "完成复习",
       "noUpcomingReviews": "暂无待复习",
       "justNow": "刚刚",
-      "dayJoined": "{{count}}天前",
-      "approxTime": "学习了 {{count}} 分钟",
+      "dayJoined": "加入 {{count}} 天",
+      "approxTime": "约 {{count}} 分钟",
       "friendActivity": "学习伙伴",
       "noFriendActivity": "暂无在线伙伴",
       "vocabBook": "词书",
@@ -4131,7 +4132,11 @@
       "summaryDescription": "先看状态，再进入详细控制，避免安全页变成纯表单堆叠。"
     },
     "level": "等级",
-    "dayStreak": "连续学习天数"
+    "dayStreak": "连续学习天数",
+    "notifications": "通知",
+    "language": "语言",
+    "subscription": "订阅",
+    "signOut": "退出登录"
   },
   "typingLobby": {
     "title": "韩语打字练习",
@@ -4408,7 +4413,7 @@
       "shareDisabled": "分享链接已关闭",
       "shareDisableFailed": "当前无法关闭分享。",
       "title": "经典阅读",
-      "subtitle": "轮换展示一篇 Wikipedia 精选内容，并整合社区 EPUB 上传、个人草稿与审核流程。",
+      "subtitle": "轮换展示一篇 Wikipedia 精选内容，并整合个人 EPUB 上传、草稿与审核流程。",
       "myUploads": "我的上传",
       "uploadCta": "上传 EPUB",
       "myUploadsSubtitle": "查看草稿、处理中任务、被拒稿件和已发布 EPUB。",
@@ -4623,7 +4628,7 @@
       "description": "通过为您量身定制的间隔重复系统，强化您的长期记忆。",
       "estimatedTime": "预计时间: ~{{min}} 分钟",
       "start": "开始复习",
-      "recommendedToday": "Recommended today: {{recommendedCount}} words"
+      "recommendedToday": "今日推荐 {{count}} 个单词"
     },
     "dashboard": {
       "title": "每日复习",
@@ -4719,7 +4724,7 @@
     }
   },
   "mediaHub": {
-    "subtitle": "视频、播客与阅读"
+    "subtitle": "播客、绘本与阅读"
   },
   "time": {
     "now": "现在"
@@ -4799,7 +4804,8 @@
         "profile": "前往设置"
       },
       "active": "已生效",
-      "aiCredits": "AI 点数",
+      "aiCredits": "AI API Key（自备）",
+      "aiByok": "自备 key",
       "badge": "订阅管理",
       "billingHelp": {
         "body": "如果你需要账单、发票或支付方式方面的帮助，可以联系支持团队。",
@@ -4812,8 +4818,8 @@
       "enabled": "已开启",
       "entitlements": {
         "ai": {
-          "body": "无限使用 AI 写作评分、句子解析和智能学习辅助。",
-          "title": "AI 学习工具"
+          "body": "AI 写作评分、句子解析和智能学习辅助使用你自己的 API key，订阅不含 AI 额度。",
+          "title": "AI 功能（自备 API key）"
         },
         "course": {
           "body": "解锁与你当前方案对应的全部高级课程、练习和考试内容。",
@@ -4824,7 +4830,7 @@
           "title": "导出工具"
         },
         "media": {
-          "body": "解锁完整播客、视频播放控制和高级阅读媒体功能。",
+          "body": "解锁完整播客、绘本阅读和高级阅读媒体功能。",
           "title": "媒体权益"
         }
       },
@@ -4880,7 +4886,7 @@
       "charsUnit": "字",
       "remainingChars": "剩余 {{count}} 字",
       "answerArea": "作答区",
-      "questionX": "第 {{questionNumber}} 题",
+      "questionX": "第 {{num}} 题",
       "fillBlank": "填空题",
       "graphEssay": "图表作文",
       "opinionEssay": "议论文",
@@ -5008,9 +5014,9 @@
     "editQuestion": "编辑问题",
     "deleteQuestion": "删除问题",
     "report": "举报",
-    "openAuthorProfile": "查看 {{question.author.name}} 的资料",
+    "openAuthorProfile": "查看 {{name}} 的主页",
     "answersZero": "还没有回答",
-    "answers": "{{question.answers.length}} 条回答",
+    "answers": "{{count}} 个回答",
     "editQuestionDescription": "更新这个问题的标题、主题和详情。",
     "saveEdit": "保存修改",
     "deleteQuestionConfirm": "这将从问答板块中移除整条讨论。",

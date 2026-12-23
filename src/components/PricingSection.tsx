@@ -14,7 +14,7 @@ function resolvePlanHighlights(language: string) {
   if (isZh) {
     return {
       monthly: [
-        '每天 AI 深度解析无限次，阅读中遇到的每个句子都能弄懂',
+        'AI 深度解析每个句子（需自备 API key，订阅不含 AI 额度）',
         '用完整 TOPIK 真题库练习写作，获得实时 AI 评分和纠错',
         '间隔重复复习系统不限量 — 掌握的词汇量以可见速度增长',
       ],
@@ -25,7 +25,7 @@ function resolvePlanHighlights(language: string) {
       ],
       lifetime: [
         '一次投入，韩语能力终身可查、可练、可提升',
-        '未来新增 AI 功能（口语教练、内容推荐）自动解锁',
+        '未来新增的 Pro 学习功能自动解锁（AI 功能仍需自备 API key）',
         '适合认真计划长期进阶到高级水平的学习者',
       ],
     };
@@ -33,7 +33,7 @@ function resolvePlanHighlights(language: string) {
 
   return {
     monthly: [
-      'Unlimited AI sentence analysis — understand every sentence you read',
+      'AI sentence analysis for every sentence you read (bring your own API key; no AI credits included)',
       'Full TOPIK writing practice with real-time AI scoring & correction',
       'Spaced repetition with no limits — watch your vocab grow',
     ],
@@ -43,7 +43,7 @@ function resolvePlanHighlights(language: string) {
       'Best value: less than a coffee per month for a year of growth',
     ],
     lifetime: [
-      'One investment, lifetime access to all current and future AI features',
+      'One investment, lifetime access to current and future Pro study features (AI still uses your own API key)',
       'Upcoming: speaking coach, content recommendations, ability profiling',
       'For learners committed to reaching advanced proficiency',
     ],

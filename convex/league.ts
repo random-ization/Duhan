@@ -1,3 +1,6 @@
+// OFFLINE 2026-12-23: bootstrapMyMembership, settleIfNeeded converted to internal functions
+// (web UI removed, no Android caller). Logic and tables kept for possible revival.
+// Still public: getMyLeagueMeta, getMyLeagueBoard (Android still calls them).
 /**
  * League tiers (community v2).
  *
@@ -16,7 +19,7 @@
 
 import { ConvexError, v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
-import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { query, type MutationCtx, type QueryCtx, internalMutation } from './_generated/server';
 import { getAuthUserId, getOptionalAuthUserId } from './utils';
 import { getCurrentWeekIdentifier } from './xp';
 
@@ -193,7 +196,7 @@ function computeMetaFromMembers(
   };
 }
 
-export const bootstrapMyMembership = mutation({
+export const bootstrapMyMembership = internalMutation({
   args: {},
   handler: async (ctx): Promise<{ created: boolean }> => {
     const userId = await getAuthUserId(ctx);
@@ -292,7 +295,7 @@ export const getMyLeagueBoard = query({
   },
 });
 
-export const settleIfNeeded = mutation({
+export const settleIfNeeded = internalMutation({
   args: {},
   handler: async (
     ctx

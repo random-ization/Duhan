@@ -15,13 +15,13 @@
     {
       "name": "Dashboard",
       "short_name": "Home",
-      "url": "/dashboard",
+      "url": "/en/dashboard",
       "description": "Open your learning dashboard"
     },
     {
       "name": "Vocabulary Book",
       "short_name": "Vocab",
-      "url": "/vocab-book",
+      "url": "/en/vocab-book",
       "description": "Continue vocabulary practice"
     }
   ],

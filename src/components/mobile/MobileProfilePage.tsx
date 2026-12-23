@@ -422,10 +422,10 @@ export const MobileProfilePage: React.FC = () => {
     },
     {
       l: t('footer.contactSupport', { defaultValue: 'Contact support' }),
-      s: 'support@koreanstudy.me',
+      s: 'ssunhr@gmail.com',
       onClick: () => {
         if (typeof globalThis.window !== 'undefined') {
-          globalThis.window.location.href = 'mailto:support@koreanstudy.me';
+          globalThis.window.location.href = 'mailto:ssunhr@gmail.com';
         }
       },
     },

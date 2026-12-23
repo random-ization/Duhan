@@ -49,6 +49,12 @@
         <data android:scheme="https" android:host="www.koreanstudy.me" android:pathPrefix="/zh/auth"/>
         <data android:scheme="https" android:host="www.koreanstudy.me" android:pathPrefix="/vi/auth"/>
         <data android:scheme="https" android:host="www.koreanstudy.me" android:pathPrefix="/mn/auth"/>
+        <data android:scheme="https" android:host="duhan.vercel.app" android:pathPrefix="/auth"/>
+        <data android:scheme="https" android:host="duhan.vercel.app" android:pathPrefix="/oauth"/>
+        <data android:scheme="https" android:host="duhan.vercel.app" android:pathPrefix="/en/auth"/>
+        <data android:scheme="https" android:host="duhan.vercel.app" android:pathPrefix="/zh/auth"/>
+        <data android:scheme="https" android:host="duhan.vercel.app" android:pathPrefix="/vi/auth"/>
+        <data android:scheme="https" android:host="duhan.vercel.app" android:pathPrefix="/mn/auth"/>
       </intent-filter>
     </activity>
     <service

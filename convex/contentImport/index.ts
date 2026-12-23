@@ -19,7 +19,7 @@ import { ConvexError, v } from 'convex/values';
 import type { Id } from '../_generated/dataModel';
 import { getAuthUserId } from '@convex-dev/auth/server';
 import { runChatCompletionWithFallback } from '../ai/chatClient';
-import { buildFastChatCompletionOptions } from '../aiProviders';
+import { buildFastChatCompletionOptions, byokArgValidator, type ByokConfig } from '../aiProviders';
 import { parseJsonObjectFromModelContent, retryAsync } from '../aiReliability';
 import { aiLogger } from '../logger';
 import { splitKoreanSentences } from './splitter';
@@ -136,7 +136,7 @@ const estimateDifficultyFromTextAction = makeFunctionReference<
 
 const analyzeImportedContentV2Action = makeFunctionReference<
   'action',
-  { contentId: Id<'imported_contents'> },
+  { contentId: Id<'imported_contents'>; byok?: ByokConfig },
   void
 >('contentImport:analyzeImportedContentV2');
 
@@ -300,6 +300,8 @@ export const importFromUrl = action({
   args: {
     url: v.string(),
     customTitle: v.optional(v.string()),
+    /** Caller's own API key (BYOK) for the AI summary; used only inline. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args): Promise<ImportedContentUrlImportResult> => {
     const userId = await getAuthUserId(ctx);
@@ -361,10 +363,19 @@ export const importFromUrl = action({
       });
     }
 
-    // Trigger AI summary in the background
-    await ctx.scheduler.runAfter(0, analyzeImportedContentV2Action, {
-      contentId,
-    });
+    // AI summary runs inline with the caller's own key (BYOK). It is not
+    // scheduled: scheduler args are persisted and must never hold a key.
+    // Without a key the import still succeeds, just without a summary.
+    if (args.byok?.apiKey?.trim()) {
+      try {
+        await ctx.runAction(analyzeImportedContentV2Action, {
+          contentId,
+          byok: args.byok,
+        });
+      } catch (error) {
+        aiLogger.error('Inline import summary failed', { error });
+      }
+    }
 
     return { success: true, contentId };
   },
@@ -377,6 +388,8 @@ export const importFromUrl = action({
 export const analyzeImportedContentV2 = action({
   args: {
     contentId: v.id('imported_contents'),
+    /** Caller's own API key (BYOK), used only for this request. */
+    byok: v.optional(byokArgValidator),
   },
   handler: async (ctx, args) => {
     const content = await ctx.runQuery(getContentInternalQuery, {
@@ -425,7 +438,7 @@ export const analyzeImportedContentV2 = action({
               }),
             { retries: 0, label: 'import_summary' }
           ),
-        { label: 'import_summary', timeoutMs: 15000 }
+        { label: 'import_summary', timeoutMs: 15000, byok: args.byok }
       );
 
       const raw = completion.choices[0]?.message?.content ?? '{}';

@@ -49,8 +49,8 @@ function getMemberSubscriptionCopy(language: string) {
       plan: '方案',
       access: '权益',
       renewal: '续费',
-      aiCredits: 'AI 额度',
-      unlimited: '不限量',
+      aiCredits: 'AI API Key（自备）',
+      aiByok: '自备 key',
       daysRemaining: '{{count}} 天后进入下一个计费周期。',
       account: '账号',
       dashboard: '继续学习',
@@ -70,11 +70,11 @@ function getMemberSubscriptionCopy(language: string) {
         },
         {
           title: '媒体学习不限量',
-          body: '新闻阅读、播客和视频练习保持解锁。',
+          body: '新闻阅读和播客练习保持解锁。',
         },
         {
-          title: '更高 AI 使用额度',
-          body: '可使用翻译、解释、写作辅助和复习生成。',
+          title: 'AI 功能（自备 API key）',
+          body: '翻译、解释、写作辅助等 AI 功能使用你自己的 API key，订阅不含 AI 额度。',
         },
         {
           title: '导出与学习分析',
@@ -99,8 +99,8 @@ function getMemberSubscriptionCopy(language: string) {
     plan: 'Plan',
     access: 'Access',
     renewal: 'Renewal',
-    aiCredits: 'AI credits',
-    unlimited: 'Unlimited',
+    aiCredits: 'AI API key (your own)',
+    aiByok: 'Your own key',
     daysRemaining: '{{count}} days remaining in this billing period.',
     account: 'Account',
     dashboard: 'Continue learning',
@@ -121,11 +121,11 @@ function getMemberSubscriptionCopy(language: string) {
       },
       {
         title: 'Unlimited media learning',
-        body: 'News reading, podcast, and video practice stay unlocked.',
+        body: 'News reading and podcast practice stay unlocked.',
       },
       {
-        title: 'Higher AI allowance',
-        body: 'Use translation, explanations, writing support, and review generation.',
+        title: 'AI features (your own API key)',
+        body: 'Translation, explanations, and writing support run on your own API key; your subscription includes no AI credits.',
       },
       {
         title: 'Exports and analytics',
@@ -339,9 +339,7 @@ export const MemberSubscriptionManagement: React.FC<MemberSubscriptionManagement
                   {t('subscription.manage.aiCredits', { defaultValue: copy.aiCredits })}
                 </div>
                 <div className="mt-1 text-lg font-black">
-                  {viewerAccess?.limits.aiCreditsDaily === null
-                    ? t('subscription.manage.unlimited', { defaultValue: copy.unlimited })
-                    : viewerAccess?.remaining.aiCreditsDaily ?? '—'}
+                  {t('subscription.manage.aiByok', { defaultValue: copy.aiByok })}
                 </div>
               </div>
             </div>
@@ -401,10 +399,10 @@ export const MemberSubscriptionManagement: React.FC<MemberSubscriptionManagement
                   </p>
                   <a
                     className="mt-3 inline-flex text-sm font-black underline"
-                    href="mailto:support@koreanstudy.me"
+                    href="mailto:ssunhr@gmail.com"
                     style={{ color: KT.crimson }}
                   >
-                    support@koreanstudy.me
+                    ssunhr@gmail.com
                   </a>
                 </div>
               </div>

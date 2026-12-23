@@ -2,7 +2,7 @@
 
 import { buildLocalizedPublicRoutes } from '../src/seo/publicRoutesData.mjs';
 
-const SITE_URL = process.env.SITE_URL || 'https://koreanstudy.me';
+const SITE_URL = process.env.SITE_URL || 'https://duhan.vercel.app';
 const SITEMAP_URL = process.env.SITEMAP_URL || `${SITE_URL}/sitemap.xml`;
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has('--dry-run');
