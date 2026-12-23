@@ -1,4 +1,4 @@
-import { action, internalMutation, internalQuery, QueryCtx } from './_generated/server';
+import { internalAction, internalMutation, internalQuery, QueryCtx } from './_generated/server';
 import { paginationOptsValidator, makeFunctionReference } from 'convex/server';
 import { v } from 'convex/values';
 import { normalizeStoragePublicUrl } from './spacesConfig';
@@ -199,7 +199,10 @@ export const applyLegacyAssetPatches = internalMutation({
   },
 });
 
-export const rewriteLegacyPublicUrls = action({
+// Internal only: bulk-rewrites stored asset URLs, so it must never be
+// callable by unauthenticated clients. Run it from the Convex dashboard /
+// CLI (internal functions) when a storage host changes.
+export const rewriteLegacyPublicUrls = internalAction({
   args: {
     tables: v.optional(v.array(legacyAssetTableValidator)),
     batchSize: v.optional(v.number()),

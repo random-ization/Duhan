@@ -1,6 +1,6 @@
 'use node';
 
-import { action } from '../_generated/server';
+import { internalAction } from '../_generated/server';
 import { v } from 'convex/values';
 import { internal } from '../_generated/api';
 import { createPresignedUploadUrl } from '../storagePresign';
@@ -91,7 +91,8 @@ type MigrateResult = {
   errors: string[];
 };
 
-export const migrateAudioToSpaces = action({
+// Internal only: bulk-migrates stored audio URLs; must not be client-callable.
+export const migrateAudioToSpaces = internalAction({
   args: {
     table: TableNameValidator,
     cursor: v.optional(v.string()),
