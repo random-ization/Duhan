@@ -239,7 +239,8 @@ export default function PricingDetailsPage() {
     trackEvent('checkout_start', { language: i18n.language, plan, source: checkoutSource });
 
     if (!user) {
-      navigate('/login', { state: { from: location.pathname, plan } });
+      // The auth page reads its return target from ?redirect=, not router state.
+      navigate(`/auth?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`);
       return;
     }
 
