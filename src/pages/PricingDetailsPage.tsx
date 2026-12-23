@@ -240,7 +240,8 @@ export default function PricingDetailsPage() {
 
     if (!user) {
       // The auth page reads its return target from ?redirect=, not router state.
-      navigate(`/auth?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`);
+      const returnTarget = location.pathname + location.search;
+      navigate(`/auth?redirect=${encodeURIComponent(returnTarget)}`);
       return;
     }
 

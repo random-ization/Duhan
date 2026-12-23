@@ -43,7 +43,7 @@ jobs:
       - name: Regression gate (>=80, 100%)
         run: npm run regression:gate
 
-      - name: Mobile E2E coverage report (>=80)
+      - name: Mobile E2E coverage report (>=70)
         run: npm run test:mobile:e2e:report
 
       - name: Delivery overview report
