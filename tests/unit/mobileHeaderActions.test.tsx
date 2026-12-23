@@ -97,7 +97,7 @@ describe('MobileHeader action behavior', () => {
   it('shows media filter button and toggles between media tabs', () => {
     renderHeader({
       routeUiConfig: { ...baseConfig, headerAction: 'filter', headerTitleDefault: 'Media' },
-      path: '/media?tab=videos',
+      path: '/media?tab=reading',
       pathWithoutLang: '/media',
     });
 

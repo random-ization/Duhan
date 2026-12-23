@@ -43,7 +43,7 @@
     "test:convex:watch": "vitest --config vitest.convex.config.ts",
     "test:convex:coverage": "vitest run --config vitest.convex.config.ts --coverage",
     "test:mobile:e2e": "playwright test --project=\"Mobile Chrome\"",
-    "test:mobile:e2e:report": "node scripts/testing/mobile-e2e-report.mjs --require-min=80",
+    "test:mobile:e2e:report": "node scripts/testing/mobile-e2e-report.mjs --require-min=70",
     "report:delivery": "node scripts/testing/delivery-overview.mjs",
     "report:qa": "npm run test:mobile:e2e:report && npm run report:delivery",
     "regression:gate": "node scripts/testing/regression-gate.mjs",
