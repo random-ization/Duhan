@@ -9,7 +9,6 @@ import {
   Crown,
   FileText,
   Headphones,
-  LifeBuoy,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -384,31 +383,6 @@ export const MemberSubscriptionManagement: React.FC<MemberSubscriptionManagement
               </div>
             </div>
 
-            <div className="mt-4 rounded-[1.5rem] border bg-white p-4" style={{ borderColor: KT.line }}>
-              <div className="flex items-start gap-3">
-                <LifeBuoy className="mt-0.5 h-5 w-5" style={{ color: KT.crimson }} />
-                <div>
-                  <div className="text-sm font-black">
-                    {t('subscription.manage.billingHelp.title', {
-                      defaultValue: copy.supportTitle,
-                    })}
-                  </div>
-                  <p className="mt-1 text-xs font-semibold leading-5" style={{ color: KT.sub }}>
-                    {t('subscription.manage.billingHelp.body', {
-                      defaultValue:
-                        copy.supportBody,
-                    })}
-                  </p>
-                  <a
-                    className="mt-3 inline-flex text-sm font-black underline"
-                    href="mailto:support@koreanstudy.me"
-                    style={{ color: KT.crimson }}
-                  >
-                    support@koreanstudy.me
-                  </a>
-                </div>
-              </div>
-            </div>
           </aside>
         </section>
 
