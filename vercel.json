@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/:lang(en|zh|vi|mn)/:file(logo.svg|logo.jpg|logo.png|favicon.ico|favicon.png|manifest.webmanifest|theme-init.js|sitemap.xml|robots.txt)",
+      "destination": "/:file",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|zh|vi|mn)/:dir(emojis|landing|og|pwa|pdf-assets|locales|assets)/:path*",
+      "destination": "/:dir/:path*",
+      "permanent": false
+    },
+    {
       "source": "/",
       "destination": "/en",
       "permanent": true
