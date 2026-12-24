@@ -172,3 +172,66 @@ export const deleteStorageFiles = mutation({
     return { deleted };
   },
 });
+
+// TEMPORARY (2026-12-24): seed picture-book zh translations into
+// ai_response_cache so the reader hits cache without a user API key.
+export const seedTranslationCache = mutation({
+  args: {
+    token: v.string(),
+    entries: v.array(
+      v.object({
+        key: v.string(),
+        contentHash: v.string(),
+        translations: v.array(v.string()),
+      })
+    ),
+  },
+  handler: async (ctx, args) => {
+    checkToken(args.token);
+    const now = Date.now();
+    let inserted = 0;
+    let updated = 0;
+    for (const e of args.entries.slice(0, 200)) {
+      const existing = await ctx.db
+        .query('ai_response_cache')
+        .withIndex('by_key', q => q.eq('key', e.key))
+        .first();
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          kind: 'reading_translation',
+          language: 'zh',
+          contentHash: e.contentHash,
+          payload: { translations: e.translations },
+          updatedAt: now,
+        });
+        updated++;
+      } else {
+        await ctx.db.insert('ai_response_cache', {
+          key: e.key,
+          kind: 'reading_translation',
+          language: 'zh',
+          contentHash: e.contentHash,
+          payload: { translations: e.translations },
+          createdAt: now,
+          updatedAt: now,
+        });
+        inserted++;
+      }
+    }
+    return { inserted, updated };
+  },
+});
+
+export const countTranslationCache = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    checkToken(args.token);
+    const rows = await ctx.db
+      .query('ai_response_cache')
+      .withIndex('by_kind_language_hash', q =>
+        q.eq('kind', 'reading_translation').eq('language', 'zh')
+      )
+      .collect();
+    return { count: rows.length };
+  },
+});
