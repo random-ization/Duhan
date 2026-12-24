@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { useQuery, useMutation } from 'convex/react';
+import { useMutation } from 'convex/react';
+import { useSafeQuery } from '../../hooks/useSafeQuery';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAuth } from '../../contexts/AuthContext';
@@ -913,28 +914,28 @@ export default function DesktopDashboardPage() {
   const dashboardReturnPath = '/dashboard';
 
   // 获取用户统计数据
-  const stats = useQuery(qRef<Record<string, never>, LearnerStatsDto>('userStats:getStats'));
+  const stats = useSafeQuery(qRef<Record<string, never>, LearnerStatsDto>('userStats:getStats'));
 
   // 获取笔记统计数据
-  const noteFacets = useQuery(NOTE_PAGES.listNotebooks, user ? {} : 'skip');
+  const noteFacets = useSafeQuery(NOTE_PAGES.listNotebooks, user ? {} : 'skip');
 
   // 获取今日任务计划
-  const dailyTaskPlan = useQuery(
+  const dailyTaskPlan = useSafeQuery(
     DAILY_TASK.getTodayPlan,
     user ? { language: dashboardLanguage, localDate, timezoneOffsetMinutes } : 'skip'
   );
   const updateTaskCompletion = useMutation(DAILY_TASK.updateTaskCompletion);
 
   // 继续学习 (PRD §16 — Continue Learning)
-  const recentReading = useQuery(READING_PROGRESS.getRecentReading, user ? { limit: 3 } : 'skip');
+  const recentReading = useSafeQuery(READING_PROGRESS.getRecentReading, user ? { limit: 3 } : 'skip');
   // AI 学习建议 (PRD §16 — AI Learning Suggestion)
-  const nextAction = useQuery(
+  const nextAction = useSafeQuery(
     RECOMMENDATIONS.getNextBestAction,
     user ? { localHour: new Date().getHours() } : 'skip'
   );
 
   // Ability Profiler (P2-C)
-  const abilityScores = useQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
+  const abilityScores = useSafeQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
   const handleTaskComplete = useCallback(
     (taskId: string) => {
       void updateTaskCompletion({

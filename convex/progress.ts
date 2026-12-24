@@ -1,6 +1,6 @@
 import { mutation, query } from './_generated/server';
 import { v } from 'convex/values';
-import { getAuthUserId } from './utils';
+import { getAuthUserId, getOptionalAuthUserId } from './utils';
 
 const isVisibleInstitute = <T extends { isArchived?: boolean }>(
   institute: T | null | undefined
@@ -12,7 +12,10 @@ export const getCourseProgress = query({
     courseId: v.string(),
   },
   handler: async (ctx, args) => {
-    const userId = await getAuthUserId(ctx);
+    // Optional auth: a transient auth-token gap must return null, not
+    // throw into the dashboard's useQuery render (ErrorBoundary crash).
+    const userId = await getOptionalAuthUserId(ctx);
+    if (!userId) return null;
 
     const { courseId } = args;
 

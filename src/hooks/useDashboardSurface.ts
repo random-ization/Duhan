@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery, useMutation } from 'convex/react';
+import { useMutation } from 'convex/react';
+import { useSafeQuery } from './useSafeQuery';
 import type { Institute } from '../types';
 import { resolveLearningEntryTarget } from '../utils/learningFlow';
 import { VOCAB, DAILY_TASK, qRef } from '../utils/convexRefs';
@@ -104,18 +105,18 @@ export function useDashboardSurface({
     [institutes, selectedInstitute, selectedLevel, user?.lastInstitute]
   );
 
-  const dailyPhrase = useQuery(
+  const dailyPhrase = useSafeQuery(
     qRef<
       { language: string },
       { id: string; korean: string; romanization: string; translation: string } | null
     >('vocab:getDailyPhrase'),
     lowPriorityQueriesReady ? { language: currentLanguage } : 'skip'
   );
-  const reviewSummary = useQuery(
+  const reviewSummary = useSafeQuery(
     VOCAB.getReviewSummary,
     user && lowPriorityQueriesReady ? {} : 'skip'
   );
-  const courseProgress = useQuery(
+  const courseProgress = useSafeQuery(
     qRef<
       { courseId: string },
       {
@@ -127,8 +128,8 @@ export function useDashboardSurface({
     >('progress:getCourseProgress'),
     !user || !selectedInstitute ? 'skip' : { courseId: selectedInstitute }
   );
-  const stats = useQuery(qRef<Record<string, never>, LearnerStatsDto>('userStats:getStats'));
-  const dailyTaskPlan = useQuery(
+  const stats = useSafeQuery(qRef<Record<string, never>, LearnerStatsDto>('userStats:getStats'));
+  const dailyTaskPlan = useSafeQuery(
     DAILY_TASK.getTodayPlan,
     user ? { language: currentLanguage } : 'skip'
   );

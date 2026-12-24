@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useMutation, useQuery } from 'convex/react';
+import { useMutation } from 'convex/react';
+import { useSafeQuery } from '../../hooks/useSafeQuery';
 import { useTranslation } from 'react-i18next';
 import { Bell, BookOpen, ShieldAlert, UserRoundPlus, Users } from 'lucide-react';
 import type { DailyTaskItemDto } from '../../../convex/dailyTask/shared';
@@ -234,25 +235,25 @@ export const MobileDashboard: React.FC<{
   const latestUnreadIdRef = useRef<string | null>(null);
   const latestUnreadCreatedAtRef = useRef<number | null>(null);
 
-  const userStats = useQuery(qRef<NoArgs, LearnerStatsDto>('userStats:getStats'));
-  const podcastHistory = useQuery(
+  const userStats = useSafeQuery(qRef<NoArgs, LearnerStatsDto>('userStats:getStats'));
+  const podcastHistory = useSafeQuery(
     qRef<NoArgs, PodcastHistoryItem[]>('podcasts:getHistory'),
     user ? {} : 'skip'
   );
-  const dailyChallenge = useQuery(DAILY_CHALLENGES.getTodayChallenge, { language });
+  const dailyChallenge = useSafeQuery(DAILY_CHALLENGES.getTodayChallenge, { language });
   // Freeze localHour for the lifetime of the component so re-renders
   // don't re-issue the recommendation query every minute.
   const [localHour] = React.useState(() => new Date().getHours());
-  const nextBestAction = useQuery(RECOMMENDATIONS.getNextBestAction, user ? { localHour } : 'skip');
-  const dailyTaskPlan = useQuery(DAILY_TASK.getTodayPlan, user ? { language } : 'skip');
-  const unreadNotificationCount = useQuery(NOTIFICATIONS.getUnreadCount, user ? {} : 'skip') ?? 0;
-  const recentNotifications = useQuery(
+  const nextBestAction = useSafeQuery(RECOMMENDATIONS.getNextBestAction, user ? { localHour } : 'skip');
+  const dailyTaskPlan = useSafeQuery(DAILY_TASK.getTodayPlan, user ? { language } : 'skip');
+  const unreadNotificationCount = useSafeQuery(NOTIFICATIONS.getUnreadCount, user ? {} : 'skip') ?? 0;
+  const recentNotifications = useSafeQuery(
     NOTIFICATIONS.listRecent,
     user && notificationPanelOpen ? { limit: 20 } : 'skip'
   );
-  const abilityScores = useQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
-  const activePartnership = useQuery(PARTNERSHIPS.getActivePartnership, user ? {} : 'skip');
-  const pendingPartnerships = useQuery(PARTNERSHIPS.listPending, user ? {} : 'skip');
+  const abilityScores = useSafeQuery(ABILITY_PROFILER.getLiveAbilityScores, user ? {} : 'skip');
+  const activePartnership = useSafeQuery(PARTNERSHIPS.getActivePartnership, user ? {} : 'skip');
+  const pendingPartnerships = useSafeQuery(PARTNERSHIPS.listPending, user ? {} : 'skip');
   const claimDailyChallenge = useMutation(DAILY_CHALLENGES.claimReward);
   const markNotificationRead = useMutation(NOTIFICATIONS.markRead);
   const markAllNotificationsRead = useMutation(NOTIFICATIONS.markAllRead);

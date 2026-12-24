@@ -8,7 +8,7 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from '../_generated/server';
-import { getAuthUserId } from '../utils';
+import { getAuthUserId, getOptionalAuthUserId } from '../utils';
 import type { GoalProfileDto } from '../onboarding/index';
 import {
   buildDailyTaskPlan,
@@ -76,8 +76,14 @@ async function getPersistedPlanByDate(
 }
 
 async function getOnboardingProfile(ctx: DailyTaskCtx): Promise<GoalProfileDto | null> {
-  const onboardingState = await ctx.runQuery(api.onboarding.getState, {});
-  return onboardingState.profile;
+  // Dashboard must not crash because an auxiliary signal query failed;
+  // a missing profile only means a less personalized plan.
+  try {
+    const onboardingState = await ctx.runQuery(api.onboarding.getState, {});
+    return onboardingState.profile;
+  } catch {
+    return null;
+  }
 }
 
 export type DailyTaskDateArgs = {
@@ -115,22 +121,31 @@ async function getSignals(
   language?: string,
   localTodayStartTs?: number
 ): Promise<DailyTaskBuildSignals> {
-  const reviewSummary = await ctx.runQuery(api.vocab.getReviewSummary, {});
-  const weakGrammarPatterns = await ctx.runQuery(api.weakPoints.getWeakGrammarPatterns, {
-    limit: 2,
-    language,
-  });
-  const weakVocabCategories = await ctx.runQuery(api.weakPoints.getWeakVocabCategories, {
-    limit: 2,
-    language,
-  });
-  const writingWeaknesses = await ctx.runQuery(api.weakPoints.getWritingErrorsByKagas, {
-    limit: 2,
-    daysBack: 45,
-  });
-  const importedStudyStates = await ctx.runQuery(api.importedContent.listStudyStates, {
-    limit: 1,
-  });
+  // Each signal is best-effort: one failing subquery must not take down
+  // getTodayPlan (and with it the whole dashboard via useQuery throwing).
+  const reviewSummary = await ctx
+    .runQuery(api.vocab.getReviewSummary, {})
+    .catch(() => ({
+      total: 0,
+      dueTotal: 0,
+      dueNow: 0,
+      unlearned: 0,
+      mastered: 0,
+      learning: 0,
+      recommendedToday: 0,
+    }));
+  const weakGrammarPatterns = await ctx
+    .runQuery(api.weakPoints.getWeakGrammarPatterns, { limit: 2, language })
+    .catch(() => []);
+  const weakVocabCategories = await ctx
+    .runQuery(api.weakPoints.getWeakVocabCategories, { limit: 2, language })
+    .catch(() => []);
+  const writingWeaknesses = await ctx
+    .runQuery(api.weakPoints.getWritingErrorsByKagas, { limit: 2, daysBack: 45 })
+    .catch(() => []);
+  const importedStudyStates = await ctx
+    .runQuery(api.importedContent.listStudyStates, { limit: 1 })
+    .catch(() => []);
   const userId = await getAuthUserId(ctx);
   const queuedNotes = await ctx.db
     .query('note_review_queue')
@@ -291,7 +306,16 @@ const dailyTaskDateArgValidators = {
 
 export const getTodayPlan = query({
   args: dailyTaskDateArgValidators,
-  handler: async (ctx, args): Promise<DailyTaskPlanDto> => buildPlan(ctx as DailyTaskCtx, args),
+  // Return null instead of throwing UNAUTHORIZED when the Convex auth
+  // token is momentarily unavailable (refresh race): useQuery rethrows
+  // query errors during render, so a transient auth gap crashed the
+  // whole dashboard into the ErrorBoundary. Every other dashboard
+  // query already uses optional auth for the same reason.
+  handler: async (ctx, args): Promise<DailyTaskPlanDto | null> => {
+    const userId = await getOptionalAuthUserId(ctx);
+    if (!userId) return null;
+    return buildPlan(ctx as DailyTaskCtx, args);
+  },
 });
 
 export const generateTodayPlan = mutation({

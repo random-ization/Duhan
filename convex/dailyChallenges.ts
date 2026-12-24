@@ -328,7 +328,7 @@ export const getTodayChallenge = query({
     const dailyTaskPlan = await ctx.runQuery(api.dailyTask.getTodayPlan, {
       language: args.language,
     });
-    const compatibleTask = dailyTaskPlan.tasks.find(task => task.kind === challenge.kind);
+    const compatibleTask = dailyTaskPlan?.tasks.find(task => task.kind === challenge.kind);
     if (compatibleTask) {
       const rewardXp =
         typeof compatibleTask.metadata?.rewardXp === 'number'

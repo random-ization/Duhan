@@ -200,7 +200,7 @@ export type DailyTaskDateArgs = {
 };
 
 export const DAILY_TASK = {
-  getTodayPlan: qRef<DailyTaskDateArgs, DailyTaskPlanDto>('dailyTask:getTodayPlan'),
+  getTodayPlan: qRef<DailyTaskDateArgs, DailyTaskPlanDto | null>('dailyTask:getTodayPlan'),
   generateTodayPlan: mRef<DailyTaskDateArgs, DailyTaskPlanDto>('dailyTask:generateTodayPlan'),
   updateTaskCompletion: mRef<
     { taskId: string; completed: boolean; currentCount?: number } & DailyTaskDateArgs,
