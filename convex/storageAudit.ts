@@ -3,8 +3,8 @@
 import { mutation, query } from './_generated/server';
 import { v } from 'convex/values';
 
-const HASH_A = 0xc43ca4ff7bba4a9n;
-const HASH_B = 0x45d50bc019bfd470n;
+const HASH_A = 0x24fbe3a4043ae7d0n;
+const HASH_B = 0x1ad6601aba6d6b31n;
 
 function fnv(s: string, seed: bigint): bigint {
   let h = seed;
