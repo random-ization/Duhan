@@ -34,8 +34,8 @@ export default function CourseDetailPage() {
 
   // Hooks must be called before any early returns
   const courseProgress = useQuery(
-    qRef<{ courseId: string }, CourseProgressDto>('progress:getCourseProgress'),
-    activeCourseId ? { courseId: activeCourseId } : 'skip'
+    qRef<{ courseId: string }, CourseProgressDto | null>('progress:getCourseProgress'),
+    user && activeCourseId ? { courseId: activeCourseId } : 'skip'
   );
   const reviewSummary = useQuery(VOCAB.getReviewSummary, user ? {} : 'skip');
   const dailyPhrase = useQuery(
