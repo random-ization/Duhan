@@ -5057,5 +5057,26 @@
     "weakGrammar": "GRAMMAR TO REVISIT",
     "weakVocab": "WORDS YOU FORGET",
     "lapseCount": "{{count}} lapses · {{words}} words"
+  },
+  "aiGrading": {
+    "gradeTitle": "Grade it with your own AI (no API key)",
+    "explainTitle": "Explain it with your own AI",
+    "gradePrompt": "Use Duhan to grade my TOPIK writing exam (session_id: {{id}}) by the rubric and save the result.",
+    "explainPrompt": "Use Duhan to explain the grading of my TOPIK writing exam (session_id: {{id}}): where I lost points and how to improve.",
+    "pending": "Your paper is submitted. This page updates once your AI saves the grade.",
+    "copy": "Copy",
+    "copied": "Copied. Paste it into your AI app.",
+    "copyFailed": "Copy failed; select the text instead.",
+    "setup": "Not connected? Set it up",
+    "connectTitle": "Connect your own AI (TOPIK grading)",
+    "connectHelp": "No API key needed. Add the link below to an AI app that supports MCP connectors (Claude: Settings → Connectors → Add custom connector), then say “grade my latest TOPIK writing” or “explain my last reading test”.",
+    "keyWarning": "This link is your key. It is shown only once; do not share it.",
+    "copyLink": "Copy link",
+    "failed": "Something went wrong. Try again.",
+    "lastUsed": "Connected. Last used: {{time}}",
+    "unused": "A link exists but has not been used yet.",
+    "replace": "Replace link",
+    "create": "Create link",
+    "disconnect": "Disconnect"
   }
 }

@@ -18,12 +18,13 @@ import {
   internalQuery,
   query,
   type ActionCtx,
+  type MutationCtx,
 } from './_generated/server';
 import { internal } from './_generated/api';
 import { aiLogger } from './logger';
 import { v } from 'convex/values';
 import { getAuthUserId } from './utils';
-import type { Id } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 import { parseJsonObjectFromModelContent, retryAsync } from './aiReliability';
 import { runChatCompletionWithFallback } from './ai/chatClient';
 import {
@@ -34,6 +35,7 @@ import {
   normalizeByokConfig,
   type ByokConfig,
 } from './aiProviders';
+import { clampInt, getRubricConfig, toPercent, type RubricConfig } from './topikRubric';
 import { getAuthUserId as getActionAuthUserId } from '@convex-dev/auth/server';
 import { makeFunctionReference } from 'convex/server';
 import type { FunctionReference } from 'convex/server';
@@ -134,59 +136,39 @@ export const saveEvaluation = internalMutation({
     isLastQuestion: v.boolean(), // trigger session finalization when true
   },
   handler: async (ctx, args) => {
-    const {
-      sessionId,
-      userId,
-      questionNumber,
-      score,
-      dimensions,
-      feedbackText,
-      correctedText,
-      isLastQuestion,
-    } = args;
-
-    const existing = await ctx.db
-      .query('topik_writing_evaluations')
-      .withIndex('by_session', q => q.eq('sessionId', sessionId))
-      .collect();
-    const existingForQuestion = existing.find(e => e.questionNumber === questionNumber);
-
-    if (existingForQuestion) {
-      await ctx.db.patch(existingForQuestion._id, {
-        score,
-        dimensions,
-        feedbackText,
-        correctedText,
-        createdAt: Date.now(),
-      });
-    } else {
-      await ctx.db.insert('topik_writing_evaluations', {
-        sessionId,
-        userId,
-        questionNumber,
-        score,
-        dimensions,
-        feedbackText,
-        correctedText,
-        createdAt: Date.now(),
-      });
-    }
-
-    if (isLastQuestion) {
-      // Sum all evaluation scores for this session to compute totalScore.
-      const allEvals = await ctx.db
-        .query('topik_writing_evaluations')
-        .withIndex('by_session', q => q.eq('sessionId', sessionId))
-        .collect();
-      const totalScore = allEvals.reduce((sum, e) => sum + e.score, 0);
-
-      await ctx.db.patch(sessionId, {
-        status: 'EVALUATED',
-        totalScore,
-      });
-    }
+    const { isLastQuestion, ...evaluation } = args;
+    await upsertEvaluation(ctx, evaluation);
+    if (isLastQuestion) await finalizeSession(ctx, args.sessionId);
   },
 });
+
+export async function upsertEvaluation(
+  ctx: MutationCtx,
+  evaluation: Omit<Doc<'topik_writing_evaluations'>, '_id' | '_creationTime' | 'createdAt'>
+) {
+  const existing = await ctx.db
+    .query('topik_writing_evaluations')
+    .withIndex('by_session', q => q.eq('sessionId', evaluation.sessionId))
+    .collect();
+  const previous = existing.find(e => e.questionNumber === evaluation.questionNumber);
+
+  if (previous) {
+    await ctx.db.patch(previous._id, { ...evaluation, createdAt: Date.now() });
+  } else {
+    await ctx.db.insert('topik_writing_evaluations', { ...evaluation, createdAt: Date.now() });
+  }
+}
+
+/** Mark the session EVALUATED with the sum of its per-question scores. */
+export async function finalizeSession(ctx: MutationCtx, sessionId: Id<'topik_writing_sessions'>) {
+  const evaluations = await ctx.db
+    .query('topik_writing_evaluations')
+    .withIndex('by_session', q => q.eq('sessionId', sessionId))
+    .collect();
+  const totalScore = evaluations.reduce((sum, e) => sum + e.score, 0);
+  await ctx.db.patch(sessionId, { status: 'EVALUATED', totalScore });
+  return totalScore;
+}
 
 // ─── action: evaluateSubmission ───────────────────────────────────────────────
 
@@ -384,95 +366,6 @@ export const getEvaluations = query({
 });
 
 // ─── AI provider call helper ──────────────────────────────────────────────────
-
-interface RubricConfig {
-  taskMax: number;
-  structureMax: number;
-  languageMax: number;
-  totalMax: number;
-  rubricText: string;
-}
-
-function clampInt(value: number, max: number): number {
-  return Math.min(Math.max(0, Math.round(value)), max);
-}
-
-function toPercent(points: number, max: number): number {
-  if (max <= 0) return 0;
-  return clampInt((points / max) * 100, 100);
-}
-
-function getRubricConfig(question: {
-  number: number;
-  questionType: string;
-  score: number;
-}): RubricConfig {
-  if (question.number === 53) {
-    return {
-      taskMax: 7,
-      structureMax: 7,
-      languageMax: 16,
-      totalMax: 30,
-      rubricText: `第53题（小作文）请严格按以下分值：
-- 内容完成度：7分（A=7, B=6, C=4~5, D=3, E=2, F=0~1）
-- 文章结构：7分（A=7, B=6, C=4~5, D=3, E=2, F=0~1）
-- 语言使用：16分（A=16, B=14, C=10~12, D=8, E=6, F=0~4）`,
-    };
-  }
-
-  if (question.number === 54) {
-    return {
-      taskMax: 12,
-      structureMax: 12,
-      languageMax: 26,
-      totalMax: 50,
-      rubricText: `第54题（大作文）请严格按以下分值：
-- 内容及题目完成度：12分（A=11~12, B=9~10, C=7~8, D=5~6, E=3~4, F=0~2）
-- 文章结构：12分（A=11~12, B=9~10, C=7~8, D=5~6, E=3~4, F=0~2）
-- 语言使用：26分（A=24~26, B=20~22, C=16~18, D=12~14, E=8~10, F=0~6）`,
-    };
-  }
-
-  if (question.number === 51) {
-    return {
-      taskMax: 4,
-      structureMax: 3,
-      languageMax: 3,
-      totalMax: 10,
-      rubricText: `第51题（造句）按10分制评分：
-- 内容与语境匹配：4分
-- 前后衔接自然：3分
-- 语法与文体准确：3分
-特别要求：句末优先使用格式体（如 "합니다 / ㅂ니다 / 입니다" 等）。`,
-    };
-  }
-
-  if (question.number === 52) {
-    return {
-      taskMax: 4,
-      structureMax: 3,
-      languageMax: 3,
-      totalMax: 10,
-      rubricText: `第52题（造句）按10分制评分：
-- 内容与语境匹配：4分
-- 前后衔接自然：3分
-- 语法与文体准确：3分
-特别要求：优先使用基本阶（书写体，如 "는다/ㄴ다" 等），并关注敬语/谦词是否得当。`,
-    };
-  }
-
-  // Fallback for unexpected imported question sets.
-  const taskMax = Math.max(1, Math.round(question.score * 0.3));
-  const structureMax = Math.max(1, Math.round(question.score * 0.3));
-  const languageMax = Math.max(1, question.score - taskMax - structureMax);
-  return {
-    taskMax,
-    structureMax,
-    languageMax,
-    totalMax: question.score,
-    rubricText: `本题按以下分值评分：内容${taskMax}分、结构${structureMax}分、语言${languageMax}分。`,
-  };
-}
 
 async function callAiProvider(
   question: {

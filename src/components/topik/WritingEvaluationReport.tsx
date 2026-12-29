@@ -19,6 +19,7 @@ import type { Id } from '../../../convex/_generated/dataModel';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { aRef, type ByokArg } from '../../utils/convexRefs';
 import { byokRequiredMessage, getByokArg, hasByokKey, isByokRequiredError } from '../../utils/byok';
+import { AiGradingCard } from './AiGradingCard';
 import { MobileImmersiveHeader } from '../mobile/MobileImmersiveHeader';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -428,11 +429,10 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
   const sessionStatus = result?.session?.status;
   React.useEffect(() => {
     if (sessionStatus !== 'EVALUATING' || autoEvaluateStartedRef.current) return;
-    if (!hasByokKey()) {
-      setRetryError(byokRequiredMessage(i18n.language));
-      return;
-    }
+    // Without a key the learner grades through their own AI app (AiGradingCard).
+    if (!hasByokKey()) return;
     autoEvaluateStartedRef.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing sync, runs once per change
     setRetrying(true);
     void evaluateSubmission({ sessionId, language: i18n.language, byok: getByokArg() })
       .then(res => {
@@ -556,46 +556,48 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
   // ── Still evaluating ─────────────────────────────────────────────────────
   if (session.status === 'EVALUATING' || session.status === 'EVALUATING_RUNNING') {
     const evaluatingContent = (
-      <EvaluatingScreen
-        onRetry={() => {
-          if (retryCooldownSeconds > 0) return;
-          if (!hasByokKey()) {
-            setRetryError(byokRequiredMessage(i18n.language));
-            return;
-          }
-          setRetrying(true);
-          setRetryError(null);
-          void evaluateSubmission({ sessionId, language: i18n.language, byok: getByokArg() })
-            .then(res => {
-              setRetryCooldownUntil(Date.now() + 8000);
-              setRetryNow(Date.now());
-              if (!res.success && res.errorCode !== 'EVALUATION_ALREADY_RUNNING') {
-                setRetryError(
-                  res.errorCode === 'BYOK_REQUIRED'
+      <div className={cn('space-y-6 pb-8', !hasByokKey() && 'px-4 pt-8')}>
+        {/* The progress animation only when the built-in grader is really running. */}
+        {hasByokKey() && (
+          <EvaluatingScreen
+            onRetry={() => {
+              if (retryCooldownSeconds > 0) return;
+              setRetrying(true);
+              setRetryError(null);
+              void evaluateSubmission({ sessionId, language: i18n.language, byok: getByokArg() })
+                .then(res => {
+                  setRetryCooldownUntil(Date.now() + 8000);
+                  setRetryNow(Date.now());
+                  if (!res.success && res.errorCode !== 'EVALUATION_ALREADY_RUNNING') {
+                    setRetryError(
+                      res.errorCode === 'BYOK_REQUIRED'
+                        ? byokRequiredMessage(i18n.language)
+                        : res.error ||
+                            t('topikWriting.report.retryFailed', {
+                              defaultValue: 'Retry failed. Please try again later.',
+                            })
+                    );
+                  }
+                })
+                .catch((error: unknown) => {
+                  const msg = isByokRequiredError(error)
                     ? byokRequiredMessage(i18n.language)
-                    : res.error ||
-                        t('topikWriting.report.retryFailed', {
+                    : error instanceof Error
+                      ? error.message
+                      : t('topikWriting.report.retryFailed', {
                           defaultValue: 'Retry failed. Please try again later.',
-                        })
-                );
-              }
-            })
-            .catch((error: unknown) => {
-              const msg = isByokRequiredError(error)
-                ? byokRequiredMessage(i18n.language)
-                : error instanceof Error
-                  ? error.message
-                  : t('topikWriting.report.retryFailed', {
-                      defaultValue: 'Retry failed. Please try again later.',
-                    });
-              setRetryError(msg);
-            })
-            .finally(() => setRetrying(false));
-        }}
-        retrying={retrying}
-        retryError={retryError}
-        retryCooldownSeconds={retryCooldownSeconds}
-      />
+                        });
+                  setRetryError(msg);
+                })
+                .finally(() => setRetrying(false));
+            }}
+            retrying={retrying}
+            retryError={retryError}
+            retryCooldownSeconds={retryCooldownSeconds}
+          />
+        )}
+        <AiGradingCard sessionId={sessionId} graded={false} />
+      </div>
     );
 
     if (isMobile) {
@@ -604,10 +606,14 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
           <MobileImmersiveHeader
             eyebrow={t('dashboard.topik.writing', { defaultValue: 'TOPIK Writing' })}
             title={t('topikWriting.report.title', { defaultValue: 'Writing Evaluation Report' })}
-            subtitle={t('topikWriting.report.evaluatingDesc', {
-              defaultValue:
-                'Analyzing based on official TOPIK grading criteria. Usually takes 30-60 seconds.',
-            })}
+            subtitle={
+              !hasByokKey()
+                ? undefined
+                : t('topikWriting.report.evaluatingDesc', {
+                    defaultValue:
+                      'Analyzing based on official TOPIK grading criteria. Usually takes 30-60 seconds.',
+                  })
+            }
             onBack={() => onBack?.()}
             backLabel={t('topikWriting.report.back', { defaultValue: 'Back' })}
             status={
@@ -678,6 +684,7 @@ export const WritingEvaluationReport: React.FC<WritingEvaluationReportProps> = (
       ) : null}
 
       <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 font-sans md:py-8">
+        <AiGradingCard sessionId={sessionId} graded />
         {!isMobile ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

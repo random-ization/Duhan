@@ -5057,5 +5057,26 @@
     "weakGrammar": "需要回顾的语法",
     "weakVocab": "容易遗忘的单词",
     "lapseCount": "{{count}} 次遗忘 · {{words}} 个单词"
+  },
+  "aiGrading": {
+    "gradeTitle": "用你自己的 AI 批改（不用填 API key）",
+    "explainTitle": "让你自己的 AI 解读",
+    "gradePrompt": "用杜韩帮我批改这次 TOPIK 写作（session_id: {{id}}），按评分标准打分并保存。",
+    "explainPrompt": "用杜韩帮我详细解读这次 TOPIK 写作批改（session_id: {{id}}），告诉我扣分点和怎么提高。",
+    "pending": "试卷已提交。AI 保存批改结果后，本页会自动显示成绩。",
+    "copy": "复制这句话",
+    "copied": "已复制，去你的 AI 里粘贴",
+    "copyFailed": "复制失败，请手动选中文字",
+    "setup": "还没连接？去设置",
+    "connectTitle": "连接你自己的 AI（TOPIK 批改和解读）",
+    "connectHelp": "不用填 API key。把下面的连接地址加到 Claude 等支持 MCP 连接器的 AI 里（Claude：设置 → Connectors → Add custom connector），然后直接说“帮我批改最近一次 TOPIK 写作”或“解读我刚做的阅读题”。用的是你自己 AI 账号的额度。",
+    "keyWarning": "这个地址等于你的钥匙，只显示这一次，不要发给别人。",
+    "copyLink": "复制地址",
+    "failed": "操作失败，请重试",
+    "lastUsed": "已连接，上次使用：{{time}}",
+    "unused": "已生成过连接地址，还没有被使用。",
+    "replace": "换一个新地址",
+    "create": "生成连接地址",
+    "disconnect": "断开连接"
   }
 }

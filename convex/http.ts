@@ -4,6 +4,7 @@ import { auth } from './auth';
 import { paymentLogger, podcastLogger } from './logger';
 import { getPublicObjectUrl } from './storage';
 import { api } from './_generated/api';
+import { mcpNotAllowed, mcpPost } from './mcpHttp';
 
 type WebhookResult = { success: boolean; error?: string };
 type LemonWebhookArgs = { body: string; signature: string };
@@ -44,25 +45,25 @@ http.route({
   handler: httpAction(async (ctx, request) => {
     const url = new URL(request.url);
     const objectKey = url.searchParams.get('key');
-    
+
     if (!objectKey) {
       return new Response('Missing object key', { status: 400 });
     }
-    
+
     try {
       // Get the public URL from DigitalOcean Spaces
       const publicUrl = getPublicObjectUrl(objectKey);
-      
+
       // Fetch the EPUB file
       const response = await fetch(publicUrl);
-      
+
       if (!response.ok) {
         return new Response('Failed to fetch EPUB', { status: response.status });
       }
-      
+
       // Get content type from response or default to epub
       const contentType = response.headers.get('content-type') || 'application/epub+zip';
-      
+
       // Create a new response with CORS headers
       const epubData = await response.arrayBuffer();
       return new Response(epubData, {
@@ -193,10 +194,13 @@ http.route({
           headers: MOBILE_CORS_HEADERS,
         });
       }
-      return new Response(JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }), {
-        status: 200,
-        headers: MOBILE_CORS_HEADERS,
-      });
+      return new Response(
+        JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }),
+        {
+          status: 200,
+          headers: MOBILE_CORS_HEADERS,
+        }
+      );
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'SIGN_IN_FAILED';
       return new Response(JSON.stringify({ error: message }), {
@@ -229,10 +233,13 @@ http.route({
           headers: MOBILE_CORS_HEADERS,
         });
       }
-      return new Response(JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }), {
-        status: 201,
-        headers: MOBILE_CORS_HEADERS,
-      });
+      return new Response(
+        JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }),
+        {
+          status: 201,
+          headers: MOBILE_CORS_HEADERS,
+        }
+      );
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'SIGNUP_FAILED';
       return new Response(JSON.stringify({ error: message }), {
@@ -264,10 +271,13 @@ http.route({
           headers: MOBILE_CORS_HEADERS,
         });
       }
-      return new Response(JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }), {
-        status: 200,
-        headers: MOBILE_CORS_HEADERS,
-      });
+      return new Response(
+        JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }),
+        {
+          status: 200,
+          headers: MOBILE_CORS_HEADERS,
+        }
+      );
     } catch (_error: unknown) {
       return new Response(JSON.stringify({ error: 'REFRESH_FAILED' }), {
         status: 401,
@@ -280,7 +290,7 @@ http.route({
 http.route({
   path: '/api/mobile/auth/signOut',
   method: 'POST',
-  handler: httpAction(async (ctx) => {
+  handler: httpAction(async ctx => {
     try {
       await ctx.runAction(api.auth.signOut, {});
       return new Response(JSON.stringify({ success: true }), {
@@ -318,10 +328,13 @@ http.route({
           headers: MOBILE_CORS_HEADERS,
         });
       }
-      return new Response(JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }), {
-        status: 200,
-        headers: MOBILE_CORS_HEADERS,
-      });
+      return new Response(
+        JSON.stringify({ token: result.tokens.token, refreshToken: result.tokens.refreshToken }),
+        {
+          status: 200,
+          headers: MOBILE_CORS_HEADERS,
+        }
+      );
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'OAUTH_EXCHANGE_FAILED';
       return new Response(JSON.stringify({ error: message }), {
@@ -348,5 +361,11 @@ for (const path of [
     }),
   });
 }
+
+// ─── MCP: the learner's own AI app grades and explains TOPIK exams ────────────
+
+http.route({ pathPrefix: '/mcp/', method: 'POST', handler: mcpPost });
+http.route({ pathPrefix: '/mcp/', method: 'GET', handler: mcpNotAllowed });
+http.route({ pathPrefix: '/mcp/', method: 'DELETE', handler: mcpNotAllowed });
 
 export default http;

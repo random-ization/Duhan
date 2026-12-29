@@ -27,7 +27,7 @@ type StorageResolverContext = {
 };
 
 // Helper to resolve storage URL (handles ID or stale URL)
-async function resolveUrl(ctx: StorageResolverContext, urlOrId?: string) {
+export async function resolveUrl(ctx: StorageResolverContext, urlOrId?: string) {
   if (!urlOrId) return undefined;
 
   // If it's effectively a URL
@@ -456,7 +456,7 @@ export const getMyHistory = query({
 
 export const getLobbyStats = query({
   args: {},
-  handler: async (ctx) => {
+  handler: async ctx => {
     const userId = await getOptionalAuthUserId(ctx);
     const now = Date.now();
 
@@ -484,7 +484,8 @@ export const getLobbyStats = query({
         .collect();
 
       // Aggregate by type
-      const statsByType: Record<string, { totalScore: number; count: number; maxScore: number }> = {};
+      const statsByType: Record<string, { totalScore: number; count: number; maxScore: number }> =
+        {};
 
       for (const s of objectiveSessions) {
         const exam = await ctx.db.get(s.examId);
@@ -497,7 +498,8 @@ export const getLobbyStats = query({
       }
 
       for (const s of writingSessions) {
-        if (!statsByType['WRITING']) statsByType['WRITING'] = { totalScore: 0, count: 0, maxScore: 0 };
+        if (!statsByType['WRITING'])
+          statsByType['WRITING'] = { totalScore: 0, count: 0, maxScore: 0 };
         statsByType['WRITING'].totalScore += s.totalScore ?? 0;
         statsByType['WRITING'].count += 1;
         statsByType['WRITING'].maxScore += 100;
@@ -515,11 +517,13 @@ export const getLobbyStats = query({
     }
 
     return {
-      upcomingExam: upcoming ? {
-        round: upcoming.round,
-        date: upcoming.scheduledAt,
-        title: upcoming.title,
-      } : null,
+      upcomingExam: upcoming
+        ? {
+            round: upcoming.round,
+            date: upcoming.scheduledAt,
+            title: upcoming.title,
+          }
+        : null,
       weakAreas,
     };
   },

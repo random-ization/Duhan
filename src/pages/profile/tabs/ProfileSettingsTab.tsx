@@ -25,6 +25,7 @@ import {
   mRef,
 } from '../../../utils/convexRefs';
 import { notify } from '../../../utils/notify';
+import { AiConnectionCard } from '../../../components/settings/AiConnectionCard';
 import { ByokSettingsCard } from '../../../components/settings/ByokSettingsCard';
 import { formatNotificationTime } from '../../../utils/notificationFormat';
 import {
@@ -272,10 +273,12 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
 
   useEffect(() => {
     if (!preferences) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing sync, runs once per change
     setLocalPrefs(preferences);
   }, [preferences]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing sync, runs once per change
     setPermissionState(getPushPermissionState());
   }, []);
 
@@ -335,10 +338,7 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
 
   const handleToggleQuietHours = async () => {
     if (!localPrefs) return;
-    await applyPreferencePatch(
-      { quietHours: { enabled: !localPrefs.quietHours.enabled } },
-      true
-    );
+    await applyPreferencePatch({ quietHours: { enabled: !localPrefs.quietHours.enabled } }, true);
   };
 
   const handleTogglePwaPush = async () => {
@@ -510,200 +510,55 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
               </div>
 
               <div className="mt-5 space-y-3">
-              <button
-                type="button"
-                onClick={() => void toggleMaster()}
-                className="w-full text-left"
-                disabled={saving}
-                style={{
-                  borderRadius: 22,
-                  border: `1px solid ${KT.line}`,
-                  background: KT.bg,
-                  padding: 14,
-                }}
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl"
-                    style={{ background: localPrefs.enabled ? KT.butter : KT.line2, color: KT.ink }}
-                  >
-                    <Bell size={18} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-black" style={{ color: KT.ink }}>
-                      {copy.totalNotifications}
-                    </span>
-                    <span className="mt-1 block text-xs leading-relaxed" style={{ color: KT.sub }}>
-                      {copy.totalNotificationsDesc}
-                    </span>
-                  </span>
-                  <span
-                    className="inline-flex h-8 min-w-[54px] shrink-0 items-center justify-center rounded-full border text-xs font-black"
-                    style={{
-                      borderColor: localPrefs.enabled ? KT.ink : KT.line,
-                      background: localPrefs.enabled ? KT.ink : KT.card,
-                      color: localPrefs.enabled ? KT.card : KT.sub,
-                    }}
-                  >
-                    {localPrefs.enabled ? copy.on : copy.off}
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleTogglePwaPush()}
-                className="w-full text-left"
-                disabled={saving || !localPrefs.enabled}
-                style={{
-                  borderRadius: 22,
-                  border: `1px solid ${KT.line}`,
-                  background: KT.bg,
-                  padding: 14,
-                  opacity: localPrefs.enabled ? 1 : 0.65,
-                }}
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl"
-                    style={{
-                      background: localPrefs.channels.pwa ? KT.mint : KT.line2,
-                      color: KT.ink,
-                    }}
-                  >
-                    <Smartphone size={18} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-black" style={{ color: KT.ink }}>
-                      {copy.pwaPush}
-                    </span>
-                    <span className="mt-1 block text-xs leading-relaxed" style={{ color: KT.sub }}>
-                      {copy.pwaPushDesc}
-                    </span>
-                    <span className="mt-1 block text-[11px] font-semibold" style={{ color: KT.sub }}>
-                      {permissionLabel}
-                    </span>
-                  </span>
-                  <span
-                    className="inline-flex h-8 min-w-[54px] shrink-0 items-center justify-center rounded-full border text-xs font-black"
-                    style={{
-                      borderColor: localPrefs.channels.pwa ? KT.ink : KT.line,
-                      background: localPrefs.channels.pwa ? KT.ink : KT.card,
-                      color: localPrefs.channels.pwa ? KT.card : KT.sub,
-                    }}
-                  >
-                    {localPrefs.channels.pwa ? copy.on : copy.off}
-                  </span>
-                </div>
-              </button>
-
-              <div
-                style={{
-                  borderRadius: 22,
-                  border: `1px solid ${KT.line}`,
-                  background: KT.bg,
-                  padding: 14,
-                }}
-              >
-                <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => void toggleMaster()}
+                  className="w-full text-left"
+                  disabled={saving}
+                  style={{
+                    borderRadius: 22,
+                    border: `1px solid ${KT.line}`,
+                    background: KT.bg,
+                    padding: 14,
+                  }}
+                >
                   <div className="flex items-center gap-3">
                     <span
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl"
-                      style={{ background: KT.line2, color: KT.ink }}
+                      style={{
+                        background: localPrefs.enabled ? KT.butter : KT.line2,
+                        color: KT.ink,
+                      }}
                     >
-                      <ShieldCheck size={18} />
+                      <Bell size={18} />
                     </span>
-                    <div>
-                      <div className="text-[15px] font-black" style={{ color: KT.ink }}>
-                        {copy.quietHours}
-                      </div>
-                      <div className="text-xs leading-relaxed" style={{ color: KT.sub }}>
-                        {copy.quietHoursDesc}
-                      </div>
-                    </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-black" style={{ color: KT.ink }}>
+                        {copy.totalNotifications}
+                      </span>
+                      <span
+                        className="mt-1 block text-xs leading-relaxed"
+                        style={{ color: KT.sub }}
+                      >
+                        {copy.totalNotificationsDesc}
+                      </span>
+                    </span>
+                    <span
+                      className="inline-flex h-8 min-w-[54px] shrink-0 items-center justify-center rounded-full border text-xs font-black"
+                      style={{
+                        borderColor: localPrefs.enabled ? KT.ink : KT.line,
+                        background: localPrefs.enabled ? KT.ink : KT.card,
+                        color: localPrefs.enabled ? KT.card : KT.sub,
+                      }}
+                    >
+                      {localPrefs.enabled ? copy.on : copy.off}
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleQuietHours()}
-                    disabled={saving || !localPrefs.enabled}
-                    className="inline-flex h-8 min-w-[54px] items-center justify-center rounded-full border px-3 text-xs font-black"
-                    style={{
-                      borderColor: localPrefs.quietHours.enabled ? KT.ink : KT.line,
-                      background: localPrefs.quietHours.enabled ? KT.ink : KT.card,
-                      color: localPrefs.quietHours.enabled ? KT.card : KT.sub,
-                    }}
-                  >
-                    {localPrefs.quietHours.enabled ? copy.on : copy.off}
-                  </button>
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <input
-                    type="time"
-                    value={localPrefs.quietHours.start}
-                    disabled={saving || !localPrefs.enabled || !localPrefs.quietHours.enabled}
-                    onChange={event => void handleQuietHoursTimeChange('start', event.target.value)}
-                    className="h-10 rounded-xl border px-3 text-sm font-semibold"
-                    style={{
-                      borderColor: KT.line,
-                      background: KT.card,
-                      color: KT.ink,
-                    }}
-                  />
-                  <input
-                    type="time"
-                    value={localPrefs.quietHours.end}
-                    disabled={saving || !localPrefs.enabled || !localPrefs.quietHours.enabled}
-                    onChange={event => void handleQuietHoursTimeChange('end', event.target.value)}
-                    className="h-10 rounded-xl border px-3 text-sm font-semibold"
-                    style={{
-                      borderColor: KT.line,
-                      background: KT.card,
-                      color: KT.ink,
-                    }}
-                  />
-                </div>
-              </div>
+                </button>
 
-              <div
-                style={{
-                  borderRadius: 22,
-                  border: `1px solid ${KT.line}`,
-                  background: KT.bg,
-                  padding: 14,
-                }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[15px] font-black" style={{ color: KT.ink }}>
-                      {copy.reminderTime}
-                    </div>
-                    <div className="text-xs leading-relaxed" style={{ color: KT.sub }}>
-                      {copy.dailyReminderDesc}
-                    </div>
-                  </div>
-                  <input
-                    type="time"
-                    value={localPrefs.dailyReminderLocalTime}
-                    onChange={event => void handleReminderTimeChange(event.target.value)}
-                    disabled={saving || !localPrefs.enabled || !localPrefs.categories.learning}
-                    className="h-10 rounded-xl border px-3 text-sm font-semibold"
-                    style={{
-                      borderColor: KT.line,
-                      background: KT.card,
-                      color: KT.ink,
-                    }}
-                  />
-                </div>
-                <div className="mt-2 text-xs font-semibold" style={{ color: KT.sub }}>
-                  {copy.timezone}: {localPrefs.timezone || timeZoneLabel()}
-                </div>
-              </div>
-
-              {notificationItems.map(item => (
                 <button
-                  key={item.key}
                   type="button"
-                  onClick={() => void toggleCategory(item.key)}
+                  onClick={() => void handleTogglePwaPush()}
                   className="w-full text-left"
                   disabled={saving || !localPrefs.enabled}
                   style={{
@@ -718,221 +573,400 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
                     <span
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl"
                       style={{
-                        background: localPrefs.categories[item.key] ? KT.butter : KT.line2,
+                        background: localPrefs.channels.pwa ? KT.mint : KT.line2,
                         color: KT.ink,
                       }}
                     >
-                      <Bell size={18} />
+                      <Smartphone size={18} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-black" style={{ color: KT.ink }}>
-                        {item.title}
+                        {copy.pwaPush}
                       </span>
-                      <span className="mt-1 block text-xs leading-relaxed" style={{ color: KT.sub }}>
-                        {item.description}
+                      <span
+                        className="mt-1 block text-xs leading-relaxed"
+                        style={{ color: KT.sub }}
+                      >
+                        {copy.pwaPushDesc}
+                      </span>
+                      <span
+                        className="mt-1 block text-[11px] font-semibold"
+                        style={{ color: KT.sub }}
+                      >
+                        {permissionLabel}
                       </span>
                     </span>
                     <span
                       className="inline-flex h-8 min-w-[54px] shrink-0 items-center justify-center rounded-full border text-xs font-black"
                       style={{
-                        borderColor: localPrefs.categories[item.key] ? KT.ink : KT.line,
-                        background: localPrefs.categories[item.key] ? KT.ink : KT.card,
-                        color: localPrefs.categories[item.key] ? KT.card : KT.sub,
+                        borderColor: localPrefs.channels.pwa ? KT.ink : KT.line,
+                        background: localPrefs.channels.pwa ? KT.ink : KT.card,
+                        color: localPrefs.channels.pwa ? KT.card : KT.sub,
                       }}
                     >
-                      {localPrefs.categories[item.key] ? copy.on : copy.off}
+                      {localPrefs.channels.pwa ? copy.on : copy.off}
                     </span>
                   </div>
                 </button>
-              ))}
 
-              <div
-                style={{
-                  borderRadius: 22,
-                  border: `1px solid ${KT.line}`,
-                  background: KT.bg,
-                  padding: 14,
-                }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="text-[15px] font-black" style={{ color: KT.ink }}>
-                    {copy.recentTitle}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void markAllRead({})}
-                    disabled={saving}
-                    className="text-xs font-black"
-                    style={{
-                      border: 'none',
-                      background: 'none',
-                      color: KT.crimson,
-                      cursor: 'pointer',
-                      opacity: saving ? 0.6 : 1,
-                    }}
-                  >
-                    {copy.markAllRead}
-                  </button>
-                </div>
-
-                <div className="mt-3 space-y-2">
-                  {recentNotifications === undefined ? (
-                    <div className="rounded-2xl px-3 py-2 text-xs" style={{ color: KT.sub }}>
-                      {t('common.loading', { defaultValue: 'Loading…' })}
-                    </div>
-                  ) : recentNotifications.length === 0 ? (
-                    <div className="rounded-2xl px-3 py-2 text-xs" style={{ color: KT.sub }}>
-                      {copy.recentEmpty}
-                    </div>
-                  ) : (
-                    recentNotifications
-                      .slice(0, showAllNotifications ? 20 : 6)
-                      .map(notification => (
-                      <div
-                        key={notification.id}
-                        className="flex items-start gap-2 rounded-2xl px-3 py-2"
-                        style={{
-                          border: `1px solid ${KT.line}`,
-                          background: notification.readAt
-                            ? KT.card
-                            : notification.priority === 'high'
-                              ? `${KT.butter}55`
-                              : `${KT.pink}33`,
-                        }}
+                <div
+                  style={{
+                    borderRadius: 22,
+                    border: `1px solid ${KT.line}`,
+                    background: KT.bg,
+                    padding: 14,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl"
+                        style={{ background: KT.line2, color: KT.ink }}
                       >
-                        <span
-                          className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full"
-                          style={{ border: `1px solid ${KT.line}`, color: KT.sub }}
-                        >
-                          {renderNotificationTypeIcon(notification)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => void openNotification(notification)}
-                          className="min-w-0 flex-1 text-left"
-                          style={{ border: 'none', background: 'none', padding: 0, margin: 0 }}
-                        >
-                          <div className="truncate text-[13px] font-black" style={{ color: KT.ink }}>
-                            {notification.title}
-                          </div>
-                          <div className="mt-0.5 text-xs leading-snug" style={{ color: KT.sub }}>
-                            {notification.body}
-                          </div>
-                          <div className="mt-1 text-[10px] font-semibold" style={{ color: KT.sub }}>
-                            {formatNotificationTime(notification.createdAt, defaultLabel =>
-                              t('time.now', { defaultValue: defaultLabel })
-                            )}
-                          </div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleDismissNotification(notification.id)}
-                          aria-label={copy.dismiss}
-                          style={{
-                            border: 'none',
-                            background: 'none',
-                            color: KT.sub,
-                            cursor: 'pointer',
-                            padding: 2,
-                          }}
-                        >
-                          <Trash2 size={12} />
-                        </button>
+                        <ShieldCheck size={18} />
+                      </span>
+                      <div>
+                        <div className="text-[15px] font-black" style={{ color: KT.ink }}>
+                          {copy.quietHours}
+                        </div>
+                        <div className="text-xs leading-relaxed" style={{ color: KT.sub }}>
+                          {copy.quietHoursDesc}
+                        </div>
                       </div>
-                    ))
-                  )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleQuietHours()}
+                      disabled={saving || !localPrefs.enabled}
+                      className="inline-flex h-8 min-w-[54px] items-center justify-center rounded-full border px-3 text-xs font-black"
+                      style={{
+                        borderColor: localPrefs.quietHours.enabled ? KT.ink : KT.line,
+                        background: localPrefs.quietHours.enabled ? KT.ink : KT.card,
+                        color: localPrefs.quietHours.enabled ? KT.card : KT.sub,
+                      }}
+                    >
+                      {localPrefs.quietHours.enabled ? copy.on : copy.off}
+                    </button>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <input
+                      type="time"
+                      value={localPrefs.quietHours.start}
+                      disabled={saving || !localPrefs.enabled || !localPrefs.quietHours.enabled}
+                      onChange={event =>
+                        void handleQuietHoursTimeChange('start', event.target.value)
+                      }
+                      className="h-10 rounded-xl border px-3 text-sm font-semibold"
+                      style={{
+                        borderColor: KT.line,
+                        background: KT.card,
+                        color: KT.ink,
+                      }}
+                    />
+                    <input
+                      type="time"
+                      value={localPrefs.quietHours.end}
+                      disabled={saving || !localPrefs.enabled || !localPrefs.quietHours.enabled}
+                      onChange={event => void handleQuietHoursTimeChange('end', event.target.value)}
+                      className="h-10 rounded-xl border px-3 text-sm font-semibold"
+                      style={{
+                        borderColor: KT.line,
+                        background: KT.card,
+                        color: KT.ink,
+                      }}
+                    />
+                  </div>
                 </div>
 
-                {recentNotifications && recentNotifications.length > 6 ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllNotifications(current => !current)}
-                    className="mt-3 w-full rounded-xl border px-3 py-2 text-xs font-black"
-                    style={{
-                      borderColor: KT.line,
-                      background: KT.card,
-                      color: KT.ink,
-                    }}
-                  >
-                    {showAllNotifications ? copy.viewLess : copy.viewAll}
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          </Card>
-        </div>
-      </section>
-      )}
-
-      {(section === 'ai' || section === 'all') && <ByokSettingsCard />}
-
-      {(section === 'language' || section === 'all') && (
-      <section>
-        <SectionHead kanji="語" title={labels.profile?.displayLanguage || copy.languageTitle} />
-        <div className="mt-3">
-          <Card pad={18}>
-            <div className="flex items-start gap-3">
-              <HanjaSeal c="文" size={46} bg={KT.indigo} />
-              <div className="min-w-0 flex-1">
-                <div className="text-[17px] font-black" style={{ color: KT.ink }}>
-                  {copy.languageTitle}
+                <div
+                  style={{
+                    borderRadius: 22,
+                    border: `1px solid ${KT.line}`,
+                    background: KT.bg,
+                    padding: 14,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[15px] font-black" style={{ color: KT.ink }}>
+                        {copy.reminderTime}
+                      </div>
+                      <div className="text-xs leading-relaxed" style={{ color: KT.sub }}>
+                        {copy.dailyReminderDesc}
+                      </div>
+                    </div>
+                    <input
+                      type="time"
+                      value={localPrefs.dailyReminderLocalTime}
+                      onChange={event => void handleReminderTimeChange(event.target.value)}
+                      disabled={saving || !localPrefs.enabled || !localPrefs.categories.learning}
+                      className="h-10 rounded-xl border px-3 text-sm font-semibold"
+                      style={{
+                        borderColor: KT.line,
+                        background: KT.card,
+                        color: KT.ink,
+                      }}
+                    />
+                  </div>
+                  <div className="mt-2 text-xs font-semibold" style={{ color: KT.sub }}>
+                    {copy.timezone}: {localPrefs.timezone || timeZoneLabel()}
+                  </div>
                 </div>
-                <p className="mt-1 text-sm leading-relaxed" style={{ color: KT.sub }}>
-                  {labels.profile?.languageDesc || copy.languageSub}
-                </p>
-              </div>
-            </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-3">
-              {LANGUAGE_OPTIONS.map(option => {
-                const selected = option.code === activeLanguage;
-                return (
+                {notificationItems.map(item => (
                   <button
-                    key={option.code}
+                    key={item.key}
                     type="button"
-                    onClick={() => handleLanguageSelect(option.code)}
-                    aria-pressed={selected}
+                    onClick={() => void toggleCategory(item.key)}
                     className="w-full text-left"
+                    disabled={saving || !localPrefs.enabled}
                     style={{
-                      borderRadius: 24,
-                      border: `1px solid ${selected ? KT.crimson : KT.line}`,
-                      background: selected ? KT.bg2 : KT.bg,
+                      borderRadius: 22,
+                      border: `1px solid ${KT.line}`,
+                      background: KT.bg,
                       padding: 14,
+                      opacity: localPrefs.enabled ? 1 : 0.65,
                     }}
                   >
                     <div className="flex items-center gap-3">
-                      <HanjaSeal
-                        c={option.seal}
-                        size={42}
-                        bg={selected ? KT.crimson : KT.mintDeep}
-                      />
+                      <span
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl"
+                        style={{
+                          background: localPrefs.categories[item.key] ? KT.butter : KT.line2,
+                          color: KT.ink,
+                        }}
+                      >
+                        <Bell size={18} />
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[15px] font-black" style={{ color: KT.ink }}>
-                          {option.nativeName}
+                          {item.title}
                         </span>
-                        <span className="mt-0.5 block text-xs font-bold" style={{ color: KT.sub }}>
-                          {option.label}
+                        <span
+                          className="mt-1 block text-xs leading-relaxed"
+                          style={{ color: KT.sub }}
+                        >
+                          {item.description}
                         </span>
                       </span>
-                      {selected ? (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black"
-                          style={{ background: KT.butter, color: '#73561A' }}
-                        >
-                          <Check size={13} />
-                          {copy.selected}
-                        </span>
-                      ) : (
-                        <Globe2 size={18} style={{ color: KT.subLight }} />
-                      )}
+                      <span
+                        className="inline-flex h-8 min-w-[54px] shrink-0 items-center justify-center rounded-full border text-xs font-black"
+                        style={{
+                          borderColor: localPrefs.categories[item.key] ? KT.ink : KT.line,
+                          background: localPrefs.categories[item.key] ? KT.ink : KT.card,
+                          color: localPrefs.categories[item.key] ? KT.card : KT.sub,
+                        }}
+                      >
+                        {localPrefs.categories[item.key] ? copy.on : copy.off}
+                      </span>
                     </div>
                   </button>
-                );
-              })}
-            </div>
-          </Card>
-        </div>
-      </section>
+                ))}
+
+                <div
+                  style={{
+                    borderRadius: 22,
+                    border: `1px solid ${KT.line}`,
+                    background: KT.bg,
+                    padding: 14,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-[15px] font-black" style={{ color: KT.ink }}>
+                      {copy.recentTitle}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void markAllRead({})}
+                      disabled={saving}
+                      className="text-xs font-black"
+                      style={{
+                        border: 'none',
+                        background: 'none',
+                        color: KT.crimson,
+                        cursor: 'pointer',
+                        opacity: saving ? 0.6 : 1,
+                      }}
+                    >
+                      {copy.markAllRead}
+                    </button>
+                  </div>
+
+                  <div className="mt-3 space-y-2">
+                    {recentNotifications === undefined ? (
+                      <div className="rounded-2xl px-3 py-2 text-xs" style={{ color: KT.sub }}>
+                        {t('common.loading', { defaultValue: 'Loading…' })}
+                      </div>
+                    ) : recentNotifications.length === 0 ? (
+                      <div className="rounded-2xl px-3 py-2 text-xs" style={{ color: KT.sub }}>
+                        {copy.recentEmpty}
+                      </div>
+                    ) : (
+                      recentNotifications
+                        .slice(0, showAllNotifications ? 20 : 6)
+                        .map(notification => (
+                          <div
+                            key={notification.id}
+                            className="flex items-start gap-2 rounded-2xl px-3 py-2"
+                            style={{
+                              border: `1px solid ${KT.line}`,
+                              background: notification.readAt
+                                ? KT.card
+                                : notification.priority === 'high'
+                                  ? `${KT.butter}55`
+                                  : `${KT.pink}33`,
+                            }}
+                          >
+                            <span
+                              className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full"
+                              style={{ border: `1px solid ${KT.line}`, color: KT.sub }}
+                            >
+                              {renderNotificationTypeIcon(notification)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void openNotification(notification)}
+                              className="min-w-0 flex-1 text-left"
+                              style={{ border: 'none', background: 'none', padding: 0, margin: 0 }}
+                            >
+                              <div
+                                className="truncate text-[13px] font-black"
+                                style={{ color: KT.ink }}
+                              >
+                                {notification.title}
+                              </div>
+                              <div
+                                className="mt-0.5 text-xs leading-snug"
+                                style={{ color: KT.sub }}
+                              >
+                                {notification.body}
+                              </div>
+                              <div
+                                className="mt-1 text-[10px] font-semibold"
+                                style={{ color: KT.sub }}
+                              >
+                                {formatNotificationTime(notification.createdAt, defaultLabel =>
+                                  t('time.now', { defaultValue: defaultLabel })
+                                )}
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDismissNotification(notification.id)}
+                              aria-label={copy.dismiss}
+                              style={{
+                                border: 'none',
+                                background: 'none',
+                                color: KT.sub,
+                                cursor: 'pointer',
+                                padding: 2,
+                              }}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        ))
+                    )}
+                  </div>
+
+                  {recentNotifications && recentNotifications.length > 6 ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllNotifications(current => !current)}
+                      className="mt-3 w-full rounded-xl border px-3 py-2 text-xs font-black"
+                      style={{
+                        borderColor: KT.line,
+                        background: KT.card,
+                        color: KT.ink,
+                      }}
+                    >
+                      {showAllNotifications ? copy.viewLess : copy.viewAll}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </Card>
+          </div>
+        </section>
+      )}
+
+      {(section === 'ai' || section === 'all') && (
+        <>
+          <AiConnectionCard />
+          <ByokSettingsCard />
+        </>
+      )}
+
+      {(section === 'language' || section === 'all') && (
+        <section>
+          <SectionHead kanji="語" title={labels.profile?.displayLanguage || copy.languageTitle} />
+          <div className="mt-3">
+            <Card pad={18}>
+              <div className="flex items-start gap-3">
+                <HanjaSeal c="文" size={46} bg={KT.indigo} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[17px] font-black" style={{ color: KT.ink }}>
+                    {copy.languageTitle}
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed" style={{ color: KT.sub }}>
+                    {labels.profile?.languageDesc || copy.languageSub}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-3">
+                {LANGUAGE_OPTIONS.map(option => {
+                  const selected = option.code === activeLanguage;
+                  return (
+                    <button
+                      key={option.code}
+                      type="button"
+                      onClick={() => handleLanguageSelect(option.code)}
+                      aria-pressed={selected}
+                      className="w-full text-left"
+                      style={{
+                        borderRadius: 24,
+                        border: `1px solid ${selected ? KT.crimson : KT.line}`,
+                        background: selected ? KT.bg2 : KT.bg,
+                        padding: 14,
+                      }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <HanjaSeal
+                          c={option.seal}
+                          size={42}
+                          bg={selected ? KT.crimson : KT.mintDeep}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-black" style={{ color: KT.ink }}>
+                            {option.nativeName}
+                          </span>
+                          <span
+                            className="mt-0.5 block text-xs font-bold"
+                            style={{ color: KT.sub }}
+                          >
+                            {option.label}
+                          </span>
+                        </span>
+                        {selected ? (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black"
+                            style={{ background: KT.butter, color: '#73561A' }}
+                          >
+                            <Check size={13} />
+                            {copy.selected}
+                          </span>
+                        ) : (
+                          <Globe2 size={18} style={{ color: KT.subLight }} />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          </div>
+        </section>
       )}
     </div>
   );

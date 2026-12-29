@@ -1992,6 +1992,17 @@ export default defineSchema({
     .index('by_user_exam', ['userId', 'examId'])
     .index('by_status', ['status']),
 
+  // Personal MCP connection links: the user's own AI app grades and explains
+  // their TOPIK exams. Only a SHA-256 of the link token is stored.
+  ai_connections: defineTable({
+    userId: v.id('users'),
+    tokenHash: v.string(),
+    createdAt: v.number(),
+    lastUsedAt: v.optional(v.number()),
+  })
+    .index('by_token_hash', ['tokenHash'])
+    .index('by_user', ['userId']),
+
   // AI evaluation results per question per session
   topik_writing_evaluations: defineTable({
     sessionId: v.id('topik_writing_sessions'),

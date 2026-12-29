@@ -5057,5 +5057,26 @@
     "weakGrammar": "NGỮ PHÁP CẦN ÔN LẠI",
     "weakVocab": "TỪ VỰNG BẠN HAY QUÊN",
     "lapseCount": "{{count}} lần quên · {{words}} từ"
+  },
+  "aiGrading": {
+    "gradeTitle": "Chấm bài bằng AI của bạn (không cần API key)",
+    "explainTitle": "Nhờ AI của bạn giải thích",
+    "gradePrompt": "Dùng Duhan để chấm bài viết TOPIK của tôi (session_id: {{id}}) theo thang điểm và lưu kết quả.",
+    "explainPrompt": "Dùng Duhan giải thích kết quả chấm bài viết TOPIK của tôi (session_id: {{id}}): tôi mất điểm ở đâu và cách cải thiện.",
+    "pending": "Bài đã nộp. Trang này sẽ cập nhật sau khi AI lưu điểm.",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép. Hãy dán vào ứng dụng AI của bạn.",
+    "copyFailed": "Không sao chép được, hãy chọn văn bản thủ công.",
+    "setup": "Chưa kết nối? Thiết lập",
+    "connectTitle": "Kết nối AI của bạn (chấm TOPIK)",
+    "connectHelp": "Không cần API key. Thêm liên kết dưới đây vào ứng dụng AI hỗ trợ MCP (Claude: Settings → Connectors → Add custom connector), rồi nói “chấm bài viết TOPIK mới nhất” hoặc “giải thích bài đọc vừa làm”.",
+    "keyWarning": "Liên kết này là chìa khóa của bạn. Chỉ hiển thị một lần, đừng chia sẻ.",
+    "copyLink": "Sao chép liên kết",
+    "failed": "Đã xảy ra lỗi. Hãy thử lại.",
+    "lastUsed": "Đã kết nối. Dùng lần cuối: {{time}}",
+    "unused": "Đã tạo liên kết nhưng chưa dùng.",
+    "replace": "Đổi liên kết mới",
+    "create": "Tạo liên kết",
+    "disconnect": "Ngắt kết nối"
   }
 }
