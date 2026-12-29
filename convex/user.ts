@@ -172,7 +172,10 @@ export const getExamAttempts = query({
     const examsMap = new Map(examsArray.filter(Boolean).map(e => [e!._id.toString(), e!]));
 
     const attemptsNeedingQuestionFallback = sorted.filter(
-      attempt => attempt.maxScore === undefined || attempt.correctCount === undefined
+      attempt =>
+        attempt.maxScore === undefined ||
+        attempt.correctCount === undefined ||
+        Object.keys(attempt.answers ?? {}).length > 0
     );
     const examIdsNeedingQuestionFallback = [
       ...new Set(attemptsNeedingQuestionFallback.map(attempt => attempt.examId)),
@@ -199,13 +202,18 @@ export const getExamAttempts = query({
           correctAnswerMap: new Map<number, number>(),
           indexToNumber: [],
           numberToIndex: new Map<number, number>(),
+          pointsByNumber: new Map<number, number>(),
         };
         const { answersByNumber, userAnswers } = normalizeExamAttemptAnswers(
           (a.answers || {}) as Record<string, number>,
-          scoreInfo
+          scoreInfo,
+          a.score
         );
+        // Recount when we have the answers: some stored counts were computed off by one.
         const correctCount =
-          a.correctCount ?? countCorrectAnswers(answersByNumber, scoreInfo.correctAnswerMap);
+          answersByNumber.size > 0
+            ? countCorrectAnswers(answersByNumber, scoreInfo.correctAnswerMap)
+            : (a.correctCount ?? 0);
         const totalScore = a.maxScore ?? scoreInfo.totalScore;
 
         return {
@@ -314,7 +322,8 @@ export const saveExamAttempt = mutation({
     const scoreInfo = buildExamScoreInfo(questions);
     const normalizedAttemptAnswers = normalizeExamAttemptAnswers(
       (answers || {}) as Record<string, number>,
-      scoreInfo
+      scoreInfo,
+      score
     );
 
     const totalQuestions = args.totalQuestions || questions.length;

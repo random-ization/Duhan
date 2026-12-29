@@ -232,7 +232,8 @@ export const getObjectiveReview = internalQuery({
       .collect();
     const { answersByNumber } = normalizeExamAttemptAnswers(
       attempt.answers ?? {},
-      buildExamScoreInfo(questions)
+      buildExamScoreInfo(questions),
+      attempt.score
     );
 
     const wanted = questionNumbers?.length

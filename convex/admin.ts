@@ -1328,7 +1328,8 @@ export const backfillCachedMetrics = mutation({
 
       const { answersByNumber } = normalizeExamAttemptAnswers(
         (attempt.answers || {}) as Record<string, number>,
-        scoreInfo
+        scoreInfo,
+        attempt.score
       );
 
       await ctx.db.patch(attempt._id, {
